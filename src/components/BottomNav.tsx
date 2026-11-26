@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ScanSearch, BookOpen, ClipboardList } from "lucide-react";
+import { ScanSearch, BookOpen, User } from "lucide-react";
 import { TabId } from "@/types/tea";
 
 interface BottomNavProps {
@@ -33,8 +33,8 @@ export default function BottomNav({
     },
     {
       id: "records",
-      label: "问诊记录",
-      icon: ClipboardList,
+      label: "我的",
+      icon: User,
       badge: recordCount,
     },
   ];
@@ -42,7 +42,7 @@ export default function BottomNav({
   return (
     <nav
       aria-label="主导航"
-      className="sticky bottom-0 z-30 bg-white/95 backdrop-blur-xl border-t border-tea-deep/[0.08] px-4 pt-2 pb-3 shadow-[0_-8px_24px_-12px_rgba(27,38,27,0.10)]"
+      className="sticky bottom-0 z-30 bg-white border-t border-tea-ink/[0.08] px-4 pt-2 pb-3"
     >
       <div className="grid grid-cols-3 gap-2">
         {navItems.map((item) => {

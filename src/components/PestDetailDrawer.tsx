@@ -24,6 +24,7 @@ interface PestDetailDrawerProps {
   onClose: () => void;
   onSelectRelatedPest: (pestId: string) => void;
   onPlayVideo: (video: VideoTutorial) => void;
+  onStartDiagnosisForPest?: (pest: PestKnowledgeItem) => void;
 }
 
 export default function PestDetailDrawer({
@@ -31,6 +32,7 @@ export default function PestDetailDrawer({
   onClose,
   onSelectRelatedPest,
   onPlayVideo,
+  onStartDiagnosisForPest,
 }: PestDetailDrawerProps) {
   if (!pest) return null;
   const videos = getVideosForPest(pest.id);
@@ -360,14 +362,24 @@ export default function PestDetailDrawer({
         </div>
 
         {/* Sticky Drawer Footer */}
-        <div className="px-4 py-3 bg-white border-t border-tea-deep/10 shrink-0">
+        <div className="px-4 py-3 bg-white border-t border-tea-ink/[0.08] flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] rounded-2xl bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[15px] transition active:scale-[0.98]"
+            className="h-12 px-4 rounded-[14px] bg-white border border-tea-ink/12 hover:bg-tea-paper text-tea-ink font-semibold text-[14px] transition active:scale-[0.98] shrink-0"
           >
-            返回病虫图鉴
+            返回
           </button>
+          {onStartDiagnosisForPest && (
+            <button
+              type="button"
+              onClick={() => onStartDiagnosisForPest(pest)}
+              className="flex-1 h-12 px-4 rounded-[14px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[15px] flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>我家是这个 · 测算合规方案</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

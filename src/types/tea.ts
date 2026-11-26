@@ -116,7 +116,7 @@ export interface DiagnosisScenario {
   visualTags: string[];
   confidence: number;
   initialSummary: string;
-  suspects: [SuspectOption, SuspectOption];
+  suspects: SuspectOption[];
   recommendedHarvestHint?: string;
 }
 
