@@ -92,27 +92,17 @@ export default function RecordsTab({
     <div className="px-4 py-4 space-y-4 animate-fade-slide-up">
       {/* Header & Stats Summary */}
       <div className="space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-[20px] font-extrabold text-tea-ink font-serif">
-              我的问诊记录
-            </h2>
-            <p className="text-[13px] text-tea-ink-muted mt-0.5">
-              留存 AI 农事方案、农残拦截与专家复核回复
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenConsult({ sourceLabel: "问诊记录页" })}
-            className="px-3 py-1.5 rounded-full bg-tea-bud text-tea-deep text-[12px] font-bold flex items-center gap-1 shrink-0 active:scale-95 transition"
-          >
-            <UserCheck className="w-3.5 h-3.5" />
-            <span>问专家</span>
-          </button>
+        <div>
+          <h2 className="text-[20px] font-extrabold text-tea-ink font-serif">
+            我的问诊记录
+          </h2>
+          <p className="text-[13px] text-tea-ink-muted mt-0.5">
+            留存 AI 农事方案、农残拦截与专家复核回复
+          </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="rounded-2xl bg-white border border-tea-deep/12 p-3 text-center shadow-sm">
+        <div className="grid grid-cols-3 gap-2.5 tabular-nums">
+          <div className="rounded-2xl bg-white ring-1 ring-tea-deep/[0.08] p-3 text-center shadow-card">
             <div className="text-[22px] font-extrabold text-tea-deep leading-none">
               {records.length + expertTickets.length}
             </div>
@@ -120,7 +110,7 @@ export default function RecordsTab({
               累计问诊
             </div>
           </div>
-          <div className="rounded-2xl bg-crimson-alert-bg/70 border border-crimson-alert/25 p-3 text-center shadow-sm">
+          <div className="rounded-2xl bg-crimson-alert-bg/65 ring-1 ring-crimson-alert/20 p-3 text-center shadow-card">
             <div className="text-[22px] font-extrabold text-crimson-alert leading-none">
               {interceptedCount}
             </div>
@@ -128,7 +118,7 @@ export default function RecordsTab({
               拦截违规药剂
             </div>
           </div>
-          <div className="rounded-2xl bg-tea-bud/80 border border-tea-deep/20 p-3 text-center shadow-sm">
+          <div className="rounded-2xl bg-tea-bud/80 ring-1 ring-tea-deep/15 p-3 text-center shadow-card">
             <div className="text-[22px] font-extrabold text-tea-deep leading-none">
               {expertTickets.length}
             </div>
@@ -307,7 +297,7 @@ export default function RecordsTab({
               {records.map((rec) => (
                 <div
                   key={rec.id}
-                  className="rounded-2xl bg-white border border-tea-deep/15 shadow-card overflow-hidden transition hover:border-tea-deep/40"
+                  className="rounded-2xl bg-white ring-1 ring-tea-deep/[0.08] shadow-card overflow-hidden transition hover:ring-tea-deep/35"
                 >
                   <button
                     type="button"

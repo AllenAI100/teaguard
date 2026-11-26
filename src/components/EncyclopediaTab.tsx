@@ -124,28 +124,14 @@ export default function EncyclopediaTab({
 
   return (
     <div className="px-4 py-4 space-y-4 animate-fade-slide-up">
-      {/* Header Row + Consistent Top-Right Expert Quick Entry */}
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-[20px] font-extrabold text-tea-ink font-serif">
-            常见病虫案例图鉴
-          </h2>
-          <p className="text-[13px] text-tea-ink-muted mt-0.5">
-            当季重点一目了然，看视频对照学防治
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            onOpenConsult({
-              sourceLabel: "常见病虫页 · 顶部问专家",
-            })
-          }
-          className="px-3 py-1.5 rounded-full bg-tea-bud hover:bg-tea-bud-strong text-tea-deep text-[12px] font-bold flex items-center gap-1 shrink-0 active:scale-95 transition border border-tea-deep/15"
-        >
-          <UserCheck className="w-3.5 h-3.5" />
-          <span>问专家</span>
-        </button>
+      {/* Header Row */}
+      <div>
+        <h2 className="text-[20px] font-extrabold text-tea-ink font-serif">
+          常见病虫案例图鉴
+        </h2>
+        <p className="text-[13px] text-tea-ink-muted mt-0.5">
+          当季重点一目了然，看视频对照学防治
+        </p>
       </div>
 
       {/* ==================== SEASONAL SPOTLIGHT & SHORT VIDEO BANNER ==================== */}
@@ -331,7 +317,7 @@ export default function EncyclopediaTab({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectPest(item)}
-                className="w-full rounded-2xl bg-white border border-tea-deep/12 hover:border-tea-deep/45 p-3.5 shadow-card hover:shadow-card-hover transition-all active:scale-[0.985] text-left flex items-start gap-3"
+                className="w-full rounded-2xl bg-white ring-1 ring-tea-deep/[0.08] hover:ring-tea-deep/35 p-3.5 shadow-card hover:shadow-card-hover transition-all active:scale-[0.985] text-left flex items-start gap-3"
               >
                 {item.image ? (
                   <img
@@ -403,7 +389,7 @@ export default function EncyclopediaTab({
           })}
 
           {/* Elderly-Friendly Pagination Controls */}
-          <div className="pt-1 flex items-center justify-between gap-2 bg-white rounded-2xl p-2 border border-tea-deep/15 shadow-sm">
+          <div className="pt-1 flex items-center justify-between gap-2 bg-white rounded-2xl p-2 ring-1 ring-tea-deep/[0.08] shadow-card tabular-nums">
             <button
               type="button"
               disabled={safePage <= 1}

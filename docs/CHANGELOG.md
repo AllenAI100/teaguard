@@ -4,6 +4,24 @@
 
 ---
 
+## [v0.3.1] - 2026-11-26（UI 视觉精修 Plan A · 悬浮求助圆球 · Figma 设计系统同步）
+
+### UI 与交互精修
+- **Plan A 混搭字体体系（`tailwind.config.ts` & `src/app/globals.css`）**：品牌字标与页面主标题保留 **霞鹜文楷（LXGW WenKai）** 营造新中式茶园人文温度；正文、按钮、数字指标、病虫详情与护栏警示统一采用现代无衬线字体（`PingFang SC` / `Noto Sans SC`），显著提升强光田间场景下的中小字号清晰度。
+- **「茶园问诊」首页视觉主次重构（`src/components/DiagnosisTab.tsx`）**：
+  - 打造茶山深绿（`#2D5A27`）旗舰视觉识别主卡，将「传 15 秒茶园视频」与「10 秒拍照指引」整合进主卡底部辅助操作条，视觉焦点更集中；
+  - 精简语音问诊卡与快捷演示卡层次，保留清晰的新中式呼吸感。
+- **底部导航 M3 胶囊激活态（`src/components/BottomNav.tsx`）**：升级为 Material 3 风格嫩芽绿圆角胶囊图标激活态，当前页识别度更强、触控反馈更清晰。
+- **右下角可折叠「求助」悬浮圆球（`src/components/TeaGuardianApp.tsx`）**：
+  - 默认收起为 58×58px 茶山深绿圆球（人头图标 +「求助」+ 绿色在线点），悬停于底部导航右上方，滚动浏览时不再遮挡左侧内容；
+  - 点击后向左丝滑展开为胶囊条（展示「在线求助 · AI 茶博士 / 专家看图」），再点进入多模态问诊工作台。
+- **全局求助入口收敛（`src/components/EncyclopediaTab.tsx` & `src/components/RecordsTab.tsx`）**：移除「常见病虫」与「问诊记录」页顶右上角重复的「问专家」胶囊按钮，统一收口至右下角悬浮圆球，降低页面复杂度。
+
+### Figma 可编辑设计系统同步
+- 同步沉淀完整可编辑 Figma 设计稿（[TeaGuard Design System](https://www.figma.com/design/SgUb782VfcMwK6FvK1TaIP)），包含 `01 · Foundations`（3 组 Design Variables + 8 组 Plan A 字体样式 + 3 组阴影样式）、`02 · Components`（9 组可复用 Token 绑定组件集）与 `03 · Mobile Screens`（4 张 430px 核心移动端高保真页面）。
+
+---
+
 ## [v0.3.0] - 2026-11-26（真实能力接入：多厂商 VLM + 知识图谱 RAG + 县域实时气象）
 
 ### 新增后端能力与 API

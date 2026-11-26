@@ -15,10 +15,10 @@ const config: Config = {
           "deep-light": "#3E7537",
           bud: "#E8F3E8",
           "bud-strong": "#D3E8D3",
-          paper: "#FAF9F6",
-          "paper-warm": "#F3EFE6",
-          ink: "#1E2A1E",
-          "ink-muted": "#4A5A4A",
+          paper: "#F7F5EF",
+          "paper-warm": "#EFECE3",
+          ink: "#1B261B",
+          "ink-muted": "#556455",
           bamboo: "#8FA88B",
         },
         amber: {
@@ -32,8 +32,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          '"LXGWWenKai"',
           '"PingFang SC"',
+          '"HarmonyOS Sans SC"',
           '"Hiragino Sans GB"',
           '"Noto Sans SC"',
           '"Microsoft YaHei"',
@@ -52,10 +52,12 @@ const config: Config = {
       },
       boxShadow: {
         phone:
-          "0 24px 64px -12px rgba(45, 90, 39, 0.16), 0 8px 24px -6px rgba(30, 42, 30, 0.08)",
-        card: "0 2px 12px -2px rgba(45, 90, 39, 0.07), 0 1px 3px rgba(30, 42, 30, 0.04)",
+          "0 28px 72px -16px rgba(27, 38, 27, 0.22), 0 10px 28px -8px rgba(45, 90, 39, 0.12)",
+        card: "0 2px 10px -2px rgba(27, 38, 27, 0.05), 0 1px 2px rgba(27, 38, 27, 0.03)",
         "card-hover":
-          "0 8px 24px -6px rgba(45, 90, 39, 0.14), 0 2px 6px rgba(30, 42, 30, 0.06)",
+          "0 10px 28px -8px rgba(45, 90, 39, 0.14), 0 2px 6px rgba(27, 38, 27, 0.05)",
+        float:
+          "0 12px 32px -6px rgba(27, 38, 27, 0.16), 0 4px 12px -2px rgba(45, 90, 39, 0.10)",
       },
       keyframes: {
         waveBar: {

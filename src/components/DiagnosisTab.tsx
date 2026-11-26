@@ -332,36 +332,19 @@ export default function DiagnosisTab({
   // ==================== IDLE HOME VIEW ====================
   if (!activeScenario) {
     return (
-      <div className="px-4 py-4 space-y-4 animate-fade-slide-up">
-        {/* Warm Neo-Chinese Hero Banner */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-tea-deep via-[#285123] to-[#1E3F1A] p-5 text-white shadow-card">
-          <div
-            className="pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute right-3 bottom-2 opacity-15"
-            aria-hidden="true"
-          >
-            <Leaf className="w-24 h-24 rotate-12" />
+      <div className="px-4 pt-4 pb-5 space-y-5 animate-fade-slide-up">
+        {/* Editorial Neo-Chinese Header directly on warm rice-paper canvas */}
+        <section className="px-0.5 space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-tea-deep">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{region.specialtyTea} · 智能护航中</span>
           </div>
-          <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-1 rounded-full bg-white/15 text-tea-bud">
-              <Sparkles className="w-3.5 h-3.5" />
-              {region.specialtyTea} · 智能护航中
-            </span>
-            <h2 className="mt-2.5 text-[22px] font-bold leading-snug tracking-tight font-serif">
-              拍张病叶，护一杯无农残放心茶
-            </h2>
-            <p className="mt-1.5 text-[14px] text-tea-bud/90 leading-relaxed">
-              田间视觉初诊、启发追问核对，自动为您把关
-              <strong className="text-white">农残安全间隔期</strong>与
-              <strong className="text-white">降雨天气</strong>。
-            </p>
-          </div>
+          <h2 className="text-[24px] font-bold leading-snug tracking-tight text-tea-ink font-serif">
+            拍张病叶，护一杯无农残放心茶
+          </h2>
         </section>
 
-        {/* Primary Action Area: Photo / Short Video + 10s Guide Micro-Video */}
+        {/* Unified Flagship Primary Action Area: Deep Tea-Green Hero Scan Card + Voice Pill */}
         <section className="space-y-3">
           <input
             ref={fileInputRef}
@@ -378,37 +361,49 @@ export default function DiagnosisTab({
             className="hidden"
           />
 
-          <div className="rounded-3xl bg-white border-2 border-tea-deep/25 p-4 shadow-card space-y-3">
+          {/* Flagship Hero Camera / Upload Card */}
+          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-tea-deep via-[#264E21] to-[#1B3B17] text-white shadow-card-hover">
+            <div
+              className="pointer-events-none absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute right-2 top-3 opacity-[0.10]"
+              aria-hidden="true"
+            >
+              <Leaf className="w-24 h-24 rotate-12" />
+            </div>
+
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full group text-left flex items-center gap-4 active:scale-[0.985] transition"
+              className="relative z-10 w-full group px-5 pt-5 pb-4 text-left flex items-center gap-4 active:scale-[0.985] transition"
             >
-              <div className="w-16 h-16 rounded-2xl bg-tea-deep text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
-                <Camera className="w-8 h-8" />
+              <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md ring-1 ring-white/25 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0">
+                <Camera className="w-8 h-8 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-[20px] font-bold text-tea-ink leading-tight">
+                <div className="text-[20px] font-bold text-white leading-tight tracking-tight">
                   拍照 / 上传病叶照片
                 </div>
-                <p className="text-[14px] text-tea-ink-muted mt-1 leading-snug">
-                  靠近发黄、焦边或长白斑的茶芽拍一张，AI 秒速识别
+                <p className="text-[13px] text-tea-bud/90 mt-1 leading-snug">
+                  靠近发黄、焦边或长白斑的茶芽拍一张，AI 秒速初诊
                 </p>
-                <div className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-bold text-tea-deep">
-                  <span>点击选图或拍摄</span>
+                <div className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-white">
+                  <span>立即拍摄或选图</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </div>
             </button>
 
-            {/* Secondary Strip: Short Video Upload + 10s Photo Guide Video */}
-            <div className="pt-2.5 border-t border-tea-deep/10 grid grid-cols-2 gap-2">
+            {/* Integrated Secondary Action Rail (Short Video + 10s Guide) */}
+            <div className="relative z-10 px-3.5 pb-3.5 pt-2.5 border-t border-white/12 bg-black/10 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => videoInputRef.current?.click()}
-                className="py-2 px-2.5 rounded-xl bg-tea-paper hover:bg-tea-bud/60 border border-tea-deep/15 text-[13px] font-bold text-tea-ink flex items-center justify-center gap-1.5 active:scale-95 transition"
+                className="py-2 px-3 rounded-xl bg-white/12 hover:bg-white/20 text-[13px] font-semibold text-white flex items-center justify-center gap-1.5 active:scale-95 transition"
               >
-                <Video className="w-4 h-4 text-tea-deep shrink-0" />
+                <Video className="w-4 h-4 text-tea-bud shrink-0" />
                 <span>传15秒茶园视频</span>
               </button>
 
@@ -416,7 +411,7 @@ export default function DiagnosisTab({
                 <button
                   type="button"
                   onClick={() => onPlayVideo(photoGuideVideo)}
-                  className="py-2 px-2.5 rounded-xl bg-tea-bud/70 hover:bg-tea-bud text-[13px] font-bold text-tea-deep flex items-center justify-center gap-1.5 active:scale-95 transition"
+                  className="py-2 px-3 rounded-xl bg-white/12 hover:bg-white/20 text-[13px] font-semibold text-tea-bud flex items-center justify-center gap-1.5 active:scale-95 transition"
                 >
                   <PlayCircle className="w-4 h-4 shrink-0" />
                   <span>10秒拍照指引</span>
@@ -425,15 +420,15 @@ export default function DiagnosisTab({
             </div>
           </div>
 
-          {/* Voice Description Bar */}
-          <div className="rounded-3xl bg-tea-bud/65 border border-tea-deep/20 p-3.5">
+          {/* Clean Elevated Voice Bar (Zero double-nested heavy borders) */}
+          <div className="space-y-2.5">
             <button
               type="button"
               onClick={handleToggleVoice}
-              className={`w-full min-h-[54px] px-4 py-3 rounded-2xl font-bold text-[16px] flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] shadow-sm ${
+              className={`w-full min-h-[54px] px-4 py-3 rounded-2xl font-bold text-[15px] flex items-center justify-center gap-2.5 transition-all active:scale-[0.985] ${
                 isListening
-                  ? "bg-tea-deep text-white ring-4 ring-tea-deep/20"
-                  : "bg-white text-tea-deep border border-tea-deep/20 hover:bg-tea-bud"
+                  ? "bg-tea-deep text-white shadow-card-hover ring-4 ring-tea-deep/20"
+                  : "bg-white text-tea-deep ring-1 ring-tea-deep/12 shadow-card hover:bg-tea-bud/45"
               }`}
             >
               {isListening ? (
@@ -453,14 +448,16 @@ export default function DiagnosisTab({
                 </>
               ) : (
                 <>
-                  <Mic className="w-5 h-5" />
+                  <span className="w-8 h-8 rounded-full bg-tea-bud flex items-center justify-center shrink-0">
+                    <Mic className="w-4 h-4 text-tea-deep" />
+                  </span>
                   <span>按住说话描述症状</span>
                 </>
               )}
             </button>
 
             {(isListening || voiceTranscript) && (
-              <div className="mt-3 p-3.5 rounded-2xl bg-white border border-tea-deep/15 space-y-3 animate-fade-slide-up">
+              <div className="p-3.5 rounded-2xl bg-white ring-1 ring-tea-deep/12 shadow-card space-y-3 animate-fade-slide-up">
                 <div className="flex items-center justify-between text-[12px] font-semibold text-tea-deep">
                   <span>
                     {isListening
@@ -496,85 +493,84 @@ export default function DiagnosisTab({
         </section>
 
         {/* Quick Demo Scenarios */}
-        <section className="space-y-3 pt-1">
-          <div className="flex items-center gap-1.5">
-            <Wand2 className="w-4 h-4 text-tea-deep" />
-            <h3 className="text-[16px] font-bold text-tea-ink">
-              快捷演示入口（一键体验完整闭环）
-            </h3>
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between px-0.5">
+            <div className="flex items-center gap-1.5">
+              <Wand2 className="w-4 h-4 text-tea-deep" />
+              <h3 className="text-[15px] font-bold text-tea-ink">
+                快捷演示 · 一键体验双护栏闭环
+              </h3>
+            </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {/* Demo Scenario A */}
             <button
               type="button"
               onClick={() => startScenarioFlow(DEMO_SCENARIOS.A)}
-              className="w-full rounded-2xl bg-white border border-tea-deep/15 hover:border-tea-deep p-3.5 shadow-card hover:shadow-card-hover transition-all active:scale-[0.985] text-left flex items-center gap-3.5"
+              className="w-full rounded-2xl bg-white ring-1 ring-tea-deep/[0.08] hover:ring-tea-deep/35 p-3 shadow-card hover:shadow-card-hover transition-all active:scale-[0.985] text-left flex items-center gap-3.5"
             >
               <img
                 src={DEMO_SCENARIOS.A.image}
                 alt="嫩叶焦边发黄示例"
-                className="w-20 h-20 rounded-xl object-cover shrink-0 border border-tea-deep/10"
+                className="w-[74px] h-[74px] rounded-2xl object-cover shrink-0"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-crimson-alert-bg text-crimson-alert">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-crimson-alert-bg text-crimson-alert">
                     农残红线演示
                   </span>
-                  <span className="text-[11px] font-semibold text-tea-ink-muted">
+                  <span className="text-[11px] font-medium text-tea-ink-muted">
                     虫害追问
                   </span>
                 </div>
-                <div className="text-[16px] font-bold text-tea-ink mt-1 leading-snug">
+                <div className="text-[15px] font-bold text-tea-ink mt-1 leading-snug">
                   {DEMO_SCENARIOS.A.title}
                 </div>
-                <p className="text-[13px] text-tea-ink-muted mt-0.5 leading-snug">
+                <p className="text-[12px] text-tea-ink-muted mt-0.5 leading-snug line-clamp-2">
                   {DEMO_SCENARIOS.A.shortLabel}
                 </p>
               </div>
-              <ChevronRight className="w-5 h-5 text-tea-deep shrink-0" />
+              <ChevronRight className="w-4 h-4 text-tea-bamboo shrink-0" />
             </button>
 
             {/* Demo Scenario B */}
             <button
               type="button"
               onClick={() => startScenarioFlow(DEMO_SCENARIOS.B)}
-              className="w-full rounded-2xl bg-white border border-tea-deep/15 hover:border-tea-deep p-3.5 shadow-card hover:shadow-card-hover transition-all active:scale-[0.985] text-left flex items-center gap-3.5"
+              className="w-full rounded-2xl bg-white ring-1 ring-tea-deep/[0.08] hover:ring-tea-deep/35 p-3 shadow-card hover:shadow-card-hover transition-all active:scale-[0.985] text-left flex items-center gap-3.5"
             >
               <img
                 src={DEMO_SCENARIOS.B.image}
                 alt="叶背白粉鼓包示例"
-                className="w-20 h-20 rounded-xl object-cover shrink-0 border border-tea-deep/10"
+                className="w-[74px] h-[74px] rounded-2xl object-cover shrink-0"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-alert-bg text-amber-800">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-alert-bg text-amber-800">
                     气象护栏演示
                   </span>
-                  <span className="text-[11px] font-semibold text-tea-ink-muted">
+                  <span className="text-[11px] font-medium text-tea-ink-muted">
                     病害鉴别
                   </span>
                 </div>
-                <div className="text-[16px] font-bold text-tea-ink mt-1 leading-snug">
+                <div className="text-[15px] font-bold text-tea-ink mt-1 leading-snug">
                   {DEMO_SCENARIOS.B.title}
                 </div>
-                <p className="text-[13px] text-tea-ink-muted mt-0.5 leading-snug">
+                <p className="text-[12px] text-tea-ink-muted mt-0.5 leading-snug line-clamp-2">
                   {DEMO_SCENARIOS.B.shortLabel}
                 </p>
               </div>
-              <ChevronRight className="w-5 h-5 text-tea-deep shrink-0" />
+              <ChevronRight className="w-4 h-4 text-tea-bamboo shrink-0" />
             </button>
           </div>
         </section>
 
-        {/* Elderly-friendly safety reassurance strip */}
-        <section className="rounded-2xl bg-tea-paper-warm border border-tea-deep/10 p-3.5 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-tea-deep shrink-0 mt-0.5" />
-          <p className="text-[13px] text-tea-ink-muted leading-relaxed">
-            <strong className="text-tea-ink">茶农安全承诺：</strong>
-            每次农事方案均结合广西县域降雨预报与采茶安全间隔期双重校验，坚决守牢春茶零农残底线。
-          </p>
-        </section>
+        {/* Airy Editorial Safety Footer (No heavy bottom box competing with floating dock) */}
+        <footer className="pt-1 pb-2 flex items-center justify-center gap-1.5 text-[12px] text-tea-ink-muted">
+          <ShieldCheck className="w-4 h-4 text-tea-deep shrink-0" />
+          <span>农残安全间隔期 · 县域 48h 降雨 · 双护栏全程校验</span>
+        </footer>
       </div>
     );
   }
