@@ -1,0 +1,219 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  ChevronDown,
+  CloudRain,
+  Sun,
+  MapPin,
+  Droplets,
+  Thermometer,
+  ShieldAlert,
+  CheckCircle2,
+} from "lucide-react";
+import { RegionInfo } from "@/types/tea";
+
+interface TopStatusBarProps {
+  regions: RegionInfo[];
+  selectedRegion: RegionInfo;
+  onSelectRegion: (region: RegionInfo) => void;
+}
+
+export default function TopStatusBar({
+  regions,
+  selectedRegion,
+  onSelectRegion,
+}: TopStatusBarProps) {
+  const [regionOpen, setRegionOpen] = useState(false);
+  const [weatherExpanded, setWeatherExpanded] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-30 bg-tea-paper/95 backdrop-blur-md border-b border-tea-deep/10">
+      {/* Row 1: Subtle Neo-Chinese brand ribbon */}
+      <div className="px-3.5 pt-3 pb-1.5 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-9 h-9 overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="/images/teaguard_logo_framed_one_bud_one_leaf.jpg"
+              alt="茶园卫士 TeaGuard 一芽一叶双线盾牌 Logo"
+              className="w-full h-full object-contain scale-[1.35] mix-blend-multiply"
+            />
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <h1 className="text-[19px] font-bold tracking-tight text-tea-ink leading-none font-serif">
+              茶园卫士
+            </h1>
+            <span className="text-[12px] font-bold tracking-wide text-tea-deep/85">
+              TeaGuard
+            </span>
+          </div>
+        </div>
+        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep">
+          广西茶区 · 适老版
+        </span>
+      </div>
+
+      {/* Row 2: Left County Dropdown + Right Real-time Weather Capsule */}
+      <div className="px-3.5 pb-2.5 flex items-center justify-between gap-2">
+        {/* Left: Guangxi Region Switcher */}
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setRegionOpen((prev) => !prev);
+              setWeatherExpanded(false);
+            }}
+            aria-label="切换广西茶产区"
+            className="flex items-center gap-1 px-2.5 py-2 rounded-full bg-white border border-tea-deep/20 shadow-sm text-[13px] font-bold text-tea-deep hover:bg-tea-bud/60 active:scale-95 transition"
+          >
+            <MapPin className="w-3.5 h-3.5 text-tea-deep shrink-0" />
+            <span>{selectedRegion.label}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform ${
+                regionOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {regionOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setRegionOpen(false)}
+              />
+              <div className="absolute left-0 mt-2 w-60 rounded-2xl bg-white border border-tea-deep/15 shadow-xl z-50 overflow-hidden animate-fade-slide-up">
+                <div className="px-3.5 py-2 bg-tea-bud/60 border-b border-tea-deep/10 text-[12px] font-semibold text-tea-deep">
+                  切换广西茶产区定位
+                </div>
+                <div className="p-1.5 space-y-1">
+                  {regions.map((reg) => {
+                    const isActive = reg.id === selectedRegion.id;
+                    return (
+                      <button
+                        key={reg.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectRegion(reg);
+                          setRegionOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between transition ${
+                          isActive
+                            ? "bg-tea-deep text-white"
+                            : "hover:bg-tea-bud/60 text-tea-ink"
+                        }`}
+                      >
+                        <div>
+                          <div className="text-[15px] font-bold leading-snug">
+                            {reg.label}
+                          </div>
+                          <div
+                            className={`text-[12px] ${
+                              isActive ? "text-tea-bud" : "text-tea-ink-muted"
+                            }`}
+                          >
+                            {reg.specialtyTea}
+                          </div>
+                        </div>
+                        <span
+                          className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
+                            isActive
+                              ? "bg-white/20 text-white"
+                              : reg.rainAlert
+                                ? "bg-amber-alert-bg text-amber-800"
+                                : "bg-tea-bud text-tea-deep"
+                          }`}
+                        >
+                          {reg.rainAlert ? "有雨" : "多云"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Right: Real-time Agricultural Weather Capsule */}
+        <button
+          type="button"
+          onClick={() => {
+            setWeatherExpanded((prev) => !prev);
+            setRegionOpen(false);
+          }}
+          aria-expanded={weatherExpanded}
+          className={`flex-1 min-w-0 px-2.5 py-2 rounded-full border flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
+            selectedRegion.rainAlert
+              ? "bg-amber-alert-bg border-amber-alert/40 text-amber-950"
+              : "bg-tea-bud border-tea-deep/25 text-tea-deep"
+          }`}
+        >
+          {selectedRegion.rainAlert ? (
+            <CloudRain className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+          ) : (
+            <Sun className="w-3.5 h-3.5 text-tea-deep shrink-0" />
+          )}
+          <span className="text-[12px] font-bold truncate">
+            {selectedRegion.weatherCapsule}
+          </span>
+        </button>
+      </div>
+
+      {/* Expandable 48h Weather Detail Card */}
+      {weatherExpanded && (
+        <div className="px-3.5 pb-3 animate-fade-slide-up">
+          <div className="p-3 rounded-2xl bg-white border border-tea-deep/15 shadow-sm text-[13px] space-y-2">
+            <div className="flex items-center justify-between text-tea-ink">
+              <span className="font-bold">
+                {selectedRegion.countyName} · {selectedRegion.specialtyTea}
+              </span>
+              <button
+                type="button"
+                onClick={() => setWeatherExpanded(false)}
+                className="text-[12px] font-semibold text-tea-deep"
+              >
+                收起
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="p-2 rounded-xl bg-tea-paper flex items-center gap-1.5">
+                <Thermometer className="w-4 h-4 text-tea-deep shrink-0" />
+                <div>
+                  <div className="text-[11px] text-tea-ink-muted">气温</div>
+                  <div className="font-bold text-[12px]">
+                    {selectedRegion.tempRange}
+                  </div>
+                </div>
+              </div>
+              <div className="p-2 rounded-xl bg-tea-paper flex items-center gap-1.5">
+                <Droplets className="w-4 h-4 text-sky-700 shrink-0" />
+                <div>
+                  <div className="text-[11px] text-tea-ink-muted">湿度</div>
+                  <div className="font-bold text-[12px]">
+                    {selectedRegion.humidity}
+                  </div>
+                </div>
+              </div>
+              <div className="p-2 rounded-xl bg-tea-paper flex items-center gap-1.5">
+                {selectedRegion.rainAlert ? (
+                  <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4 text-tea-deep shrink-0" />
+                )}
+                <div>
+                  <div className="text-[11px] text-tea-ink-muted">农事建议</div>
+                  <div className="font-bold text-[12px]">
+                    {selectedRegion.sprayAdvice}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p className="text-[12px] text-tea-ink-muted leading-relaxed">
+              {selectedRegion.weatherGuardrailText}
+            </p>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

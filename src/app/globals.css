@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "LXGWWenKai";
+  src: url("/fonts/LXGWWenKai.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    background-color: #ece9e1;
+    color: #1e2a1e;
+    font-family: "LXGWWenKai", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Subtle traditional paper texture background for desktop framing */
+.tea-desktop-bg {
+  background-color: #eae6dc;
+  background-image: radial-gradient(
+      circle at 18% 20%,
+      rgba(45, 90, 39, 0.08) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 82% 80%,
+      rgba(143, 168, 139, 0.14) 0%,
+      transparent 50%
+    );
+}
+
+/* Hide scrollbar while keeping scroll smooth inside mobile viewport */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessible focus ring for elderly-friendly tap targets */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2.5px solid #2d5a27;
+  outline-offset: 2px;
+}
