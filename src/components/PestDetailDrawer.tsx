@@ -134,12 +134,12 @@ export default function PestDetailDrawer({
           {videos.length > 0 && (
             <section className="rounded-2xl bg-white p-4 border border-tea-deep/15 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[16px] font-extrabold text-tea-ink flex items-center gap-1.5">
+                <h3 className="text-[16px] font-bold text-tea-ink flex items-center gap-1.5">
                   <Film className="w-4 h-4 text-tea-deep" />
-                  <span>农技实拍短视频（大字幕讲解）</span>
+                  <span>实拍教学视频</span>
                 </h3>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep">
-                  {videos.length} 条精选
+                <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep tabular-nums">
+                  {videos.length} 条
                 </span>
               </div>
 
@@ -208,12 +208,12 @@ export default function PestDetailDrawer({
           {/* 2. Knowledge Graph Relations (易混淆鉴别 / 易诱发) */}
           <section className="rounded-2xl bg-white p-4 border border-tea-deep/12 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-[16px] font-extrabold text-tea-ink flex items-center gap-1.5">
+              <h3 className="text-[16px] font-bold text-tea-ink flex items-center gap-1.5">
                 <GitBranch className="w-4 h-4 text-tea-deep" />
-                <span>知识图谱 · 易混淆与关联</span>
+                <span>易混淆与关联鉴别</span>
               </h3>
-              <span className="text-[11px] font-semibold text-tea-deep bg-tea-bud px-2 py-0.5 rounded-md">
-                点击标签跳转
+              <span className="text-[12px] font-medium text-tea-deep bg-tea-bud px-2 py-0.5 rounded-md">
+                点击可跳转
               </span>
             </div>
 
@@ -364,9 +364,9 @@ export default function PestDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] rounded-2xl bg-tea-deep hover:bg-tea-deep-hover text-white font-bold text-[16px] transition active:scale-[0.98]"
+            className="w-full min-h-[48px] rounded-2xl bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[15px] transition active:scale-[0.98]"
           >
-            我知道了，返回常见病虫
+            返回病虫图鉴
           </button>
         </div>
       </div>

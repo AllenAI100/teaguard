@@ -53,14 +53,11 @@ export default function TopStatusBar({
             <h1 className="text-[20px] font-bold tracking-tight text-tea-ink leading-none font-serif">
               茶园卫士
             </h1>
-            <span className="text-[11px] font-semibold tracking-wider uppercase text-tea-deep/75">
+            <span className="text-[12px] font-semibold tracking-normal text-tea-deep leading-none">
               TeaGuard
             </span>
           </div>
         </div>
-        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-tea-bud/90 text-tea-deep">
-          广西茶区 · 适老版
-        </span>
       </div>
 
       {/* Row 2: Left County Dropdown + Right Real-time Weather Capsule */}
@@ -73,7 +70,7 @@ export default function TopStatusBar({
               setRegionOpen((prev) => !prev);
               setWeatherExpanded(false);
             }}
-            aria-label="切换广西茶产区"
+            aria-label="切换茶产区"
             className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white ring-1 ring-tea-deep/12 shadow-card text-[13px] font-semibold text-tea-ink hover:bg-tea-bud/50 active:scale-95 transition"
           >
             <MapPin className="w-3.5 h-3.5 text-tea-deep shrink-0" />
@@ -93,7 +90,7 @@ export default function TopStatusBar({
               />
               <div className="absolute left-0 mt-2 w-60 rounded-2xl bg-white border border-tea-deep/15 shadow-xl z-50 overflow-hidden animate-fade-slide-up">
                 <div className="px-3.5 py-2 bg-tea-bud/60 border-b border-tea-deep/10 text-[12px] font-semibold text-tea-deep">
-                  切换广西茶产区定位
+                  切换茶产区定位
                 </div>
                 <div className="p-1.5 space-y-1">
                   {regions.map((reg) => {

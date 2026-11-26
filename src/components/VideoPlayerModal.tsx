@@ -33,7 +33,7 @@ export default function VideoPlayerModal({
 }: VideoPlayerModalProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0); // 0 to 100
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [speechState, setSpeechState] = useState<
     "idle" | "loading" | "speaking"
   >("idle");
@@ -68,9 +68,8 @@ export default function VideoPlayerModal({
     }
 
     setProgress(0);
-    setIsMuted(false);
+    setIsMuted(true);
     setIsPlaying(true);
-    triggerNarration(video);
 
     return () => {
       stopTimer();
@@ -244,9 +243,9 @@ export default function VideoPlayerModal({
           {/* Large High-Contrast Elderly-Friendly Live Subtitle Box */}
           <div className="absolute inset-x-3 bottom-3 space-y-2">
             <div className="rounded-xl bg-black/75 backdrop-blur-sm border border-amber-300/35 px-3 py-2">
-              <div className="flex items-center justify-between text-[11px] text-amber-300 font-bold mb-0.5">
-                <span>大字实拍讲解字幕</span>
-                <span>{currentCaption.timeRange}</span>
+              <div className="flex items-center justify-between text-[12px] text-amber-300 font-semibold mb-0.5">
+                <span>要点字幕</span>
+                <span className="tabular-nums">{currentCaption.timeRange}</span>
               </div>
               <p className="text-[15px] font-bold text-white leading-snug">
                 {currentCaption.text}
@@ -301,7 +300,7 @@ export default function VideoPlayerModal({
             {isMuted ? (
               <>
                 <VolumeX className="w-4 h-4 text-amber-300" />
-                <span>已静音（点开启）</span>
+                <span>开启语音解说</span>
               </>
             ) : speechState === "loading" ? (
               <>
