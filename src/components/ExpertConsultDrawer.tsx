@@ -98,6 +98,7 @@ export default function ExpertConsultDrawer({
     useState<ExpertConsultTicket | null>(null);
   const [isWaitingMockReply, setIsWaitingMockReply] = useState(false);
   const [plotPickerOpen, setPlotPickerOpen] = useState(false);
+  const [isRagThinking, setIsRagThinking] = useState(false);
 
   const nowTime = () => {
     const d = new Date();
@@ -168,12 +169,16 @@ export default function ExpertConsultDrawer({
 
   if (!open) return null;
 
-  const sendFarmerQuery = (
+  const sendFarmerQuery = async (
     textToSend: string,
     options?: { voiceDuration?: string }
   ) => {
     const cleanText = textToSend.trim();
-    if (!cleanText && !pendingImage && !pendingVideoUrl) return;
+    if ((!cleanText && !pendingImage && !pendingVideoUrl) || isRagThinking)
+      return;
+
+    const imageToSend = pendingImage;
+    const videoToSend = pendingVideoUrl;
 
     const farmerMsg: ConsultMessage = {
       id: `farmer-${Date.now()}`,
@@ -182,31 +187,94 @@ export default function ExpertConsultDrawer({
       timestamp: nowTime(),
       text:
         cleanText ||
-        (pendingVideoUrl
+        (videoToSend
           ? "上传了一段茶园现场短视频，请帮我看看什么病虫害"
           : "上传了一张病叶照片，请帮我看看什么情况"),
-      image: pendingImage,
-      videoUrl: pendingVideoUrl,
+      image: imageToSend,
+      videoUrl: videoToSend,
       voiceDuration: options?.voiceDuration,
     };
 
-    const rag = queryRagKnowledge(farmerMsg.text, region);
-    const ragReply: ConsultMessage = {
-      id: `rag-${Date.now() + 1}`,
-      sender: "rag",
-      senderName: "AI 茶博士 · 农技知识库",
-      timestamp: nowTime(),
-      text: rag.answer,
-      relatedPestId: rag.relatedPestId,
-      relatedPestName: rag.relatedPestName,
-      recommendedVideoId: rag.recommendedVideoId,
-      sourceCitation: rag.sourceCitation,
-    };
-
-    setMessages((prev) => [...prev, farmerMsg, ragReply]);
+    setMessages((prev) => [...prev, farmerMsg]);
     setInputText("");
     setPendingImage(undefined);
     setPendingVideoUrl(undefined);
+    setIsRagThinking(true);
+
+    try {
+      const res = await fetch("/api/rag", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: farmerMsg.text,
+          region,
+          plotName: selectedPlot.name,
+          contextSummary: contextPayload?.aiSummary,
+          imageDataUrl:
+            imageToSend && imageToSend.startsWith("data:")
+              ? imageToSend
+              : undefined,
+        }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as {
+          ok: boolean;
+          mode: "live-rag" | "local-rag";
+          providerName?: string;
+          answer: string;
+          relatedPestId?: string;
+          relatedPestName?: string;
+          recommendedVideoId?: string;
+          sourceCitation?: string;
+          retrievedTitles?: string[];
+        };
+
+        if (data.ok && data.answer) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `rag-${Date.now() + 1}`,
+              sender: "rag",
+              senderName:
+                data.mode === "live-rag"
+                  ? `AI 茶博士 · ${data.providerName}`
+                  : "AI 茶博士 · 知识图谱 RAG",
+              timestamp: nowTime(),
+              text: data.answer,
+              relatedPestId: data.relatedPestId,
+              relatedPestName: data.relatedPestName,
+              recommendedVideoId: data.recommendedVideoId,
+              sourceCitation: data.sourceCitation,
+              retrievedTitles: data.retrievedTitles,
+              engineBadge:
+                data.mode === "live-rag" ? "VLM+RAG 实时推理" : "本地图谱检索",
+            },
+          ]);
+          return;
+        }
+      }
+      throw new Error("RAG endpoint fallback");
+    } catch {
+      const rag = queryRagKnowledge(farmerMsg.text, region);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `rag-${Date.now() + 1}`,
+          sender: "rag",
+          senderName: "AI 茶博士 · 农技知识库",
+          timestamp: nowTime(),
+          text: rag.answer,
+          relatedPestId: rag.relatedPestId,
+          relatedPestName: rag.relatedPestName,
+          recommendedVideoId: rag.recommendedVideoId,
+          sourceCitation: rag.sourceCitation,
+          engineBadge: "离线图谱兜底",
+        },
+      ]);
+    } finally {
+      setIsRagThinking(false);
+    }
   };
 
   const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -637,34 +705,69 @@ export default function ExpertConsultDrawer({
                     </button>
                   )}
 
-                  {/* Related Pest Knowledge Link + Citation */}
-                  {(msg.relatedPestId || msg.sourceCitation) && (
-                    <div className="pt-1.5 border-t border-tea-deep/10 flex items-center justify-between gap-2 flex-wrap">
-                      {msg.sourceCitation && (
-                        <span className="text-[11px] text-tea-ink-muted">
-                          依据：{msg.sourceCitation}
-                        </span>
+                  {/* Related Pest Knowledge Link + Graph Hits + Citation */}
+                  {(msg.relatedPestId ||
+                    msg.sourceCitation ||
+                    (msg.retrievedTitles && msg.retrievedTitles.length > 0)) && (
+                    <div className="pt-1.5 border-t border-tea-deep/10 space-y-1.5">
+                      {msg.retrievedTitles && msg.retrievedTitles.length > 0 && (
+                        <div className="flex items-center flex-wrap gap-1">
+                          <span className="text-[10px] font-bold text-tea-ink-muted">
+                            图谱命中：
+                          </span>
+                          {msg.retrievedTitles.slice(0, 3).map((t) => (
+                            <span
+                              key={t}
+                              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-tea-paper-warm text-tea-deep"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
                       )}
-                      {msg.relatedPestId && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const id = msg.relatedPestId!;
-                            onClose();
-                            onOpenPestDetail(id);
-                          }}
-                          className="inline-flex items-center gap-1 text-[12px] font-bold text-tea-deep hover:underline"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span>查「{msg.relatedPestName}」图鉴</span>
-                        </button>
-                      )}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {msg.engineBadge && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-tea-bud text-tea-deep">
+                              {msg.engineBadge}
+                            </span>
+                          )}
+                          {msg.sourceCitation && (
+                            <span className="text-[11px] text-tea-ink-muted">
+                              {msg.sourceCitation}
+                            </span>
+                          )}
+                        </div>
+                        {msg.relatedPestId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const id = msg.relatedPestId!;
+                              onClose();
+                              onOpenPestDetail(id);
+                            }}
+                            className="inline-flex items-center gap-1 text-[12px] font-bold text-tea-deep hover:underline"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>查「{msg.relatedPestName}」图鉴</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
             );
           })}
+
+          {isRagThinking && (
+            <div className="flex items-start">
+              <div className="rounded-2xl rounded-tl-md bg-white border border-tea-deep/15 px-3.5 py-2.5 text-[13px] font-semibold text-tea-deep flex items-center gap-2 shadow-sm animate-pulse-soft">
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>AI 茶博士正在检索知识图谱并核验安全间隔期…</span>
+              </div>
+            </div>
+          )}
           <div ref={bottomScrollRef} />
         </div>
 

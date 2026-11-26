@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { Volume2, Square } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Volume2, Square, Loader2 } from "lucide-react";
+import {
+  playWarmChineseSpeech,
+  stopAllSpeech,
+  unlockBrowserAudio,
+} from "@/lib/ttsClient";
 
 interface SpeechPlayerButtonProps {
   text: string;
@@ -12,83 +17,51 @@ export default function SpeechPlayerButton({
   text,
   compact = false,
 }: SpeechPlayerButtonProps) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const stopPlayback = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // Ignore browser TTS cancellation issues
-      }
-    }
-    setIsPlaying(false);
-  };
+  const [status, setStatus] = useState<"idle" | "loading" | "playing">("idle");
 
   useEffect(() => {
     return () => {
-      stopPlayback();
+      stopAllSpeech();
     };
   }, [text]);
 
   const handleToggle = () => {
-    if (isPlaying) {
-      stopPlayback();
+    if (status !== "idle") {
+      stopAllSpeech();
+      setStatus("idle");
       return;
     }
 
-    setIsPlaying(true);
-
-    // Attempt native Chinese SpeechSynthesis with graceful timed visual fallback
-    let usedNativeTts = false;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "zh-CN";
-        utterance.rate = 0.92; // Slightly slower & clearer for elderly farmers
-        utterance.onend = () => {
-          setIsPlaying(false);
-          if (timerRef.current) clearTimeout(timerRef.current);
-        };
-        utterance.onerror = () => {
-          // Keep visual simulated animation running if browser blocks audio
-        };
-        window.speechSynthesis.speak(utterance);
-        usedNativeTts = true;
-      } catch {
-        usedNativeTts = false;
-      }
-    }
-
-    // Fallback safety timer (~18s) so playing state always terminates cleanly
-    const durationMs = usedNativeTts
-      ? Math.min(Math.max(text.length * 220, 10000), 35000)
-      : 14000;
-    timerRef.current = setTimeout(() => {
-      setIsPlaying(false);
-    }, durationMs);
+    // Unlock HTMLAudioElement synchronously inside user click gesture!
+    unlockBrowserAudio();
+    setStatus("loading");
+    void playWarmChineseSpeech({
+      text,
+      onLoading: () => setStatus("loading"),
+      onStart: () => setStatus("playing"),
+      onEnd: () => setStatus("idle"),
+    });
   };
 
   return (
     <button
       type="button"
       onClick={handleToggle}
-      aria-pressed={isPlaying}
+      aria-pressed={status !== "idle"}
       className={`inline-flex items-center gap-2 rounded-full font-bold transition-all active:scale-95 shrink-0 ${
         compact ? "px-3 py-1.5 text-[13px]" : "px-3.5 py-2 text-[14px]"
       } ${
-        isPlaying
+        status !== "idle"
           ? "bg-tea-deep text-white shadow-md ring-2 ring-tea-deep/25"
           : "bg-tea-bud text-tea-deep border border-tea-deep/25 hover:bg-tea-bud-strong"
       }`}
     >
-      {isPlaying ? (
+      {status === "loading" ? (
+        <>
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>合成语音中…</span>
+        </>
+      ) : status === "playing" ? (
         <>
           <span className="flex items-end gap-[2.5px] h-4" aria-hidden="true">
             <span className="w-[3px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-1" />

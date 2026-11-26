@@ -10,19 +10,29 @@ import {
   Thermometer,
   ShieldAlert,
   CheckCircle2,
+  RefreshCw,
+  Cpu,
 } from "lucide-react";
-import { RegionInfo } from "@/types/tea";
+import { AiEngineStatus, RegionInfo } from "@/types/tea";
 
 interface TopStatusBarProps {
   regions: RegionInfo[];
   selectedRegion: RegionInfo;
   onSelectRegion: (region: RegionInfo) => void;
+  weatherLoading?: boolean;
+  onRefreshWeather?: () => void;
+  onSimulateRainWeather?: () => void;
+  aiStatus?: AiEngineStatus | null;
 }
 
 export default function TopStatusBar({
   regions,
   selectedRegion,
   onSelectRegion,
+  weatherLoading = false,
+  onRefreshWeather,
+  onSimulateRainWeather,
+  aiStatus,
 }: TopStatusBarProps) {
   const [regionOpen, setRegionOpen] = useState(false);
   const [weatherExpanded, setWeatherExpanded] = useState(false);
@@ -148,7 +158,9 @@ export default function TopStatusBar({
               : "bg-tea-bud border-tea-deep/25 text-tea-deep"
           }`}
         >
-          {selectedRegion.rainAlert ? (
+          {weatherLoading ? (
+            <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+          ) : selectedRegion.rainAlert ? (
             <CloudRain className="w-3.5 h-3.5 text-amber-700 shrink-0" />
           ) : (
             <Sun className="w-3.5 h-3.5 text-tea-deep shrink-0" />
@@ -156,21 +168,33 @@ export default function TopStatusBar({
           <span className="text-[12px] font-bold truncate">
             {selectedRegion.weatherCapsule}
           </span>
+          {selectedRegion.weatherSource === "live" && (
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-tea-deep text-white shrink-0">
+              实况
+            </span>
+          )}
         </button>
       </div>
 
       {/* Expandable 48h Weather Detail Card */}
       {weatherExpanded && (
         <div className="px-3.5 pb-3 animate-fade-slide-up">
-          <div className="p-3 rounded-2xl bg-white border border-tea-deep/15 shadow-sm text-[13px] space-y-2">
-            <div className="flex items-center justify-between text-tea-ink">
-              <span className="font-bold">
-                {selectedRegion.countyName} · {selectedRegion.specialtyTea}
-              </span>
+          <div className="p-3 rounded-2xl bg-white border border-tea-deep/15 shadow-sm text-[13px] space-y-2.5">
+            <div className="flex items-center justify-between text-tea-ink gap-2">
+              <div className="min-w-0">
+                <span className="font-bold">
+                  {selectedRegion.countyName} · {selectedRegion.specialtyTea}
+                </span>
+                <div className="text-[11px] text-tea-ink-muted mt-0.5">
+                  {selectedRegion.weatherSource === "live"
+                    ? `Open-Meteo 实时气象 · 更新于 ${selectedRegion.weatherUpdatedAt || "刚刚"}`
+                    : "产区演示气象数据（支持一键拉取实时预报）"}
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setWeatherExpanded(false)}
-                className="text-[12px] font-semibold text-tea-deep"
+                className="text-[12px] font-semibold text-tea-deep shrink-0"
               >
                 收起
               </button>
@@ -211,6 +235,42 @@ export default function TopStatusBar({
             <p className="text-[12px] text-tea-ink-muted leading-relaxed">
               {selectedRegion.weatherGuardrailText}
             </p>
+
+            {/* Live Weather Refresh / Demo Rain Toggle + AI Engine Status */}
+            <div className="pt-2 border-t border-tea-deep/10 flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-tea-ink-muted">
+                <Cpu className="w-3.5 h-3.5 text-tea-deep shrink-0" />
+                <span>
+                  AI 引擎：
+                  <strong className="text-tea-deep">
+                    {aiStatus?.configured
+                      ? `${aiStatus.providerDisplayName} (在线)`
+                      : "本地图谱 RAG（配 Key 启 VLM）"}
+                  </strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {onRefreshWeather && (
+                  <button
+                    type="button"
+                    onClick={onRefreshWeather}
+                    className="px-2 py-1 rounded-lg bg-tea-bud text-tea-deep text-[11px] font-bold flex items-center gap-1 active:scale-95 transition"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>刷新实况</span>
+                  </button>
+                )}
+                {onSimulateRainWeather && !selectedRegion.rainAlert && (
+                  <button
+                    type="button"
+                    onClick={onSimulateRainWeather}
+                    className="px-2 py-1 rounded-lg bg-amber-alert-bg text-amber-900 text-[11px] font-bold active:scale-95 transition"
+                  >
+                    模拟中雨演示护栏
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

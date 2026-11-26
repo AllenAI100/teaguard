@@ -41,6 +41,16 @@ export interface RegionInfo {
   tempRange: string;
   humidity: string;
   sprayAdvice: string;
+  weatherSource?: "live" | "fallback";
+  weatherUpdatedAt?: string;
+}
+
+export interface AiEngineStatus {
+  configured: boolean;
+  provider: string;
+  providerDisplayName: string;
+  visionModel: string;
+  chatModel: string;
 }
 
 export interface PestRelation {
@@ -102,6 +112,7 @@ export interface DiagnosisScenario {
   videoUrl?: string;
   exifMissing?: boolean;
   voiceTranscript?: string;
+  engineBadge?: string;
   visualTags: string[];
   confidence: number;
   initialSummary: string;
@@ -188,6 +199,8 @@ export interface ConsultMessage {
   relatedPestName?: string;
   recommendedVideoId?: string;
   sourceCitation?: string;
+  retrievedTitles?: string[];
+  engineBadge?: string;
 }
 
 export interface ExpertConsultTicket {

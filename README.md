@@ -95,7 +95,7 @@ TeaGuardian/
 
 ---
 
-## 本地运行与构建
+## 本地运行与真实 AI / 气象能力配置（v0.3.0）
 
 环境要求：Node.js `>= 20`
 
@@ -103,13 +103,24 @@ TeaGuardian/
 # 1. 安装依赖
 npm install
 
-# 2. 本地开发启动（默认 http://localhost:3000）
+# 2. （可选）配置真实视觉大模型（VLM）与 RAG 对话 Key
+# 复制 .env.example 为 .env.local，填入通义千问 / Gemini / OpenAI 兼容任意一家 Key 即可自动生效；
+# 不填 Key 时自动优雅降级为本地知识图谱 RAG + 演示引擎，开箱仍可完整运行。
+cp .env.example .env.local
+
+# 3. 本地开发启动（默认 http://localhost:3000，已自动接入 Open-Meteo 免 Key 实时县域天气）
 npm run dev
 
-# 3. 生产构建与启动
+# 4. 生产构建与启动
 npm run build
 npm run start
 ```
+
+### 服务端 API 路由一览（v0.3.0）
+- `GET /api/status`：探测当前激活的 VLM 厂商配置状态与气象引擎信息
+- `GET /api/weather?regionId=sanjiang`：拉取 Open-Meteo 广西 4 县经纬度 48h 实时降雨概率与温湿度（带 10 分钟缓存与离线兜底）
+- `POST /api/diagnose`：统一多厂商 VLM 视觉初诊接口（对齐 12 类病虫图谱 ID）
+- `POST /api/rag`：「病虫害—症状—防治药剂」知识图谱检索增强问答接口（支持图文多模态）
 
 ---
 

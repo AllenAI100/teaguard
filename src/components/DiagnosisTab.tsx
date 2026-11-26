@@ -141,18 +141,71 @@ export default function DiagnosisTab({
     }, 650);
   };
 
+  const runBackendDiagnosis = async (params: {
+    imageDataUrl?: string;
+    voiceTranscript?: string;
+    fallbackScenario: DiagnosisScenario;
+  }) => {
+    stopVoiceRecording();
+    setActiveScenario(params.fallbackScenario);
+    setSelectedSuspectId(null);
+    setSelectedHarvest(null);
+    setShowReport(false);
+    setSavedRecordId(null);
+    setIsScanning(true);
+
+    try {
+      const res = await fetch("/api/diagnose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageDataUrl: params.imageDataUrl,
+          voiceTranscript: params.voiceTranscript,
+          regionLabel: region.label,
+          plotName: selectedPlot.name,
+          mediaType: params.fallbackScenario.mediaType,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          ok: boolean;
+          mode: "live-vlm" | "local-demo";
+          providerName?: string;
+          scenario?: DiagnosisScenario;
+        };
+        if (data.ok && data.scenario) {
+          setActiveScenario({
+            ...data.scenario,
+            videoUrl: params.fallbackScenario.videoUrl,
+            engineBadge:
+              data.mode === "live-vlm"
+                ? `VLM 实时识图 · ${data.providerName}`
+                : "本地图谱初诊（配 Key 启 VLM）",
+          });
+        }
+      }
+    } catch {
+      // Keep fallbackScenario gracefully
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      const custom: DiagnosisScenario = {
+      const fallback: DiagnosisScenario = {
         ...createCustomUploadScenario(dataUrl),
         mediaType: "image",
         exifMissing: true, // Demonstrate graceful no-EXIF plot fallback
       };
-      startScenarioFlow(custom);
+      void runBackendDiagnosis({
+        imageDataUrl: dataUrl,
+        fallbackScenario: fallback,
+      });
     };
     reader.readAsDataURL(file);
     e.target.value = "";
@@ -209,10 +262,13 @@ export default function DiagnosisTab({
   const handleSubmitVoiceDiagnosis = () => {
     const finalScript =
       voiceTranscript.trim() || SAMPLE_VOICE_SCRIPTS[voiceScriptIndex];
-    const custom = createCustomUploadScenario("", finalScript);
+    const fallback = createCustomUploadScenario("", finalScript);
     setVoiceScriptIndex((prev) => (prev + 1) % SAMPLE_VOICE_SCRIPTS.length);
     setVoiceTranscript("");
-    startScenarioFlow(custom);
+    void runBackendDiagnosis({
+      voiceTranscript: finalScript,
+      fallbackScenario: fallback,
+    });
   };
 
   const handleGenerateReport = () => {
@@ -685,6 +741,14 @@ export default function DiagnosisTab({
             <p className="text-[14px] text-tea-ink-muted leading-relaxed bg-tea-paper p-3 rounded-2xl">
               {activeScenario.initialSummary}
             </p>
+
+            {activeScenario.engineBadge && (
+              <div className="flex items-center justify-end">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-tea-bud/80 text-tea-deep">
+                  引擎：{activeScenario.engineBadge}
+                </span>
+              </div>
+            )}
           </section>
 
           {/* ==================== STEP 2: HEURISTIC QUESTIONING & RISK GUARDRAIL INPUT ==================== */}

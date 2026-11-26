@@ -9,6 +9,7 @@ import {
 } from "@/data/v2Data";
 import { buildInitialMockRecords } from "@/lib/decisionEngine";
 import {
+  AiEngineStatus,
   ConsultContextPayload,
   DiagnosisRecord,
   ExpertConsultTicket,
@@ -26,6 +27,7 @@ import RecordsTab from "@/components/RecordsTab";
 import PestDetailDrawer from "@/components/PestDetailDrawer";
 import ExpertConsultDrawer from "@/components/ExpertConsultDrawer";
 import VideoPlayerModal from "@/components/VideoPlayerModal";
+import { unlockBrowserAudio } from "@/lib/ttsClient";
 
 const RECORDS_STORAGE_KEY = "tea-guardian-records-v1";
 const TICKETS_STORAGE_KEY = "tea-guardian-expert-tickets-v2";
@@ -36,6 +38,8 @@ export default function TeaGuardianApp() {
   const [selectedRegion, setSelectedRegion] = useState<RegionInfo>(
     GUANGXI_REGIONS[0]
   );
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [aiStatus, setAiStatus] = useState<AiEngineStatus | null>(null);
 
   // Tea plots per county + custom plots
   const [allPlots, setAllPlots] = useState<TeaPlot[]>(INITIAL_TEA_PLOTS);
@@ -60,7 +64,7 @@ export default function TeaGuardianApp() {
   const [activeVideo, setActiveVideo] = useState<VideoTutorial | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Hydrate persisted state from localStorage
+  // Hydrate persisted state from localStorage + fetch live AI status & county weather
   useEffect(() => {
     try {
       const rawRec = window.localStorage.getItem(RECORDS_STORAGE_KEY);
@@ -82,7 +86,57 @@ export default function TeaGuardianApp() {
     } catch {
       // Ignore storage read issues
     }
+
+    // Fetch backend VLM/RAG provider status
+    fetch("/api/status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.ai) setAiStatus(data.ai as AiEngineStatus);
+      })
+      .catch(() => {});
   }, []);
+
+  const fetchLiveWeather = async (regionId: string, silent = true) => {
+    setWeatherLoading(true);
+    try {
+      const res = await fetch(
+        `/api/weather?regionId=${encodeURIComponent(regionId)}`
+      );
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        source: "live" | "fallback";
+        updatedAt: string;
+        region: RegionInfo;
+      };
+      if (data?.region) {
+        setSelectedRegion((prev) =>
+          prev.id === regionId
+            ? {
+                ...data.region,
+                weatherSource: data.source,
+                weatherUpdatedAt: data.updatedAt,
+              }
+            : prev
+        );
+        if (!silent) {
+          showToast(
+            data.source === "live"
+              ? `已刷新 ${data.region.label} 实时气象`
+              : "当前离线，已使用产区基准气象"
+          );
+        }
+      }
+    } catch {
+      // Keep base region weather smoothly
+    } finally {
+      setWeatherLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLiveWeather(selectedRegion.id, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedRegion.id]);
 
   const regionPlots = useMemo(() => {
     const list = allPlots.filter((p) => p.regionId === selectedRegion.id);
@@ -186,6 +240,11 @@ export default function TeaGuardianApp() {
     setConsultOpen(true);
   };
 
+  const handleOpenVideo = (vid: VideoTutorial) => {
+    unlockBrowserAudio();
+    setActiveVideo(vid);
+  };
+
   const handleOpenPestById = (pestId: string) => {
     const found = GUANGXI_PEST_KNOWLEDGE.find((p) => p.id === pestId);
     if (found) {
@@ -202,6 +261,22 @@ export default function TeaGuardianApp() {
           regions={GUANGXI_REGIONS}
           selectedRegion={selectedRegion}
           onSelectRegion={handleSelectRegion}
+          weatherLoading={weatherLoading}
+          onRefreshWeather={() => fetchLiveWeather(selectedRegion.id, false)}
+          onSimulateRainWeather={() => {
+            setSelectedRegion((prev) => ({
+              ...prev,
+              weatherSummary: "明日中雨",
+              rainfallProb: 75,
+              rainAlert: true,
+              sprayAdvice: "不宜喷药",
+              weatherCapsule: "明日中雨 · 降雨概率 75% · 不宜喷药",
+              weatherGuardrailText: "未来 48 小时有中雨，今日严禁叶面喷雾",
+              weatherSource: "fallback",
+            }));
+            showToast("已切换模拟中雨态，可体验气象护栏");
+          }}
+          aiStatus={aiStatus}
         />
 
         {/* Scrollable Main Content Viewport (with bottom clearance for floating consult bar) */}
@@ -217,7 +292,7 @@ export default function TeaGuardianApp() {
               onOpenPestDetail={handleOpenPestById}
               onGoToRecords={() => setActiveTab("records")}
               onOpenConsult={handleOpenConsult}
-              onPlayVideo={(vid) => setActiveVideo(vid)}
+              onPlayVideo={handleOpenVideo}
             />
           )}
 
@@ -225,7 +300,7 @@ export default function TeaGuardianApp() {
             <EncyclopediaTab
               onSelectPest={(pest) => setActivePestDrawer(pest)}
               onOpenPestById={handleOpenPestById}
-              onPlayVideo={(vid) => setActiveVideo(vid)}
+              onPlayVideo={handleOpenVideo}
               onOpenConsult={handleOpenConsult}
             />
           )}
@@ -237,7 +312,7 @@ export default function TeaGuardianApp() {
               onToggleAdopted={handleToggleAdopted}
               onOpenPestDetail={handleOpenPestById}
               onStartNewDiagnosis={() => setActiveTab("diagnosis")}
-              onPlayVideo={(vid) => setActiveVideo(vid)}
+              onPlayVideo={handleOpenVideo}
               onOpenConsult={handleOpenConsult}
               onSimulateExpertReply={handleSimulateExpertReply}
             />
@@ -307,7 +382,7 @@ export default function TeaGuardianApp() {
         pest={activePestDrawer}
         onClose={() => setActivePestDrawer(null)}
         onSelectRelatedPest={(pestId) => handleOpenPestById(pestId)}
-        onPlayVideo={(vid) => setActiveVideo(vid)}
+        onPlayVideo={handleOpenVideo}
       />
 
       {/* Multimodal Online RAG + Human Expert Consultation Workbench */}
@@ -322,7 +397,7 @@ export default function TeaGuardianApp() {
         contextPayload={consultContext}
         onCreateExpertTicket={handleCreateExpertTicket}
         onSimulateExpertReply={handleSimulateExpertReply}
-        onPlayVideo={(vid) => setActiveVideo(vid)}
+        onPlayVideo={handleOpenVideo}
         onOpenPestDetail={handleOpenPestById}
         onGoToRecords={() => setActiveTab("records")}
       />

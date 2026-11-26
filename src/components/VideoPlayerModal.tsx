@@ -11,8 +11,14 @@ import {
   UserCheck,
   Film,
   BookOpen,
+  Loader2,
 } from "lucide-react";
 import { VideoTutorial } from "@/types/tea";
+import {
+  playWarmChineseSpeech,
+  stopAllSpeech,
+  unlockBrowserAudio,
+} from "@/lib/ttsClient";
 
 interface VideoPlayerModalProps {
   video: VideoTutorial | null;
@@ -28,17 +34,10 @@ export default function VideoPlayerModal({
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0); // 0 to 100
   const [isMuted, setIsMuted] = useState(false);
+  const [speechState, setSpeechState] = useState<
+    "idle" | "loading" | "speaking"
+  >("idle");
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const stopSpeech = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
-    }
-  };
 
   const stopTimer = () => {
     if (intervalRef.current) {
@@ -47,48 +46,43 @@ export default function VideoPlayerModal({
     }
   };
 
+  const triggerNarration = (vid: VideoTutorial) => {
+    setSpeechState("loading");
+    void playWarmChineseSpeech({
+      text: vid.narrationScript,
+      onLoading: () => setSpeechState("loading"),
+      onStart: () => setSpeechState("speaking"),
+      onEnd: () => setSpeechState("idle"),
+    });
+  };
+
+  // Start playback + narration when modal opens with a video
   useEffect(() => {
     if (!video) {
       stopTimer();
-      stopSpeech();
+      stopAllSpeech();
       setIsPlaying(false);
       setProgress(0);
+      setSpeechState("idle");
       return;
     }
-    // Auto-start playback simulation on open for immediate intuitive experience
+
     setProgress(0);
+    setIsMuted(false);
     setIsPlaying(true);
+    triggerNarration(video);
 
     return () => {
       stopTimer();
-      stopSpeech();
+      stopAllSpeech();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video]);
 
+  // Smooth caption progress ticker
   useEffect(() => {
     stopTimer();
-    if (!video || !isPlaying) {
-      stopSpeech();
-      return;
-    }
-
-    // Optional voice narration synced with simulated video playback
-    if (
-      !isMuted &&
-      typeof window !== "undefined" &&
-      "speechSynthesis" in window &&
-      progress < 5
-    ) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(video.narrationScript);
-        utter.lang = "zh-CN";
-        utter.rate = 0.94;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        // ignore TTS failures
-      }
-    }
+    if (!video || !isPlaying) return;
 
     intervalRef.current = setInterval(() => {
       setProgress((prev) => {
@@ -97,12 +91,11 @@ export default function VideoPlayerModal({
           setIsPlaying(false);
           return 100;
         }
-        return prev + 1.25; // ~16s smooth demo cycle
+        return prev + 1.0; // ~20s smooth demo cycle matching natural voice narration
       });
     }, 200);
 
     return () => stopTimer();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying, video]);
 
   if (!video) return null;
@@ -115,26 +108,45 @@ export default function VideoPlayerModal({
   const currentCaption = video.captions[activeCaptionIndex];
 
   const handleTogglePlay = () => {
-    if (progress >= 100) {
-      setProgress(0);
-      setIsPlaying(true);
+    unlockBrowserAudio();
+    if (isPlaying) {
+      setIsPlaying(false);
+      stopAllSpeech();
+      setSpeechState("idle");
       return;
     }
-    setIsPlaying((prev) => !prev);
+
+    if (progress >= 100) {
+      setProgress(0);
+    }
+    setIsPlaying(true);
+    if (!isMuted) {
+      triggerNarration(video);
+    }
   };
 
   const handleReplay = () => {
-    stopSpeech();
+    unlockBrowserAudio();
+    stopAllSpeech();
     setProgress(0);
     setIsPlaying(true);
+    if (!isMuted) {
+      triggerNarration(video);
+    }
   };
 
   const handleToggleMute = () => {
-    setIsMuted((prev) => {
-      const next = !prev;
-      if (next) stopSpeech();
-      return next;
-    });
+    unlockBrowserAudio();
+    if (!isMuted) {
+      setIsMuted(true);
+      stopAllSpeech();
+      setSpeechState("idle");
+    } else {
+      setIsMuted(false);
+      if (isPlaying) {
+        triggerNarration(video);
+      }
+    }
   };
 
   return (
@@ -190,6 +202,23 @@ export default function VideoPlayerModal({
             <span>{video.speaker}</span>
           </div>
 
+          {/* Top-right Live Voice Status Pill */}
+          {!isMuted && speechState !== "idle" && (
+            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-tea-deep/90 border border-white/20 text-[11px] font-bold flex items-center gap-1.5">
+              {speechState === "loading" ? (
+                <>
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  <span>合成真人解说…</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3 h-3 text-emerald-300" />
+                  <span>解说播放中</span>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Center Play/Pause Overlay Button */}
           <button
             type="button"
@@ -235,7 +264,7 @@ export default function VideoPlayerModal({
         </div>
 
         {/* Player Controls Bar */}
-        <div className="px-4 py-2.5 bg-[#1D2B1D] border-b border-white/10 flex items-center justify-between">
+        <div className="px-4 py-2.5 bg-[#1D2B1D] border-b border-white/10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -272,7 +301,12 @@ export default function VideoPlayerModal({
             {isMuted ? (
               <>
                 <VolumeX className="w-4 h-4 text-amber-300" />
-                <span>已静音</span>
+                <span>已静音（点开启）</span>
+              </>
+            ) : speechState === "loading" ? (
+              <>
+                <Loader2 className="w-4 h-4 text-emerald-300 animate-spin" />
+                <span>合成解说中…</span>
               </>
             ) : (
               <>
@@ -289,7 +323,9 @@ export default function VideoPlayerModal({
             <span className="text-[14px] font-extrabold text-tea-ink">
               视频重点速览（点任意条直接跳转）
             </span>
-            <span className="text-[11px] text-tea-ink-muted">演示模拟播放</span>
+            <span className="text-[11px] text-tea-ink-muted">
+              若无声请点「从头看」
+            </span>
           </div>
 
           <div className="space-y-2">
@@ -300,8 +336,17 @@ export default function VideoPlayerModal({
                   key={idx}
                   type="button"
                   onClick={() => {
+                    unlockBrowserAudio();
                     setProgress((idx / captionCount) * 100 + 2);
                     setIsPlaying(true);
+                    if (!isMuted) {
+                      void playWarmChineseSpeech({
+                        text: cap.text,
+                        onLoading: () => setSpeechState("loading"),
+                        onStart: () => setSpeechState("speaking"),
+                        onEnd: () => setSpeechState("idle"),
+                      });
+                    }
                   }}
                   className={`w-full text-left p-3 rounded-2xl border transition ${
                     isCurrent
