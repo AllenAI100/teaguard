@@ -13,21 +13,27 @@ import {
   Sprout,
   FlaskConical,
   AlertTriangle,
+  PlayCircle,
+  Film,
 } from "lucide-react";
-import { PestKnowledgeItem } from "@/types/tea";
+import { PestKnowledgeItem, VideoTutorial } from "@/types/tea";
+import { getVideosForPest } from "@/data/v2Data";
 
 interface PestDetailDrawerProps {
   pest: PestKnowledgeItem | null;
   onClose: () => void;
   onSelectRelatedPest: (pestId: string) => void;
+  onPlayVideo: (video: VideoTutorial) => void;
 }
 
 export default function PestDetailDrawer({
   pest,
   onClose,
   onSelectRelatedPest,
+  onPlayVideo,
 }: PestDetailDrawerProps) {
   if (!pest) return null;
+  const videos = getVideosForPest(pest.id);
 
   return (
     <div
@@ -123,6 +129,60 @@ export default function PestDetailDrawer({
               </div>
             </div>
           </div>
+
+          {/* 0. Short Teaching Videos Section (v0.2) */}
+          {videos.length > 0 && (
+            <section className="rounded-2xl bg-white p-4 border border-tea-deep/15 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[16px] font-extrabold text-tea-ink flex items-center gap-1.5">
+                  <Film className="w-4 h-4 text-tea-deep" />
+                  <span>农技实拍短视频（大字幕讲解）</span>
+                </h3>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep">
+                  {videos.length} 条精选
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {videos.map((vid) => (
+                  <button
+                    key={vid.id}
+                    type="button"
+                    onClick={() => onPlayVideo(vid)}
+                    className="w-full rounded-2xl bg-tea-paper hover:bg-tea-bud/55 border border-tea-deep/15 p-2.5 flex items-center gap-3 text-left transition active:scale-[0.98]"
+                  >
+                    <div className="relative w-24 h-16 rounded-xl overflow-hidden bg-black shrink-0 border border-tea-deep/10">
+                      <img
+                        src={vid.poster}
+                        alt={vid.title}
+                        className="w-full h-full object-cover opacity-85"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                        <PlayCircle className="w-8 h-8 text-white drop-shadow" />
+                      </div>
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-bold">
+                        {vid.duration}
+                      </span>
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-tea-bud text-tea-deep">
+                          {vid.categoryLabel}
+                        </span>
+                        <span className="text-[11px] text-tea-ink-muted truncate">
+                          {vid.speaker}
+                        </span>
+                      </div>
+                      <div className="text-[14px] font-bold text-tea-ink mt-1 leading-snug line-clamp-2">
+                        {vid.title}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* 1. Field Typical Symptoms */}
           <section className="rounded-2xl bg-white p-4 border border-tea-deep/12 space-y-2.5">

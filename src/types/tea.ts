@@ -2,6 +2,32 @@ export type TabId = "diagnosis" | "encyclopedia" | "records";
 
 export type HarvestWindow = "within-3" | "4-7" | "7-15" | "over-15";
 
+export interface TeaPlot {
+  id: string;
+  regionId: string;
+  name: string;
+  areaMu: string;
+  terrainNote: string;
+  isCustom?: boolean;
+}
+
+export interface VideoTutorial {
+  id: string;
+  title: string;
+  category: "identify" | "control" | "safety" | "guide";
+  categoryLabel: string;
+  duration: string;
+  poster: string;
+  pestId?: string;
+  speaker: string;
+  summary: string;
+  captions: {
+    timeRange: string;
+    text: string;
+  }[];
+  narrationScript: string;
+}
+
 export interface RegionInfo {
   id: string;
   label: string;
@@ -72,6 +98,9 @@ export interface DiagnosisScenario {
   title: string;
   shortLabel: string;
   image: string;
+  mediaType?: "image" | "video";
+  videoUrl?: string;
+  exifMissing?: boolean;
   voiceTranscript?: string;
   visualTags: string[];
   confidence: number;
@@ -105,6 +134,7 @@ export interface DecisionReport {
   harvestWindow: HarvestWindow;
   harvestLabel: string;
   region: RegionInfo;
+  plotName?: string;
   pesticideGuardrail: GuardrailBanner;
   weatherGuardrail: GuardrailBanner;
   actionSteps: ActionStep[];
@@ -121,6 +151,7 @@ export interface DiagnosisRecord {
   id: string;
   timestamp: string;
   regionLabel: string;
+  plotName?: string;
   image: string;
   confirmedName: string;
   confirmedPestId?: string;
@@ -132,4 +163,52 @@ export interface DiagnosisRecord {
   }[];
   adopted: boolean;
   report: DecisionReport;
+}
+
+export interface ConsultContextPayload {
+  sourceLabel: string;
+  image?: string;
+  videoUrl?: string;
+  visualTags?: string[];
+  aiSummary?: string;
+  harvestLabel?: string;
+  initialQuestion?: string;
+}
+
+export interface ConsultMessage {
+  id: string;
+  sender: "farmer" | "rag" | "expert" | "system";
+  senderName: string;
+  timestamp: string;
+  text: string;
+  image?: string;
+  videoUrl?: string;
+  voiceDuration?: string;
+  relatedPestId?: string;
+  relatedPestName?: string;
+  recommendedVideoId?: string;
+  sourceCitation?: string;
+}
+
+export interface ExpertConsultTicket {
+  id: string;
+  timestamp: string;
+  regionLabel: string;
+  plotName: string;
+  status: "pending" | "replied";
+  expertName: string;
+  expertTitle: string;
+  questionSummary: string;
+  harvestLabel?: string;
+  weatherNote: string;
+  mediaImage?: string;
+  mediaVideoUrl?: string;
+  aiVisualTags?: string[];
+  expertReply?: {
+    repliedAt: string;
+    diagnosisConclusion: string;
+    adviceText: string;
+    recommendedVideoId?: string;
+    speechScript: string;
+  };
 }

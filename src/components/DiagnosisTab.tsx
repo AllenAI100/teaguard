@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import {
   Camera,
+  Video,
   Mic,
   MicOff,
   Sparkles,
@@ -24,27 +25,43 @@ import {
   Bug,
   CalendarClock,
   Wand2,
+  UserCheck,
+  PlayCircle,
+  MessageCircleQuestion,
+  MapPinned,
+  Wifi,
 } from "lucide-react";
 import {
   DEMO_SCENARIOS,
   HARVEST_WINDOW_OPTIONS,
   createCustomUploadScenario,
 } from "@/data/guangxiData";
-import { generateDecisionReport } from "@/lib/decisionEngine";
+import { VIDEO_TUTORIAL_LIBRARY } from "@/data/v2Data";
+import { generateDecisionReport, getHarvestLabel } from "@/lib/decisionEngine";
 import {
+  ConsultContextPayload,
   DecisionReport,
   DiagnosisRecord,
   DiagnosisScenario,
   HarvestWindow,
   RegionInfo,
+  TeaPlot,
+  VideoTutorial,
 } from "@/types/tea";
 import SpeechPlayerButton from "@/components/SpeechPlayerButton";
+import PlotSelectorBar from "@/components/PlotSelectorBar";
 
 interface DiagnosisTabProps {
   region: RegionInfo;
+  plots: TeaPlot[];
+  selectedPlot: TeaPlot;
+  onSelectPlot: (plot: TeaPlot) => void;
+  onAddPlot: (name: string, areaMu: string) => void;
   onSaveRecord: (record: DiagnosisRecord) => void;
   onOpenPestDetail: (pestId: string) => void;
   onGoToRecords: () => void;
+  onOpenConsult: (payload?: ConsultContextPayload) => void;
+  onPlayVideo: (video: VideoTutorial) => void;
 }
 
 const SAMPLE_VOICE_SCRIPTS = [
@@ -54,11 +71,18 @@ const SAMPLE_VOICE_SCRIPTS = [
 
 export default function DiagnosisTab({
   region,
+  plots,
+  selectedPlot,
+  onSelectPlot,
+  onAddPlot,
   onSaveRecord,
   onOpenPestDetail,
   onGoToRecords,
+  onOpenConsult,
+  onPlayVideo,
 }: DiagnosisTabProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
   const reportRef = useRef<HTMLDivElement | null>(null);
 
   // Flow state: null = Home idle; non-null = active scenario
@@ -85,15 +109,23 @@ export default function DiagnosisTab({
   const [voiceTranscript, setVoiceTranscript] = useState("");
   const voiceTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const photoGuideVideo = VIDEO_TUTORIAL_LIBRARY.find(
+    (v) => v.id === "vid-photo-guide"
+  );
+
   // Dynamic decision report recomputes immediately if region or harvest window changes!
   const currentReport: DecisionReport | null = useMemo(() => {
     if (!showReport || !selectedSuspectId || !selectedHarvest) return null;
-    return generateDecisionReport({
+    const base = generateDecisionReport({
       confirmedId: selectedSuspectId,
       harvestWindow: selectedHarvest,
       region,
     });
-  }, [showReport, selectedSuspectId, selectedHarvest, region]);
+    return {
+      ...base,
+      plotName: selectedPlot.name,
+    };
+  }, [showReport, selectedSuspectId, selectedHarvest, region, selectedPlot]);
 
   const startScenarioFlow = (scenario: DiagnosisScenario) => {
     stopVoiceRecording();
@@ -115,11 +147,33 @@ export default function DiagnosisTab({
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      const custom = createCustomUploadScenario(dataUrl);
+      const custom: DiagnosisScenario = {
+        ...createCustomUploadScenario(dataUrl),
+        mediaType: "image",
+        exifMissing: true, // Demonstrate graceful no-EXIF plot fallback
+      };
       startScenarioFlow(custom);
     };
     reader.readAsDataURL(file);
-    // Reset input so re-selecting same image works
+    e.target.value = "";
+  };
+
+  const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    const custom: DiagnosisScenario = {
+      ...createCustomUploadScenario("/images/tea_leafhopper_damage.jpg"),
+      id: "custom-video-upload",
+      title: "田间短视频抽帧智能初诊",
+      mediaType: "video",
+      videoUrl: objectUrl,
+      exifMissing: true,
+      visualTags: ["短视频抽帧识别", "叶缘焦黄", "嫩梢异常"],
+      initialSummary:
+        "已自动对您的田间短视频提取清晰关键帧并完成弱网压缩，识别到茶蓬局部嫩叶焦黄特征，请通过下方自查确认或一键转发广西农技专家看视频复核。",
+    };
+    startScenarioFlow(custom);
     e.target.value = "";
   };
 
@@ -194,6 +248,7 @@ export default function DiagnosisTab({
       id: `rec-${Date.now()}`,
       timestamp: `刚刚 ${hh}:${mm}`,
       regionLabel: region.label,
+      plotName: selectedPlot.name,
       image: activeScenario.image,
       confirmedName: currentReport.confirmedName,
       confirmedPestId: currentReport.confirmedPestId,
@@ -221,7 +276,7 @@ export default function DiagnosisTab({
   // ==================== IDLE HOME VIEW ====================
   if (!activeScenario) {
     return (
-      <div className="px-4 py-4 space-y-5 animate-fade-slide-up">
+      <div className="px-4 py-4 space-y-4 animate-fade-slide-up">
         {/* Warm Neo-Chinese Hero Banner */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-tea-deep via-[#285123] to-[#1E3F1A] p-5 text-white shadow-card">
           <div
@@ -250,7 +305,7 @@ export default function DiagnosisTab({
           </div>
         </section>
 
-        {/* Primary Action Card: Take / Upload Photo */}
+        {/* Primary Action Area: Photo / Short Video + 10s Guide Micro-Video */}
         <section className="space-y-3">
           <input
             ref={fileInputRef}
@@ -259,12 +314,20 @@ export default function DiagnosisTab({
             onChange={handlePhotoUpload}
             className="hidden"
           />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full group rounded-3xl bg-white border-2 border-tea-deep/25 hover:border-tea-deep p-5 shadow-card hover:shadow-card-hover transition-all active:scale-[0.985] text-left"
-          >
-            <div className="flex items-center gap-4">
+          <input
+            ref={videoInputRef}
+            type="file"
+            accept="video/*"
+            onChange={handleVideoUpload}
+            className="hidden"
+          />
+
+          <div className="rounded-3xl bg-white border-2 border-tea-deep/25 p-4 shadow-card space-y-3">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full group text-left flex items-center gap-4 active:scale-[0.985] transition"
+            >
               <div className="w-16 h-16 rounded-2xl bg-tea-deep text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
                 <Camera className="w-8 h-8" />
               </div>
@@ -275,49 +338,70 @@ export default function DiagnosisTab({
                 <p className="text-[14px] text-tea-ink-muted mt-1 leading-snug">
                   靠近发黄、焦边或长白斑的茶芽拍一张，AI 秒速识别
                 </p>
-                <div className="mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-tea-deep">
+                <div className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-bold text-tea-deep">
                   <span>点击选图或拍摄</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </div>
-            </div>
-          </button>
+            </button>
 
-          {/* Secondary Action: Hold / Tap to Speak */}
-          <div className="rounded-3xl bg-tea-bud/65 border border-tea-deep/20 p-4">
-            <div className="flex items-center gap-3">
+            {/* Secondary Strip: Short Video Upload + 10s Photo Guide Video */}
+            <div className="pt-2.5 border-t border-tea-deep/10 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={handleToggleVoice}
-                className={`flex-1 min-h-[56px] px-4 py-3 rounded-2xl font-bold text-[16px] flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] shadow-sm ${
-                  isListening
-                    ? "bg-tea-deep text-white ring-4 ring-tea-deep/20"
-                    : "bg-white text-tea-deep border border-tea-deep/20 hover:bg-tea-bud"
-                }`}
+                onClick={() => videoInputRef.current?.click()}
+                className="py-2 px-2.5 rounded-xl bg-tea-paper hover:bg-tea-bud/60 border border-tea-deep/15 text-[13px] font-bold text-tea-ink flex items-center justify-center gap-1.5 active:scale-95 transition"
               >
-                {isListening ? (
-                  <>
-                    <span
-                      className="flex items-end gap-[3px] h-5"
-                      aria-hidden="true"
-                    >
-                      <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-1" />
-                      <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-2" />
-                      <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-3" />
-                      <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-4" />
-                      <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-5" />
-                    </span>
-                    <span>正在聆听症状… 点击停止</span>
-                    <MicOff className="w-5 h-5" />
-                  </>
-                ) : (
-                  <>
-                    <Mic className="w-5 h-5" />
-                    <span>按住说话描述症状</span>
-                  </>
-                )}
+                <Video className="w-4 h-4 text-tea-deep shrink-0" />
+                <span>传15秒茶园视频</span>
               </button>
+
+              {photoGuideVideo && (
+                <button
+                  type="button"
+                  onClick={() => onPlayVideo(photoGuideVideo)}
+                  className="py-2 px-2.5 rounded-xl bg-tea-bud/70 hover:bg-tea-bud text-[13px] font-bold text-tea-deep flex items-center justify-center gap-1.5 active:scale-95 transition"
+                >
+                  <PlayCircle className="w-4 h-4 shrink-0" />
+                  <span>10秒拍照指引</span>
+                </button>
+              )}
             </div>
+          </div>
+
+          {/* Voice Description Bar */}
+          <div className="rounded-3xl bg-tea-bud/65 border border-tea-deep/20 p-3.5">
+            <button
+              type="button"
+              onClick={handleToggleVoice}
+              className={`w-full min-h-[54px] px-4 py-3 rounded-2xl font-bold text-[16px] flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] shadow-sm ${
+                isListening
+                  ? "bg-tea-deep text-white ring-4 ring-tea-deep/20"
+                  : "bg-white text-tea-deep border border-tea-deep/20 hover:bg-tea-bud"
+              }`}
+            >
+              {isListening ? (
+                <>
+                  <span
+                    className="flex items-end gap-[3px] h-5"
+                    aria-hidden="true"
+                  >
+                    <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-1" />
+                    <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-2" />
+                    <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-3" />
+                    <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-4" />
+                    <span className="w-[3.5px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-5" />
+                  </span>
+                  <span>正在聆听症状… 点击停止</span>
+                  <MicOff className="w-5 h-5" />
+                </>
+              ) : (
+                <>
+                  <Mic className="w-5 h-5" />
+                  <span>按住说话描述症状</span>
+                </>
+              )}
+            </button>
 
             {(isListening || voiceTranscript) && (
               <div className="mt-3 p-3.5 rounded-2xl bg-white border border-tea-deep/15 space-y-3 animate-fade-slide-up">
@@ -355,15 +439,13 @@ export default function DiagnosisTab({
           </div>
         </section>
 
-        {/* Quick Demo Scenarios (Critical for prototype walkthrough) */}
+        {/* Quick Demo Scenarios */}
         <section className="space-y-3 pt-1">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <Wand2 className="w-4 h-4 text-tea-deep" />
-              <h3 className="text-[16px] font-bold text-tea-ink">
-                快捷演示入口（一键体验完整闭环）
-              </h3>
-            </div>
+          <div className="flex items-center gap-1.5">
+            <Wand2 className="w-4 h-4 text-tea-deep" />
+            <h3 className="text-[16px] font-bold text-tea-ink">
+              快捷演示入口（一键体验完整闭环）
+            </h3>
           </div>
 
           <div className="space-y-3">
@@ -497,15 +579,29 @@ export default function DiagnosisTab({
           </div>
           <div className="space-y-1">
             <div className="text-[18px] font-bold text-tea-deep">
-              AI 正在提取病叶视觉特征…
+              {activeScenario.mediaType === "video"
+                ? "正在抽帧并弱网压缩您的茶园短视频…"
+                : "AI 正在提取病叶视觉特征…"}
             </div>
             <p className="text-[14px] text-tea-ink-muted">
-              正在比对广西茶产区 12 类核心病虫害图谱与当前气象数据
+              正在比对茶园常见 12 类核心病虫害图谱与当前气象数据
             </p>
           </div>
         </div>
       ) : (
         <>
+          {/* If local upload lacks EXIF GPS, show friendly non-blocking plot fallback */}
+          {activeScenario.exifMissing && (
+            <PlotSelectorBar
+              plots={plots}
+              selectedPlot={selectedPlot}
+              onSelectPlot={onSelectPlot}
+              onAddPlot={onAddPlot}
+              exifMissingHint
+              compact
+            />
+          )}
+
           {/* ==================== STEP 1: VISUAL PRE-DIAGNOSIS CARD ==================== */}
           <section className="rounded-3xl bg-white border border-tea-deep/15 p-4 shadow-card space-y-3.5 animate-fade-slide-up">
             <div className="flex items-center justify-between gap-2">
@@ -523,39 +619,61 @@ export default function DiagnosisTab({
               </span>
             </div>
 
-            <div className="flex gap-3.5 items-start">
-              <button
-                type="button"
-                onClick={() => setZoomImage(activeScenario.image)}
-                className="relative group w-24 h-24 rounded-2xl overflow-hidden shrink-0 border border-tea-deep/15"
-              >
-                <img
-                  src={activeScenario.image}
-                  alt="上传病叶缩略图"
-                  className="w-full h-full object-cover"
+            {activeScenario.videoUrl ? (
+              <div className="space-y-2">
+                <video
+                  src={activeScenario.videoUrl}
+                  controls
+                  playsInline
+                  className="w-full max-h-48 rounded-2xl bg-black border border-tea-deep/15"
                 />
-                <span className="absolute inset-x-0 bottom-0 bg-black/55 text-white text-[11px] py-0.5 flex items-center justify-center gap-0.5">
-                  <Eye className="w-3 h-3" />
-                  放大
-                </span>
-              </button>
-
-              <div className="flex-1 min-w-0 space-y-2">
-                <div className="text-[13px] font-semibold text-tea-ink-muted">
-                  AI 提取视觉特征标签：
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeScenario.visualTags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-lg bg-tea-bud text-tea-deep text-[13px] font-bold border border-tea-deep/15"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
+                <div className="flex items-center justify-between text-[12px] text-tea-deep bg-tea-bud/60 px-3 py-1.5 rounded-xl font-semibold">
+                  <span className="inline-flex items-center gap-1">
+                    <Wifi className="w-3.5 h-3.5" />
+                    已启用茶山弱网压缩并提取关键帧
+                  </span>
+                  <span>{selectedPlot.name}</span>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex gap-3.5 items-start">
+                <button
+                  type="button"
+                  onClick={() => setZoomImage(activeScenario.image)}
+                  className="relative group w-24 h-24 rounded-2xl overflow-hidden shrink-0 border border-tea-deep/15"
+                >
+                  <img
+                    src={activeScenario.image}
+                    alt="上传病叶缩略图"
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-black/55 text-white text-[11px] py-0.5 flex items-center justify-center gap-0.5">
+                    <Eye className="w-3 h-3" />
+                    放大
+                  </span>
+                </button>
+
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex items-center justify-between gap-1 text-[12px] font-semibold text-tea-ink-muted">
+                    <span>AI 提取视觉特征标签：</span>
+                    <span className="inline-flex items-center gap-0.5 text-tea-deep truncate">
+                      <MapPinned className="w-3 h-3 shrink-0" />
+                      {selectedPlot.name}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeScenario.visualTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2.5 py-1 rounded-lg bg-tea-bud text-tea-deep text-[13px] font-bold border border-tea-deep/15"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {activeScenario.voiceTranscript && (
               <div className="px-3 py-2 rounded-xl bg-tea-paper-warm text-[13px] text-tea-ink border border-tea-deep/10">
@@ -661,6 +779,37 @@ export default function DiagnosisTab({
                   );
                 })}
               </div>
+
+              {/* Entry ② (Golden Escalation): Unsure? One-tap package to Human Tea Expert */}
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenConsult({
+                    sourceLabel: "启发追问 · 拿不准转专家",
+                    image: activeScenario.image,
+                    videoUrl: activeScenario.videoUrl,
+                    visualTags: activeScenario.visualTags,
+                    aiSummary: activeScenario.initialSummary,
+                    harvestLabel: selectedHarvest
+                      ? getHarvestLabel(selectedHarvest)
+                      : undefined,
+                  })
+                }
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-tea-paper-warm hover:bg-tea-bud/60 border border-dashed border-tea-deep/35 text-tea-deep flex items-center justify-between gap-2 text-left transition active:scale-[0.985]"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <MessageCircleQuestion className="w-5 h-5 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-extrabold leading-tight">
+                      两个都不像 / 看不准？发给广西茶叶专家帮看
+                    </div>
+                    <div className="text-[12px] text-tea-ink-muted truncate mt-0.5">
+                      自动带走当前照片、片区与天气，支持补发语音和短视频
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </button>
             </div>
 
             {/* 2B: Pesticide Residue Redline Required Question */}
@@ -768,7 +917,8 @@ export default function DiagnosisTab({
                       最终农事决策报告
                     </h2>
                     <p className="text-[12px] text-tea-ink-muted mt-0.5">
-                      {region.label} · 距采茶 {currentReport.harvestLabel}
+                      {region.label} · {selectedPlot.name} · 距采茶{" "}
+                      {currentReport.harvestLabel}
                     </p>
                   </div>
                 </div>
@@ -888,7 +1038,7 @@ export default function DiagnosisTab({
                     className="px-3 py-2 rounded-xl bg-white border border-tea-deep/20 text-tea-deep text-[13px] font-bold flex items-center gap-1 hover:bg-tea-bud shrink-0 active:scale-95 transition"
                   >
                     <BookOpen className="w-4 h-4" />
-                    <span>查图谱</span>
+                    <span>查图鉴与视频</span>
                   </button>
                 )}
               </div>
@@ -1008,6 +1158,25 @@ export default function DiagnosisTab({
                   <span>重新诊断</span>
                 </button>
               </div>
+
+              {/* Entry ③: Report Second-Opinion Link */}
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenConsult({
+                    sourceLabel: `方案复核 · ${currentReport.confirmedName}`,
+                    image: activeScenario.image,
+                    videoUrl: activeScenario.videoUrl,
+                    visualTags: activeScenario.visualTags,
+                    aiSummary: `AI 已生成「${currentReport.confirmedName}」防治方案（距采茶 ${currentReport.harvestLabel}），茶农申请进一步咨询或人工复核。`,
+                    harvestLabel: currentReport.harvestLabel,
+                  })
+                }
+                className="w-full py-2.5 rounded-xl bg-tea-paper hover:bg-tea-bud/60 text-tea-deep text-[13px] font-bold flex items-center justify-center gap-1.5 border border-tea-deep/15 transition"
+              >
+                <UserCheck className="w-4 h-4" />
+                <span>对方案仍有疑问？追问 AI 茶博士 / 申请专家人工复核 →</span>
+              </button>
             </section>
           )}
         </>
