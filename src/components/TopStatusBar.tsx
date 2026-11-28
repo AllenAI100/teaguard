@@ -53,12 +53,8 @@ export default function TopStatusBar({
             <h1 className="text-[19px] font-bold tracking-tight text-tea-ink leading-none font-serif">
               茶园卫士
             </h1>
-            <span
-              className="inline-flex items-baseline gap-[1px] text-[12px] leading-none"
-              aria-label="TeaGuard"
-            >
-              <span className="font-semibold text-tea-deep">Tea</span>
-              <span className="font-normal text-tea-ink/50">Guard</span>
+            <span className="text-[12px] font-medium tracking-normal text-tea-deep/80 leading-none">
+              TeaGuard
             </span>
           </div>
         </div>

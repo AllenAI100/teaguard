@@ -1,16 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { UserCheck } from "lucide-react";
 import { GUANGXI_PEST_KNOWLEDGE, GUANGXI_REGIONS } from "@/data/guangxiData";
-import {
-  INITIAL_TEA_PLOTS,
-  buildInitialMockExpertTickets,
-} from "@/data/v2Data";
-import { buildInitialMockRecords } from "@/lib/decisionEngine";
+import { INITIAL_TEA_PLOTS } from "@/data/v2Data";
 import {
   AiEngineStatus,
+  AuthUserProfile,
   ConsultContextPayload,
+  ConsultMessage,
   DiagnosisRecord,
   ExpertConsultTicket,
   PestKnowledgeItem,
@@ -27,13 +25,27 @@ import RecordsTab from "@/components/RecordsTab";
 import PestDetailDrawer from "@/components/PestDetailDrawer";
 import ExpertConsultDrawer from "@/components/ExpertConsultDrawer";
 import VideoPlayerModal from "@/components/VideoPlayerModal";
+import AuthGateModal from "@/components/AuthGateModal";
+import ExpertWorkbenchModal from "@/components/ExpertWorkbenchModal";
 import { unlockBrowserAudio } from "@/lib/ttsClient";
+import {
+  appendCloudConsultExchange,
+  fetchUserCloudBundle,
+  insertCloudDiagnosisSession,
+  insertCloudExpertTicket,
+  insertCloudTeaPlot,
+  toggleCloudDiagnosisAdopted,
+} from "@/lib/supabase/teaDbClient";
 
-const RECORDS_STORAGE_KEY = "tea-guardian-records-v1";
-const TICKETS_STORAGE_KEY = "tea-guardian-expert-tickets-v2";
-const PLOTS_STORAGE_KEY = "tea-guardian-plots-v2";
+interface TeaGuardianAppProps {
+  initialExpertWorkbenchOpen?: boolean;
+}
 
-export default function TeaGuardianApp() {
+const OFFLINE_CACHE_RECORDS_PREFIX = "teaguard-offline-records-";
+
+export default function TeaGuardianApp({
+  initialExpertWorkbenchOpen = false,
+}: TeaGuardianAppProps) {
   const [activeTab, setActiveTab] = useState<TabId>("diagnosis");
   const [selectedRegion, setSelectedRegion] = useState<RegionInfo>(
     GUANGXI_REGIONS[0]
@@ -41,19 +53,26 @@ export default function TeaGuardianApp() {
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [aiStatus, setAiStatus] = useState<AiEngineStatus | null>(null);
 
-  // Tea plots per county + custom plots
+  // Authenticated User & Auth Gate State
+  const [currentUser, setCurrentUser] = useState<AuthUserProfile | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authReason, setAuthReason] = useState<string | undefined>(undefined);
+  const pendingAfterLoginRef = useRef<(() => void) | null>(null);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [expertWorkbenchOpen, setExpertWorkbenchOpen] = useState(
+    initialExpertWorkbenchOpen
+  );
+
+  // Tea plots & user cloud data
   const [allPlots, setAllPlots] = useState<TeaPlot[]>(INITIAL_TEA_PLOTS);
   const [selectedPlotId, setSelectedPlotId] = useState<string>(
     INITIAL_TEA_PLOTS[0].id
   );
-
-  // Saved AI diagnosis records & Expert consultation tickets
-  const [records, setRecords] = useState<DiagnosisRecord[]>(() =>
-    buildInitialMockRecords(GUANGXI_REGIONS)
-  );
-  const [expertTickets, setExpertTickets] = useState<ExpertConsultTicket[]>(
-    () => buildInitialMockExpertTickets()
-  );
+  const [records, setRecords] = useState<DiagnosisRecord[]>([]);
+  const [expertTickets, setExpertTickets] = useState<ExpertConsultTicket[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState<
+    string | null
+  >(null);
 
   // Shared modals / drawers
   const [activePestDrawer, setActivePestDrawer] =
@@ -66,37 +85,113 @@ export default function TeaGuardianApp() {
   const [activeVideo, setActiveVideo] = useState<VideoTutorial | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Hydrate persisted state from localStorage + fetch live AI status & county weather
-  useEffect(() => {
-    try {
-      const rawRec = window.localStorage.getItem(RECORDS_STORAGE_KEY);
-      if (rawRec) {
-        const parsed = JSON.parse(rawRec) as DiagnosisRecord[];
-        if (Array.isArray(parsed) && parsed.length > 0) setRecords(parsed);
-      }
-      const rawTickets = window.localStorage.getItem(TICKETS_STORAGE_KEY);
-      if (rawTickets) {
-        const parsed = JSON.parse(rawTickets) as ExpertConsultTicket[];
-        if (Array.isArray(parsed) && parsed.length > 0)
-          setExpertTickets(parsed);
-      }
-      const rawPlots = window.localStorage.getItem(PLOTS_STORAGE_KEY);
-      if (rawPlots) {
-        const parsed = JSON.parse(rawPlots) as TeaPlot[];
-        if (Array.isArray(parsed) && parsed.length > 0) setAllPlots(parsed);
-      }
-    } catch {
-      // Ignore storage read issues
-    }
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => {
+      setToastMsg((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  }, []);
 
-    // Fetch backend VLM/RAG provider status
+  const syncUserCloudData = useCallback(
+    async (user: AuthUserProfile, silent = true) => {
+      setCloudLoading(true);
+      try {
+        const bundle = await fetchUserCloudBundle(user.id);
+        if (bundle.plots.length > 0) {
+          setAllPlots(bundle.plots);
+          setSelectedPlotId((prev) =>
+            bundle.plots.some((p) => p.id === prev) ? prev : bundle.plots[0].id
+          );
+        }
+        setRecords(bundle.records);
+        setExpertTickets(bundle.tickets);
+        // Save read-only offline fallback copy of latest 20 prescriptions
+        try {
+          window.localStorage.setItem(
+            `${OFFLINE_CACHE_RECORDS_PREFIX}${user.id}`,
+            JSON.stringify(bundle.records.slice(0, 20))
+          );
+        } catch {
+          // ignore storage quota
+        }
+        if (!silent) {
+          showToast("已从云端同步最新问诊处方与专家回复");
+        }
+      } catch {
+        // Offline read-only fallback
+        try {
+          const cached = window.localStorage.getItem(
+            `${OFFLINE_CACHE_RECORDS_PREFIX}${user.id}`
+          );
+          if (cached) {
+            setRecords(JSON.parse(cached) as DiagnosisRecord[]);
+          }
+        } catch {
+          // ignore
+        }
+      } finally {
+        setCloudLoading(false);
+      }
+    },
+    [showToast]
+  );
+
+  // Initial mount: check authenticated session & AI engine status
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.authenticated && data?.user) {
+          const u = data.user as AuthUserProfile;
+          setCurrentUser(u);
+          void syncUserCloudData(u, true);
+        }
+      })
+      .catch(() => {});
+
     fetch("/api/status")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.ai) setAiStatus(data.ai as AiEngineStatus);
       })
       .catch(() => {});
-  }, []);
+  }, [syncUserCloudData]);
+
+  // Auth Gate helper: returns true immediately if logged in, otherwise opens AuthGateModal
+  const requireAuth = useCallback(
+    (reason: string, onAuthed?: () => void): boolean => {
+      if (currentUser) return true;
+      setAuthReason(reason);
+      pendingAfterLoginRef.current = onAuthed ?? null;
+      setAuthOpen(true);
+      return false;
+    },
+    [currentUser]
+  );
+
+  const handleAuthSuccess = async (user: AuthUserProfile) => {
+    setCurrentUser(user);
+    setAuthOpen(false);
+    showToast(`欢迎您，${user.nickname}`);
+    await syncUserCloudData(user, true);
+
+    const cb = pendingAfterLoginRef.current;
+    pendingAfterLoginRef.current = null;
+    if (cb) {
+      setTimeout(() => cb(), 120);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/otp", { method: "DELETE" });
+    setCurrentUser(null);
+    setRecords([]);
+    setExpertTickets([]);
+    setAllPlots(INITIAL_TEA_PLOTS);
+    setSelectedPlotId(INITIAL_TEA_PLOTS[0].id);
+    setActiveConversationId(null);
+    showToast("已退出当前账号");
+  };
 
   const fetchLiveWeather = async (regionId: string, silent = true) => {
     setWeatherLoading(true);
@@ -151,40 +246,6 @@ export default function TeaGuardianApp() {
     );
   }, [regionPlots, selectedPlotId]);
 
-  const persistRecords = (next: DiagnosisRecord[]) => {
-    setRecords(next);
-    try {
-      window.localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-  };
-
-  const persistTickets = (next: ExpertConsultTicket[]) => {
-    setExpertTickets(next);
-    try {
-      window.localStorage.setItem(TICKETS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-  };
-
-  const persistPlots = (next: TeaPlot[]) => {
-    setAllPlots(next);
-    try {
-      window.localStorage.setItem(PLOTS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-  };
-
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => {
-      setToastMsg((prev) => (prev === msg ? null : prev));
-    }, 2600);
-  };
-
   const handleSelectRegion = (reg: RegionInfo) => {
     setSelectedRegion(reg);
     const firstPlot = allPlots.find((p) => p.regionId === reg.id);
@@ -192,52 +253,147 @@ export default function TeaGuardianApp() {
     showToast(`已切换产区：${reg.label}`);
   };
 
-  const handleAddPlot = (name: string, areaMu: string) => {
-    const created: TeaPlot = {
-      id: `plot-custom-${Date.now()}`,
-      regionId: selectedRegion.id,
-      name,
-      areaMu,
-      terrainNote: "茶农自定义常用片区",
-      isCustom: true,
-    };
-    const updated = [created, ...allPlots];
-    persistPlots(updated);
-    setSelectedPlotId(created.id);
-    showToast(`已新增片区「${name}」`);
+  const handleAddPlot = async (
+    name: string,
+    areaMu: string,
+    isOrganicCertified = false
+  ) => {
+    if (
+      !requireAuth("新增并保存茶园片区档案需先完成手机号注册登录", () => {
+        void handleAddPlot(name, areaMu, isOrganicCertified);
+      })
+    ) {
+      return;
+    }
+
+    if (currentUser) {
+      const cloudPlot = await insertCloudTeaPlot({
+        userId: currentUser.id,
+        regionId: selectedRegion.id,
+        name,
+        areaMu,
+        isOrganicCertified,
+      });
+      if (cloudPlot) {
+        setAllPlots((prev) => [cloudPlot, ...prev]);
+        setSelectedPlotId(cloudPlot.id);
+        showToast(
+          `已云端建档片区「${name}」${isOrganicCertified ? "（有机:有）" : ""}`
+        );
+        return;
+      }
+    }
   };
 
-  const handleSaveRecord = (newRecord: DiagnosisRecord) => {
-    const updated = [newRecord, ...records];
-    persistRecords(updated);
-    showToast("已自动存入「我的」");
+  const handleSaveRecord = async (
+    newRecord: DiagnosisRecord,
+    meta?: {
+      isStaticDemo?: boolean;
+      voiceTranscript?: string;
+      confidence?: number;
+    }
+  ) => {
+    // Locked Rule #2: Static demo scenarios are免登录体验样板 and NEVER written to Supabase DB!
+    if (meta?.isStaticDemo) {
+      showToast("静态演示样板体验完成（真实拍照/语音问诊将自动入库归档）");
+      return;
+    }
+
+    if (!currentUser) return;
+
+    // Optimistic insert first, then replace with cloud UUID record
+    setRecords((prev) => [newRecord, ...prev]);
+    const saved = await insertCloudDiagnosisSession({
+      userId: currentUser.id,
+      plot: selectedPlot,
+      region: selectedRegion,
+      record: newRecord,
+      voiceTranscript: meta?.voiceTranscript,
+      confidence: meta?.confidence,
+    });
+
+    if (saved) {
+      setRecords((prev) =>
+        prev.map((r) => (r.id === newRecord.id ? saved : r))
+      );
+      showToast("农事处方已加密归档至云端「我的」");
+    }
   };
 
-  const handleToggleAdopted = (recordId: string) => {
-    const updated = records.map((r) =>
-      r.id === recordId ? { ...r, adopted: !r.adopted } : r
+  const handleToggleAdopted = async (recordId: string) => {
+    const target = records.find((r) => r.id === recordId);
+    if (!target) return;
+    const nextAdopted = !target.adopted;
+    setRecords((prev) =>
+      prev.map((r) => (r.id === recordId ? { ...r, adopted: nextAdopted } : r))
     );
-    persistRecords(updated);
+    await toggleCloudDiagnosisAdopted(recordId, nextAdopted);
   };
 
-  const handleCreateExpertTicket = (ticket: ExpertConsultTicket) => {
-    const updated = [ticket, ...expertTickets];
-    persistTickets(updated);
-    showToast(`已派单给 ${ticket.expertName}，可在「我的」查看进度`);
+  const handlePersistConsultExchange = async (
+    farmerMsg: ConsultMessage,
+    ragMsg: ConsultMessage
+  ) => {
+    if (!currentUser) return;
+    const convId = await appendCloudConsultExchange({
+      userId: currentUser.id,
+      conversationId: activeConversationId,
+      sourceLabel: consultContext?.sourceLabel || "在线求助",
+      farmerMsg,
+      ragMsg,
+    });
+    if (convId && convId !== activeConversationId) {
+      setActiveConversationId(convId);
+    }
+  };
+
+  const handleCreateExpertTicket = async (ticket: ExpertConsultTicket) => {
+    if (!currentUser) return;
+
+    setExpertTickets((prev) => [ticket, ...prev]);
+    const cloudTicket = await insertCloudExpertTicket({
+      userId: currentUser.id,
+      plot: selectedPlot,
+      ticket,
+      conversationId: activeConversationId,
+    });
+
+    if (cloudTicket) {
+      setExpertTickets((prev) =>
+        prev.map((t) => (t.id === ticket.id ? cloudTicket : t))
+      );
+      showToast(
+        `已提交云端工单 ${cloudTicket.ticketNo || ""}，可在「我的」跟踪专家回复`
+      );
+    } else {
+      showToast(`已派单给 ${ticket.expertName}，可在「我的」查看进度`);
+    }
   };
 
   const handleSimulateExpertReply = (
     ticketId: string,
     reply: NonNullable<ExpertConsultTicket["expertReply"]>
   ) => {
-    const updated = expertTickets.map((t) =>
-      t.id === ticketId ? { ...t, status: "replied" as const, expertReply: reply } : t
+    setExpertTickets((prev) =>
+      prev.map((t) =>
+        t.id === ticketId ? { ...t, status: "replied", expertReply: reply } : t
+      )
     );
-    persistTickets(updated);
-    showToast("收到广西农技专家人工复核回复！");
+    showToast("已演示专家复核效果（正式工单可在专家后台真实回复）");
   };
 
   const handleOpenConsult = (payload?: ConsultContextPayload) => {
+    if (
+      !requireAuth(
+        "使用「在线求助」向 AI 茶博士提问或提交农技专家看图，需先完成手机号注册登录",
+        () => {
+          setConsultContext(payload ?? null);
+          setConsultOpen(true);
+        }
+      )
+    ) {
+      return;
+    }
     setConsultContext(payload ?? null);
     setConsultOpen(true);
   };
@@ -301,6 +457,7 @@ export default function TeaGuardianApp() {
               onGoToRecords={() => setActiveTab("records")}
               onOpenConsult={handleOpenConsult}
               onPlayVideo={handleOpenVideo}
+              requireAuth={requireAuth}
               preselectedPest={preselectedPestForDiagnosis}
               onConsumePreselectedPest={() =>
                 setPreselectedPestForDiagnosis(null)
@@ -319,6 +476,30 @@ export default function TeaGuardianApp() {
 
           {activeTab === "records" && (
             <RecordsTab
+              currentUser={currentUser}
+              cloudLoading={cloudLoading}
+              onRequestLogin={() => {
+                setAuthReason(
+                  "登录后即可同步查看您的专属农事处方、茶园片区与农技专家人工复核记录"
+                );
+                setAuthOpen(true);
+              }}
+              onLogout={handleLogout}
+              onRefreshCloud={() => {
+                if (currentUser) void syncUserCloudData(currentUser, false);
+              }}
+              onOpenExpertWorkbench={() => {
+                if (!currentUser) {
+                  setAuthReason(
+                    "请使用农技接单专家号（13900000001）或主审植保专家号（13900000002）登录进入专家后台"
+                  );
+                  pendingAfterLoginRef.current = () =>
+                    setExpertWorkbenchOpen(true);
+                  setAuthOpen(true);
+                  return;
+                }
+                setExpertWorkbenchOpen(true);
+              }}
               records={records}
               expertTickets={expertTickets}
               onToggleAdopted={handleToggleAdopted}
@@ -360,7 +541,9 @@ export default function TeaGuardianApp() {
         <BottomNav
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          recordCount={records.length + expertTickets.length}
+          recordCount={
+            currentUser ? records.length + expertTickets.length : 0
+          }
         />
 
         {/* Toast Notification */}
@@ -374,7 +557,7 @@ export default function TeaGuardianApp() {
         )}
       </div>
 
-      {/* Shared Pest Knowledge Detail Drawer (with Short Teaching Videos!) */}
+      {/* Shared Pest Knowledge Detail Drawer */}
       <PestDetailDrawer
         pest={activePestDrawer}
         onClose={() => setActivePestDrawer(null)}
@@ -393,6 +576,7 @@ export default function TeaGuardianApp() {
         onSelectPlot={(plot) => setSelectedPlotId(plot.id)}
         onAddPlot={handleAddPlot}
         contextPayload={consultContext}
+        onPersistExchange={handlePersistConsultExchange}
         onCreateExpertTicket={handleCreateExpertTicket}
         onSimulateExpertReply={handleSimulateExpertReply}
         onPlayVideo={handleOpenVideo}
@@ -405,6 +589,30 @@ export default function TeaGuardianApp() {
         video={activeVideo}
         onClose={() => setActiveVideo(null)}
         onOpenPestDetail={handleOpenPestById}
+      />
+
+      {/* P0 Strong Registration/Login Interception Modal */}
+      <AuthGateModal
+        open={authOpen}
+        reasonText={authReason}
+        onClose={() => {
+          setAuthOpen(false);
+          pendingAfterLoginRef.current = null;
+        }}
+        onSuccess={handleAuthSuccess}
+      />
+
+      {/* Expert Ticket Reply & Knowledge Candidates Review Workbench */}
+      <ExpertWorkbenchModal
+        open={expertWorkbenchOpen}
+        currentUser={currentUser}
+        onClose={() => setExpertWorkbenchOpen(false)}
+        onSwitchAccount={() => {
+          setAuthReason("切换登录账号（支持茶农号 / 接单专家号 / 主审专家号）");
+          pendingAfterLoginRef.current = () => setExpertWorkbenchOpen(true);
+          setAuthOpen(true);
+        }}
+        onToast={showToast}
       />
     </div>
   );

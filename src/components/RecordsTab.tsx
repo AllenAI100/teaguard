@@ -19,6 +19,7 @@ import {
   Leaf,
 } from "lucide-react";
 import {
+  AuthUserProfile,
   ConsultContextPayload,
   DiagnosisRecord,
   ExpertConsultTicket,
@@ -28,6 +29,12 @@ import { VIDEO_TUTORIAL_LIBRARY } from "@/data/v2Data";
 import SpeechPlayerButton from "@/components/SpeechPlayerButton";
 
 interface RecordsTabProps {
+  currentUser?: AuthUserProfile | null;
+  cloudLoading?: boolean;
+  onRequestLogin?: () => void;
+  onLogout?: () => void;
+  onRefreshCloud?: () => void;
+  onOpenExpertWorkbench?: () => void;
   records: DiagnosisRecord[];
   expertTickets: ExpertConsultTicket[];
   onToggleAdopted: (recordId: string) => void;
@@ -44,6 +51,12 @@ interface RecordsTabProps {
 type RecordFilter = "all" | "ai" | "expert";
 
 export default function RecordsTab({
+  currentUser,
+  cloudLoading = false,
+  onRequestLogin,
+  onLogout,
+  onRefreshCloud,
+  onOpenExpertWorkbench,
   records,
   expertTickets,
   onToggleAdopted,
@@ -70,8 +83,10 @@ export default function RecordsTab({
     (t) => t.status === "pending"
   ).length;
 
-  const showExpertList = filter === "all" || filter === "expert";
-  const showAiList = filter === "all" || filter === "ai";
+  const showExpertList =
+    Boolean(currentUser) && (filter === "all" || filter === "expert");
+  const showAiList =
+    Boolean(currentUser) && (filter === "all" || filter === "ai");
 
   const triggerMockReply = (ticket: ExpertConsultTicket) => {
     const now = new Date();
@@ -97,17 +112,118 @@ export default function RecordsTab({
 
   return (
     <div className="px-4 pt-4 pb-8 space-y-4 animate-fade-slide-up">
-      {/* Header & Clean Farm Log Summary Strip */}
+      {/* Header & Account Identity Card */}
       <div className="space-y-3">
-        <div className="px-0.5">
-          <h2 className="text-[21px] font-bold tracking-tight text-tea-ink font-serif leading-snug">
-            我的
-          </h2>
-          <p className="text-[13px] text-tea-ink-muted mt-0.5">
-            待跟进农事、处方台账与专家复核
-          </p>
+        <div className="px-0.5 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[21px] font-bold tracking-tight text-tea-ink font-serif leading-snug">
+              我的
+            </h2>
+            <p className="text-[13px] text-tea-ink-muted mt-0.5">
+              云端农事处方、常驻茶园片区与专家复核
+            </p>
+          </div>
+          {currentUser && onRefreshCloud && (
+            <button
+              type="button"
+              onClick={onRefreshCloud}
+              className="px-2.5 py-1 rounded-full bg-white border border-tea-ink/12 text-[12px] font-semibold text-tea-deep hover:bg-tea-bud/50 transition"
+            >
+              {cloudLoading ? "同步中…" : "同步云端"}
+            </button>
+          )}
         </div>
 
+        {/* Unauthenticated Gate inside「我的」 */}
+        {!currentUser ? (
+          <div className="rounded-[22px] bg-white border border-tea-deep/15 p-5 space-y-3.5 shadow-card">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-tea-bud text-tea-deep flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <div className="text-[16px] font-bold text-tea-ink">
+                  登录后开启专属云端茶园档案
+                </div>
+                <p className="text-[13px] text-tea-ink-muted leading-relaxed">
+                  游客可免登录浏览天气、常见病虫图鉴与首页静态样板；注册登录后即可保存真实拍照处方、管理茶园片区并接收农技专家人工复核。
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onRequestLogin}
+              className="w-full h-11 rounded-2xl bg-tea-deep hover:bg-tea-deep-hover text-white font-bold text-[15px] transition active:scale-[0.99]"
+            >
+              手机号快捷注册 / 登录
+            </button>
+            {onOpenExpertWorkbench && (
+              <button
+                type="button"
+                onClick={onOpenExpertWorkbench}
+                className="w-full text-center text-[12px] font-semibold text-tea-ink-muted hover:text-tea-deep pt-0.5"
+              >
+                我是农技专家 / 植保主审 → 进入专家工作台
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-[18px] bg-white border border-tea-ink/10 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[15px] font-bold text-tea-ink truncate">
+                    {currentUser.nickname}
+                  </span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep shrink-0">
+                    {currentUser.role === "chief_reviewer"
+                      ? "植保主审专家"
+                      : currentUser.role === "expert"
+                        ? "农技接单专家"
+                        : "实名茶农"}
+                  </span>
+                </div>
+                <div className="text-[12px] text-tea-ink-muted mt-0.5 tabular-nums">
+                  {currentUser.phone
+                    ? `绑定手机：${currentUser.phone}`
+                    : "已关联云端实名账号"}{" "}
+                  · Supabase 云同步已开启
+                </div>
+              </div>
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="px-2.5 py-1 rounded-lg bg-tea-paper hover:bg-tea-paper-warm text-[12px] font-semibold text-tea-ink-muted shrink-0"
+                >
+                  退出
+                </button>
+              )}
+            </div>
+
+            {onOpenExpertWorkbench && (
+              <button
+                type="button"
+                onClick={onOpenExpertWorkbench}
+                className={`w-full py-2 px-3 rounded-xl text-[12px] font-bold flex items-center justify-between transition ${
+                  currentUser.role !== "farmer"
+                    ? "bg-tea-deep text-white"
+                    : "bg-tea-bud/65 text-tea-deep hover:bg-tea-bud"
+                }`}
+              >
+                <span>
+                  {currentUser.role !== "farmer"
+                    ? "进入农技专家接单 & 待审知识候选池工作台"
+                    : "切换/查看：专家接单与知识候选池审核后台"}
+                </span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {!currentUser ? null : (
+          <>
         {/* Personal Pending Reminders inside「我的」 */}
         {(pendingRecordsCount > 0 ||
           pendingTicketsCount > 0 ||
@@ -193,6 +309,8 @@ export default function RecordsTab({
             </button>
           ))}
         </div>
+          </>
+        )}
       </div>
 
       {/* Expert Consultation Tickets Section */}

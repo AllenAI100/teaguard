@@ -2,6 +2,17 @@ export type TabId = "diagnosis" | "encyclopedia" | "records";
 
 export type HarvestWindow = "within-3" | "4-7" | "7-15" | "over-15";
 
+export type UserRole = "farmer" | "expert" | "chief_reviewer" | "admin";
+
+export interface AuthUserProfile {
+  id: string;
+  phone: string | null;
+  nickname: string;
+  role: UserRole;
+  expertTitle?: string | null;
+  defaultRegionCode?: string | null;
+}
+
 export interface TeaPlot {
   id: string;
   regionId: string;
@@ -9,6 +20,7 @@ export interface TeaPlot {
   areaMu: string;
   terrainNote: string;
   isCustom?: boolean;
+  isOrganicCertified?: boolean; // 纯片区档案标识（有/无），不介入农药护栏计算
 }
 
 export interface VideoTutorial {
@@ -118,6 +130,7 @@ export interface DiagnosisScenario {
   initialSummary: string;
   suspects: SuspectOption[];
   recommendedHarvestHint?: string;
+  isStaticDemo?: boolean; // 静态演示模板：免登录可体验，不写入云数据库
 }
 
 export interface GuardrailBanner {
@@ -205,10 +218,12 @@ export interface ConsultMessage {
 
 export interface ExpertConsultTicket {
   id: string;
+  ticketNo?: string;
   timestamp: string;
   regionLabel: string;
   plotName: string;
-  status: "pending" | "replied";
+  isOrganicPlot?: boolean;
+  status: "pending" | "replied" | "closed";
   expertName: string;
   expertTitle: string;
   questionSummary: string;
@@ -216,7 +231,10 @@ export interface ExpertConsultTicket {
   weatherNote: string;
   mediaImage?: string;
   mediaVideoUrl?: string;
+  aiTop1PestId?: string;
   aiVisualTags?: string[];
+  expertPestId?: string;
+  isAiOverridden?: boolean;
   expertReply?: {
     repliedAt: string;
     diagnosisConclusion: string;
@@ -224,4 +242,21 @@ export interface ExpertConsultTicket {
     recommendedVideoId?: string;
     speechScript: string;
   };
+}
+
+export interface KnowledgeCandidateItem {
+  id: string;
+  sourceTicketId: string;
+  ticketNo?: string;
+  candidateType: "vision_hard_case" | "new_rag_qa";
+  draftQuestion: string;
+  draftAnswer: string;
+  proposedPestId?: string | null;
+  recommendedVideoId?: string | null;
+  phiComplianceWarn: boolean;
+  reviewStatus: "pending_review" | "published" | "archived";
+  reviewNote?: string | null;
+  publishedChunkId?: string | null;
+  createdAt: string;
+  reviewedAt?: string | null;
 }

@@ -4,6 +4,26 @@
 
 ---
 
+## [v0.4.0] - 2026-11-28（Supabase 全栈数据闭环 · 提问强注册拦截 · 专家工作台与知识审核池）
+
+### 云端存储底座与安全架构（路线 A：Supabase）
+- **核心数据库与迁移脚本（`supabase/migrations/`）**：
+  - 建立 3 大业务域核心表（`users`、`tea_plots`、`media_assets`、`diagnosis_sessions`、`consult_conversations`、`consult_messages`、`expert_tickets`、`pest_catalog`、`pest_relations`、`video_tutorials`、`rag_knowledge_chunks`、`knowledge_candidates`）与 `pgvector` 扩展；
+  - 配置 `public-edu`（公开教学资源）与 `private-user`（农户实拍私有存储）双存储桶，全表开启 PostgreSQL **RLS 行级安全策略**（全外键建索引、`(select auth.uid())` 查询缓存优化，通过 Supabase Security Advisors 零告警验收）。
+- **不可变农事快照**：每次真实问诊自动冻结当时的 48h 气象快照（`env_snapshot`）与 1-2-3 处方快照（`report_snapshot`），保障农事台账历史可追溯。
+
+### 账号准入、专家协同与受控知识飞轮
+- **浏览免登 vs 提问强注册拦截（`src/components/AuthGateModal.tsx` & `/api/auth/otp`）**：
+  - 游客可免登录浏览实时气象、「常见病虫」当季图鉴/短视频，以及体验首页 2 个静态症状演示样板（纯前端体验，不写数据库）；
+  - 发起真实拍照、短视频、口述语音、在线求助或进入「我的」档案时，强制拦截完成手机号免密验证码注册登录，首次登录自动同步 `public.users` 并初始化常驻茶园片区。
+- **茶园片区有机标识（`src/components/PlotSelectorBar.tsx`）**：新增片区支持标记 `有机：有 / 无` 纯档案标签并同步展示至专家工单，不与化学农药护栏逻辑硬耦合。
+- **农技专家接单与双层隔离「待审知识候选池」（`src/components/ExpertWorkbenchModal.tsx` & `/expert`）**：
+  - 接单专家回复茶农工单后，解答草稿自动隔离写入 `knowledge_candidates`（推翻 AI 初诊自动标为 `视觉纠偏样本`，提及高风险化药自动标 `请核PHI`），严禁直接污染线上主库；
+  - 植保主审专家（`chief_reviewer`）复核通过后一键发布写入 `rag_knowledge_chunks`（支持一键撤回下架），`/api/rag` 实时检索命中最新审定方案。
+- **架构文档**：新增 [PRD-v0.4.md](./PRD-v0.4.md)。
+
+---
+
 ## [v0.3.2] - 2026-11-26（顶栏去地域化精简 ·「常见病虫」纯当季直觉对照重构）
 
 ### UI 与田间交互减负

@@ -50,18 +50,31 @@ import {
 } from "@/types/tea";
 import SpeechPlayerButton from "@/components/SpeechPlayerButton";
 import PlotSelectorBar from "@/components/PlotSelectorBar";
+import { compressImageFile, extractVideoKeyframe } from "@/lib/mediaUtils";
 
 interface DiagnosisTabProps {
   region: RegionInfo;
   plots: TeaPlot[];
   selectedPlot: TeaPlot;
   onSelectPlot: (plot: TeaPlot) => void;
-  onAddPlot: (name: string, areaMu: string) => void;
-  onSaveRecord: (record: DiagnosisRecord) => void;
+  onAddPlot: (
+    name: string,
+    areaMu: string,
+    isOrganicCertified?: boolean
+  ) => void;
+  onSaveRecord: (
+    record: DiagnosisRecord,
+    meta?: {
+      isStaticDemo?: boolean;
+      voiceTranscript?: string;
+      confidence?: number;
+    }
+  ) => void;
   onOpenPestDetail: (pestId: string) => void;
   onGoToRecords: () => void;
   onOpenConsult: (payload?: ConsultContextPayload) => void;
   onPlayVideo: (video: VideoTutorial) => void;
+  requireAuth?: (reason: string, onAuthed?: () => void) => boolean;
   preselectedPest?: PestKnowledgeItem | null;
   onConsumePreselectedPest?: () => void;
 }
@@ -89,6 +102,7 @@ export default function DiagnosisTab({
   onGoToRecords,
   onOpenConsult,
   onPlayVideo,
+  requireAuth,
   preselectedPest,
   onConsumePreselectedPest,
 }: DiagnosisTabProps) {
@@ -99,6 +113,10 @@ export default function DiagnosisTab({
   const [activeScenario, setActiveScenario] =
     useState<DiagnosisScenario | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [scanStage, setScanStage] = useState(0);
+  const [mediaNotice, setMediaNotice] = useState<string | null>(null);
+  const scanAbortRef = useRef<AbortController | null>(null);
+  const scanStageTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Step 2 selections
   const [selectedSuspectId, setSelectedSuspectId] = useState<string | null>(
@@ -136,6 +154,7 @@ export default function DiagnosisTab({
       shortLabel: preselectedPest.oneLineFeature,
       image: preselectedPest.image || "",
       confidence: 100,
+      isStaticDemo: true,
       visualTags: [
         preselectedPest.category === "pest" ? "虫害" : "病害",
         `高发：${preselectedPest.peakMonths}`,
@@ -222,14 +241,42 @@ export default function DiagnosisTab({
       report: currentReport,
     };
 
-    onSaveRecord(newRecord);
+    onSaveRecord(newRecord, {
+      isStaticDemo: Boolean(activeScenario.isStaticDemo),
+      voiceTranscript: activeScenario.voiceTranscript,
+      confidence: activeScenario.confidence,
+    });
     setSavedSignature(sig);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentReport]);
 
+  const clearScanTimers = () => {
+    scanStageTimersRef.current.forEach((t) => clearTimeout(t));
+    scanStageTimersRef.current = [];
+  };
+
+  const startScanStages = () => {
+    clearScanTimers();
+    setScanStage(0);
+    scanStageTimersRef.current = [
+      setTimeout(() => setScanStage(1), 500),
+      setTimeout(() => setScanStage(2), 1400),
+    ];
+  };
+
+  const handleCancelScan = () => {
+    scanAbortRef.current?.abort();
+    scanAbortRef.current = null;
+    clearScanTimers();
+    setIsScanning(false);
+    setActiveScenario(null);
+    setMediaNotice(null);
+  };
+
   const startScenarioFlow = (scenario: DiagnosisScenario) => {
     stopVoiceRecording();
-    setActiveScenario(scenario);
+    setMediaNotice(null);
+    setActiveScenario({ ...scenario, isStaticDemo: true });
     setSelectedSuspectId(null);
     setSelectedHarvest(null);
     setShowReport(false);
@@ -237,10 +284,13 @@ export default function DiagnosisTab({
     setPlotPickerOpen(false);
     setSavedSignature(null);
     setIsScanning(true);
+    startScanStages();
 
-    setTimeout(() => {
+    const doneTimer = setTimeout(() => {
+      clearScanTimers();
       setIsScanning(false);
-    }, 600);
+    }, 650);
+    scanStageTimersRef.current.push(doneTimer);
   };
 
   const runBackendDiagnosis = async (params: {
@@ -249,6 +299,10 @@ export default function DiagnosisTab({
     fallbackScenario: DiagnosisScenario;
   }) => {
     stopVoiceRecording();
+    scanAbortRef.current?.abort();
+    const controller = new AbortController();
+    scanAbortRef.current = controller;
+
     setActiveScenario(params.fallbackScenario);
     setSelectedSuspectId(null);
     setSelectedHarvest(null);
@@ -257,11 +311,13 @@ export default function DiagnosisTab({
     setPlotPickerOpen(false);
     setSavedSignature(null);
     setIsScanning(true);
+    startScanStages();
 
     try {
       const res = await fetch("/api/diagnose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           imageDataUrl: params.imageDataUrl,
           voiceTranscript: params.voiceTranscript,
@@ -277,57 +333,89 @@ export default function DiagnosisTab({
           providerName?: string;
           scenario?: DiagnosisScenario;
         };
-        if (data.ok && data.scenario) {
+        if (data.ok && data.scenario && !controller.signal.aborted) {
           setActiveScenario({
             ...data.scenario,
+            image: params.imageDataUrl || data.scenario.image,
             videoUrl: params.fallbackScenario.videoUrl,
           });
         }
       }
-    } catch {
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") {
+        return;
+      }
       // Keep fallbackScenario gracefully
     } finally {
-      setIsScanning(false);
+      if (!controller.signal.aborted) {
+        clearScanTimers();
+        setIsScanning(false);
+      }
     }
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+    setMediaNotice(null);
+
+    try {
+      const compressed = await compressImageFile(file, 1280, 0.82);
+      if (compressed.originalSizeKB > 600) {
+        setMediaNotice(
+          `已自动优化图片体积（${(compressed.originalSizeKB / 1024).toFixed(1)} MB → ${compressed.compressedSizeKB} KB），适应茶山弱网上传。`
+        );
+      }
       const fallback: DiagnosisScenario = {
-        ...createCustomUploadScenario(dataUrl),
+        ...createCustomUploadScenario(compressed.dataUrl),
         mediaType: "image",
         exifMissing: true,
       };
       void runBackendDiagnosis({
-        imageDataUrl: dataUrl,
+        imageDataUrl: compressed.dataUrl,
         fallbackScenario: fallback,
       });
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    } catch {
+      setMediaNotice("图片读取失败，请重新拍摄或选择相册照片。");
+    }
   };
 
-  const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const objectUrl = URL.createObjectURL(file);
-    const custom: DiagnosisScenario = {
-      ...createCustomUploadScenario("/images/tea_leafhopper_damage.jpg"),
-      id: "custom-video-upload",
-      title: "田间短视频初诊",
-      mediaType: "video",
-      videoUrl: objectUrl,
-      exifMissing: true,
-      visualTags: ["短视频识别", "叶缘焦黄", "嫩梢异常"],
-      initialSummary:
-        "已从田间视频提取清晰画面，检测到茶蓬局部嫩叶焦黄特征，请在下方核对疑似对象或直接转交农技专家复核。",
-    };
-    startScenarioFlow(custom);
     e.target.value = "";
+    if (!file) return;
+    setMediaNotice(null);
+
+    const extracted = await extractVideoKeyframe(file, 20, 30);
+    if (extracted.warning) {
+      setMediaNotice(extracted.warning);
+    } else if (extracted.posterDataUrl) {
+      setMediaNotice(
+        `已自动从 ${extracted.durationLabel} 视频中提取清晰关键帧并送入识别。`
+      );
+    }
+
+    const posterImage =
+      extracted.posterDataUrl || "/images/tea_leafhopper_damage.jpg";
+
+    const fallback: DiagnosisScenario = {
+      ...createCustomUploadScenario(posterImage),
+      id: "custom-video-upload",
+      title: "田间短视频关键帧初诊",
+      mediaType: "video",
+      image: posterImage,
+      videoUrl: extracted.objectUrl,
+      exifMissing: true,
+      visualTags: ["视频关键帧识别", "叶缘焦黄", "嫩梢异常"],
+      initialSummary:
+        "已从田间短视频提取清晰关键帧完成初诊，请在下方核对疑似对象，或直接带视频转交农技专家复核。",
+    };
+
+    void runBackendDiagnosis({
+      imageDataUrl: extracted.posterDataUrl || undefined,
+      fallbackScenario: fallback,
+    });
   };
 
   const stopVoiceRecording = () => {
@@ -339,6 +427,13 @@ export default function DiagnosisTab({
   };
 
   const handleToggleVoice = () => {
+    if (
+      !isListening &&
+      requireAuth &&
+      !requireAuth("发起语音病虫问诊需先完成手机号注册登录，以便保存您的云端问诊处方")
+    ) {
+      return;
+    }
     if (isListening) {
       stopVoiceRecording();
       return;
@@ -405,6 +500,8 @@ export default function DiagnosisTab({
 
   const handleReset = () => {
     stopVoiceRecording();
+    scanAbortRef.current?.abort();
+    clearScanTimers();
     setActiveScenario(null);
     setSelectedSuspectId(null);
     setSelectedHarvest(null);
@@ -412,6 +509,7 @@ export default function DiagnosisTab({
     setStepsExpanded(false);
     setPlotPickerOpen(false);
     setSavedSignature(null);
+    setMediaNotice(null);
     setVoiceTranscript("");
   };
 
@@ -450,7 +548,18 @@ export default function DiagnosisTab({
           <div className="rounded-[20px] bg-tea-deep text-white overflow-hidden">
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                if (
+                  requireAuth &&
+                  !requireAuth(
+                    "拍照或上传病叶初诊需先完成手机号注册登录，以便云端保存您的农事处方",
+                    () => fileInputRef.current?.click()
+                  )
+                ) {
+                  return;
+                }
+                fileInputRef.current?.click();
+              }}
               className="w-full group px-5 pt-5 pb-4 text-left flex items-center gap-4 active:opacity-95 transition"
             >
               <div className="w-14 h-14 rounded-[14px] bg-white/12 border border-white/20 text-white flex items-center justify-center shrink-0">
@@ -474,7 +583,18 @@ export default function DiagnosisTab({
             <div className="px-3.5 py-2.5 border-t border-white/15 bg-black/10 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => videoInputRef.current?.click()}
+                onClick={() => {
+                  if (
+                    requireAuth &&
+                    !requireAuth(
+                      "上传茶园短视频初诊需先完成手机号注册登录，以便云端存储视频与处方记录",
+                      () => videoInputRef.current?.click()
+                    )
+                  ) {
+                    return;
+                  }
+                  videoInputRef.current?.click();
+                }}
                 className="h-10 px-3 rounded-[12px] bg-white/10 hover:bg-white/18 text-[13px] font-medium text-white flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
               >
                 <Video className="w-4 h-4 text-tea-bud shrink-0" />
@@ -676,31 +796,70 @@ export default function DiagnosisTab({
         </button>
       </div>
 
-      {/* Scanning animation state */}
+      {/* Staged Scanning State with Cancel Control */}
       {isScanning ? (
         <div className="rounded-[20px] bg-white border border-tea-ink/10 p-6 space-y-4 text-center">
           <div className="relative mx-auto w-52 h-52 rounded-[16px] overflow-hidden border border-tea-deep/25">
-            <img
-              src={activeScenario.image}
-              alt="识别中"
-              className="w-full h-full object-cover"
-            />
+            {activeScenario.image ? (
+              <img
+                src={activeScenario.image}
+                alt="识别中"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-tea-bud flex items-center justify-center text-tea-deep">
+                <Leaf className="w-12 h-12" />
+              </div>
+            )}
             <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-scan-line" />
             <div className="absolute inset-0 bg-tea-deep/10" />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="text-[16px] font-semibold text-tea-ink">
-              {activeScenario.mediaType === "video"
-                ? "正在提取视频关键帧…"
-                : "正在识别病叶特征…"}
+              {scanStage === 0
+                ? activeScenario.mediaType === "video"
+                  ? "1/3 正在提取视频关键帧…"
+                  : "1/3 正在压缩并上传病叶画面…"
+                : scanStage === 1
+                  ? "2/3 正在识别病斑与虫体特征…"
+                  : "3/3 正在匹配产区天气与安全间隔期…"}
             </div>
-            <p className="text-[13px] text-tea-ink-muted">
-              比对常见病虫图鉴与产区未来 48 小时天气
-            </p>
+            <div className="flex items-center justify-center gap-1.5 pt-1">
+              {[0, 1, 2].map((idx) => (
+                <span
+                  key={idx}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx <= scanStage
+                      ? "w-6 bg-tea-deep"
+                      : "w-2 bg-tea-ink/15"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={handleCancelScan}
+            className="px-4 h-9 rounded-full bg-tea-paper hover:bg-tea-bud/60 border border-tea-ink/12 text-[13px] font-medium text-tea-ink-muted hover:text-tea-ink transition"
+          >
+            取消识别
+          </button>
         </div>
       ) : (
         <>
+          {mediaNotice && (
+            <div className="rounded-[12px] bg-tea-bud/55 border-l-[3px] border-l-tea-deep px-3.5 py-2.5 flex items-start justify-between gap-2 text-[12px] text-tea-ink">
+              <span className="leading-snug">{mediaNotice}</span>
+              <button
+                type="button"
+                onClick={() => setMediaNotice(null)}
+                aria-label="关闭提示"
+                className="text-tea-ink-muted hover:text-tea-ink shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
           {/* Compact Non-intrusive Plot Strip (Replaces loud yellow EXIF warning) */}
           <div className="space-y-2">
             <button

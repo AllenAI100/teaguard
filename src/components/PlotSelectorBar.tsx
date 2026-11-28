@@ -15,7 +15,11 @@ interface PlotSelectorBarProps {
   plots: TeaPlot[];
   selectedPlot: TeaPlot;
   onSelectPlot: (plot: TeaPlot) => void;
-  onAddPlot: (name: string, areaMu: string) => void;
+  onAddPlot: (
+    name: string,
+    areaMu: string,
+    isOrganicCertified?: boolean
+  ) => void;
   exifMissingHint?: boolean;
   compact?: boolean;
 }
@@ -31,6 +35,7 @@ export default function PlotSelectorBar({
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState("");
   const [newArea, setNewArea] = useState("");
+  const [newIsOrganic, setNewIsOrganic] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locatedNotice, setLocatedNotice] = useState<string | null>(null);
 
@@ -50,9 +55,10 @@ export default function PlotSelectorBar({
   const handleSaveCustomPlot = () => {
     const trimmed = newName.trim();
     if (!trimmed) return;
-    onAddPlot(trimmed, newArea.trim() || "5 亩");
+    onAddPlot(trimmed, newArea.trim() || "5 亩", newIsOrganic);
     setNewName("");
     setNewArea("");
+    setNewIsOrganic(false);
     setShowAddForm(false);
   };
 
@@ -130,7 +136,8 @@ export default function PlotSelectorBar({
                   isSelected ? "text-tea-bud" : "text-tea-ink-muted"
                 }`}
               >
-                ({plot.areaMu})
+                ({plot.areaMu}
+                {plot.isOrganicCertified ? " · 有机:有" : ""})
               </span>
             </button>
           );
@@ -175,6 +182,20 @@ export default function PlotSelectorBar({
               placeholder="约 6 亩"
               className="col-span-1 px-3 py-2 rounded-xl bg-white border border-tea-deep/20 text-[14px]"
             />
+          </div>
+          <div className="flex items-center justify-between px-1 text-[12px] text-tea-ink">
+            <span>有机茶园标识（仅做档案记录）：</span>
+            <button
+              type="button"
+              onClick={() => setNewIsOrganic((prev) => !prev)}
+              className={`px-2.5 py-1 rounded-lg font-bold transition ${
+                newIsOrganic
+                  ? "bg-tea-deep text-white"
+                  : "bg-white border border-tea-deep/20 text-tea-ink-muted"
+              }`}
+            >
+              有机：{newIsOrganic ? "有" : "无"}
+            </button>
           </div>
           <button
             type="button"
