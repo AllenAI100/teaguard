@@ -177,17 +177,17 @@ export default function ExpertWorkbenchModal({
   ).length;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-slide-up">
-      <div className="w-full max-w-[460px] h-[92vh] sm:h-[86vh] bg-tea-paper rounded-t-[28px] sm:rounded-[28px] border border-tea-deep/20 shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-slide-up">
+      <div className="w-full max-w-[460px] h-[92vh] sm:h-[86vh] bg-tea-paper rounded-t-[20px] sm:rounded-[20px] border border-tea-ink/12 shadow-2xl flex flex-col overflow-hidden">
         {/* Top Bar */}
         <div className="px-4 py-3.5 bg-tea-deep text-white flex items-center justify-between gap-2 shrink-0">
           <div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <h3 className="text-[17px] font-bold font-serif">
                 农技专家与知识主审后台
               </h3>
               {currentUser && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20">
+                <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-white/15">
                   {currentUser.role === "chief_reviewer"
                     ? "主审专家"
                     : currentUser.role === "expert"
@@ -196,9 +196,9 @@ export default function ExpertWorkbenchModal({
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-tea-bud/90 mt-0.5">
+            <p className="text-[12px] text-tea-bud/90 mt-0.5">
               {currentUser
-                ? `${currentUser.nickname} · 双层隔离：专家接单入候选池 → 主审复核入正式库`
+                ? `${currentUser.nickname} · 专家接单入候选池，主审复核后入正式库`
                 : "请使用专家账号登录"}
             </p>
           </div>
@@ -206,7 +206,7 @@ export default function ExpertWorkbenchModal({
             <button
               type="button"
               onClick={onSwitchAccount}
-              className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold"
+              className="px-2.5 py-1 rounded-[8px] bg-white/15 hover:bg-white/25 text-[12px] font-medium transition-colors"
             >
               切换账号
             </button>

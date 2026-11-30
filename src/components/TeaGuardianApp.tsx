@@ -418,8 +418,8 @@ export default function TeaGuardianApp({
 
   return (
     <div className="min-h-screen tea-desktop-bg flex items-start sm:items-center justify-center sm:py-6 sm:px-4">
-      {/* Centered 430px Mobile-First Phone Viewport Container */}
-      <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:max-h-[92vh] bg-tea-paper sm:rounded-[36px] sm:border-[6px] sm:border-[#2B362B]/90 sm:shadow-phone flex flex-col overflow-hidden relative">
+      {/* Centered 430px Mobile-First Gallery Viewport Container */}
+      <div className="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:max-h-[92vh] bg-tea-paper sm:rounded-[24px] sm:border sm:border-tea-ink/12 sm:shadow-phone flex flex-col overflow-hidden relative">
         {/* Top Status Bar */}
         <TopStatusBar
           regions={GUANGXI_REGIONS}
@@ -527,11 +527,10 @@ export default function TeaGuardianApp({
               })
             }
             aria-label="打开在线求助"
-            className="pointer-events-auto relative w-[54px] h-[54px] rounded-full bg-tea-deep hover:bg-tea-deep-hover text-white shadow-float ring-2 ring-tea-paper flex flex-col items-center justify-center gap-0.5 active:scale-95 transition"
+            className="pointer-events-auto w-[54px] h-[54px] rounded-full bg-tea-deep hover:bg-tea-deep-hover text-white shadow-float ring-2 ring-tea-paper flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-[background-color,transform] duration-150"
           >
-            <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white" />
             <UserCheck className="w-[19px] h-[19px] stroke-[2]" />
-            <span className="text-[11px] font-semibold leading-none">
+            <span className="text-[12px] font-semibold leading-none">
               求助
             </span>
           </button>

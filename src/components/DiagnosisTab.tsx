@@ -517,14 +517,14 @@ export default function DiagnosisTab({
   if (!activeScenario) {
     return (
       <div className="px-4 pt-5 pb-6 space-y-5 animate-fade-slide-up">
-        {/* Clean Editorial Heading */}
+        {/* Direct Heading First (Zero pre-heading eyebrow kicker) */}
         <section className="px-0.5 space-y-1">
-          <p className="text-[13px] font-medium text-tea-deep">
-            {region.specialtyTea} · {selectedPlot.name}
-          </p>
-          <h2 className="text-[23px] font-bold leading-snug tracking-tight text-tea-ink font-serif">
+          <h2 className="text-[22px] font-bold leading-snug tracking-tight text-tea-ink font-serif">
             拍张病叶，守住无农残安全线
           </h2>
+          <p className="text-[13px] text-tea-ink-muted">
+            {region.specialtyTea} · {selectedPlot.name}
+          </p>
         </section>
 
         {/* Primary Action Area: Solid Deep Tea-Green Card + Clean Voice Bar */}
@@ -725,19 +725,15 @@ export default function DiagnosisTab({
                   className="w-16 h-16 rounded-[12px] object-cover shrink-0 border border-tea-ink/10"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${tagClass}`}
-                    >
-                      {tag}
-                    </span>
-                  </div>
-                  <div className="text-[15px] font-semibold text-tea-ink mt-1 leading-snug">
+                  <div className="text-[15px] font-semibold text-tea-ink leading-snug">
                     {scenario.title}
                   </div>
                   <p className="text-[13px] text-tea-ink-muted mt-0.5 leading-snug line-clamp-1">
                     {scenario.shortLabel}
                   </p>
+                  <div className="mt-1 text-[12px] font-medium text-tea-deep">
+                    {tag}
+                  </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-tea-bamboo shrink-0" />
               </button>

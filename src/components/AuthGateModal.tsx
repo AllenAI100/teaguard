@@ -145,18 +145,17 @@ export default function AuthGateModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-slide-up">
-      <div className="w-full max-w-[420px] bg-tea-paper rounded-t-[28px] sm:rounded-[28px] border border-tea-deep/15 shadow-2xl overflow-hidden">
-        {/* Top Header */}
+    <div className="fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-slide-up">
+      <div className="w-full max-w-[420px] bg-tea-paper rounded-t-[20px] sm:rounded-[20px] border border-tea-ink/12 shadow-2xl overflow-hidden">
+        {/* Top Header: Heading first, zero pre-heading pill */}
         <div className="px-5 pt-5 pb-3.5 bg-white border-b border-tea-ink/[0.08] flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tea-bud text-tea-deep text-[11px] font-bold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>实名建档 · 首次验证自动注册</span>
-            </div>
+          <div className="space-y-0.5">
             <h3 className="text-[20px] font-bold text-tea-ink font-serif leading-snug">
               登录茶园卫士
             </h3>
+            <p className="text-[13px] text-tea-ink-muted">
+              手机号验证即可登录，首次自动建档
+            </p>
           </div>
           <button
             type="button"
@@ -184,7 +183,7 @@ export default function AuthGateModal({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                 placeholder="请输入 11 位手机号码"
-                className="w-full h-12 pl-10 pr-4 rounded-2xl bg-white border border-tea-deep/20 text-[16px] font-semibold text-tea-ink placeholder:font-normal placeholder:text-tea-ink-muted/60 tabular-nums"
+                className="w-full h-12 pl-10 pr-4 rounded-[12px] bg-white border border-tea-ink/15 text-[15px] font-semibold text-tea-ink placeholder:font-normal placeholder:text-tea-ink-muted/60 tabular-nums"
               />
             </div>
 
@@ -197,13 +196,13 @@ export default function AuthGateModal({
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="6 位验证码"
-                className="flex-1 h-12 px-4 rounded-2xl bg-white border border-tea-deep/20 text-[16px] font-semibold text-tea-ink placeholder:font-normal placeholder:text-tea-ink-muted/60 tabular-nums tracking-widest"
+                className="flex-1 h-12 px-4 rounded-[12px] bg-white border border-tea-ink/15 text-[15px] font-semibold text-tea-ink placeholder:font-normal placeholder:text-tea-ink-muted/60 tabular-nums tracking-widest"
               />
               <button
                 type="button"
                 disabled={sending || countdown > 0}
                 onClick={() => handleSendCode()}
-                className="h-12 px-4 rounded-2xl bg-tea-bud hover:bg-tea-bud-strong disabled:opacity-50 text-tea-deep text-[13px] font-bold shrink-0 transition active:scale-95 tabular-nums"
+                className="h-12 px-4 rounded-[12px] bg-tea-bud hover:bg-tea-bud-strong disabled:opacity-50 text-tea-deep text-[13px] font-semibold shrink-0 transition-colors active:scale-95 tabular-nums"
               >
                 {sending
                   ? "发送中…"
@@ -215,19 +214,18 @@ export default function AuthGateModal({
           </div>
 
           {/* Rapid Validation Test Hint */}
-          <div className="rounded-xl bg-tea-bud/60 border border-tea-deep/15 px-3 py-2 text-[12px] text-tea-deep space-y-1.5">
+          <div className="rounded-[12px] bg-tea-bud/55 border-l-[3px] border-l-tea-deep px-3 py-2.5 text-[13px] text-tea-ink space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold">
-                快速验证模式（免短信网关已就绪）
+              <span className="font-semibold text-tea-deep">
+                快速体验账号（免短信直登）
               </span>
               {devCodeHint && (
-                <span className="font-bold tabular-nums bg-white px-2 py-0.5 rounded-md">
-                  测试码：{devCodeHint}
+                <span className="text-[12px] font-semibold tabular-nums bg-white px-2 py-0.5 rounded-md text-tea-deep">
+                  验证码：{devCodeHint}
                 </span>
               )}
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-tea-ink-muted">一键填入角色：</span>
               {QUICK_ROLE_PRESETS.map((preset) => (
                 <button
                   key={preset.phone}
@@ -238,7 +236,7 @@ export default function AuthGateModal({
                     setDevCodeHint("888888");
                     setErrorMsg(null);
                   }}
-                  className="px-2 py-0.5 rounded-md bg-white hover:bg-tea-deep hover:text-white text-tea-ink font-semibold text-[11px] border border-tea-deep/15 transition"
+                  className="px-2.5 py-1 rounded-[8px] bg-white hover:bg-tea-deep hover:text-white text-tea-ink font-medium text-[12px] border border-tea-ink/12 transition-colors"
                   title={`${preset.label} (${preset.sub})`}
                 >
                   {preset.label}
@@ -248,7 +246,7 @@ export default function AuthGateModal({
           </div>
 
           {errorMsg && (
-            <div className="text-[13px] font-semibold text-crimson-alert bg-crimson-alert-bg px-3 py-2 rounded-xl">
+            <div className="text-[13px] font-medium text-crimson-alert bg-crimson-alert-bg px-3 py-2 rounded-[10px]">
               {errorMsg}
             </div>
           )}
@@ -257,7 +255,7 @@ export default function AuthGateModal({
           <button
             type="submit"
             disabled={verifying}
-            className="w-full h-12 rounded-2xl bg-tea-deep hover:bg-tea-deep-hover disabled:opacity-60 text-white font-bold text-[16px] flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]"
+            className="w-full h-12 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover disabled:opacity-60 text-white font-semibold text-[15px] flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
           >
             {verifying ? (
               <>
@@ -273,20 +271,20 @@ export default function AuthGateModal({
           </button>
 
           {/* Secondary WeChat Auth Placeholder */}
-          <div className="pt-1 border-t border-tea-ink/[0.08] space-y-2">
+          <div className="pt-2 border-t border-tea-ink/[0.08] space-y-2">
             <button
               type="button"
               onClick={() => setWechatNotice(true)}
-              className="w-full h-10 rounded-xl bg-white border border-tea-ink/12 hover:bg-tea-paper text-tea-ink text-[13px] font-semibold flex items-center justify-center gap-1.5 transition"
+              className="w-full h-10 rounded-[12px] bg-white border border-tea-ink/12 hover:bg-tea-paper text-tea-ink text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors"
             >
               <MessageCircle className="w-4 h-4 text-emerald-600" />
               <span>微信一键授权登录</span>
             </button>
             {wechatNotice && (
-              <p className="text-[11px] text-tea-ink-muted text-center flex items-center justify-center gap-1">
+              <p className="text-[12px] text-tea-ink-muted text-center flex items-center justify-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-tea-deep shrink-0" />
                 <span>
-                  微信开放平台接口已在 users.wechat_openid 预留，当前验证阶段请先用上方手机号秒登
+                  微信授权接口已预留，当前请先使用上方手机号验证登录
                 </span>
               </p>
             )}

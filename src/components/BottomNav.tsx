@@ -54,11 +54,11 @@ export default function BottomNav({
               type="button"
               onClick={() => onTabChange(item.id)}
               aria-current={isActive ? "page" : undefined}
-              className="group flex flex-col items-center justify-center py-0.5 transition-all active:scale-95"
+              className="group flex flex-col items-center justify-center py-0.5 transition-transform duration-150 active:scale-95"
             >
               {/* Material Design 3 style active pill indicator behind icon */}
               <div
-                className={`relative w-14 h-8 rounded-full flex items-center justify-center transition-all duration-200 ${
+                className={`relative w-14 h-8 rounded-full flex items-center justify-center transition-colors duration-200 ${
                   isActive
                     ? "bg-tea-bud text-tea-deep"
                     : "bg-transparent text-tea-ink-muted group-hover:bg-tea-paper"

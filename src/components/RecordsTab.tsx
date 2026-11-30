@@ -136,24 +136,24 @@ export default function RecordsTab({
 
         {/* Unauthenticated Gate inside「我的」 */}
         {!currentUser ? (
-          <div className="rounded-[22px] bg-white border border-tea-deep/15 p-5 space-y-3.5 shadow-card">
+          <div className="rounded-[20px] bg-white border border-tea-ink/12 p-5 space-y-3.5">
             <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-tea-bud text-tea-deep flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-[12px] bg-tea-bud text-tea-deep flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <div className="text-[16px] font-bold text-tea-ink">
-                  登录后开启专属云端茶园档案
+                <div className="text-[16px] font-semibold text-tea-ink">
+                  登录后开启云端茶园档案
                 </div>
                 <p className="text-[13px] text-tea-ink-muted leading-relaxed">
-                  游客可免登录浏览天气、常见病虫图鉴与首页静态样板；注册登录后即可保存真实拍照处方、管理茶园片区并接收农技专家人工复核。
+                  游客可免登录浏览天气、常见病虫图鉴与症状快查；登录后即可保存拍照处方、管理茶园片区并接收农技专家复核。
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={onRequestLogin}
-              className="w-full h-11 rounded-2xl bg-tea-deep hover:bg-tea-deep-hover text-white font-bold text-[15px] transition active:scale-[0.99]"
+              className="w-full h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] transition-colors active:scale-[0.99]"
             >
               手机号快捷注册 / 登录
             </button>
@@ -161,21 +161,21 @@ export default function RecordsTab({
               <button
                 type="button"
                 onClick={onOpenExpertWorkbench}
-                className="w-full text-center text-[12px] font-semibold text-tea-ink-muted hover:text-tea-deep pt-0.5"
+                className="w-full text-center text-[13px] font-medium text-tea-ink-muted hover:text-tea-deep pt-0.5 transition-colors"
               >
-                我是农技专家 / 植保主审 → 进入专家工作台
+                农技专家 / 植保主审入口
               </button>
             )}
           </div>
         ) : (
-          <div className="rounded-[18px] bg-white border border-tea-ink/10 p-3.5 space-y-2.5">
+          <div className="rounded-[20px] bg-white border border-tea-ink/10 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[15px] font-bold text-tea-ink truncate">
+                  <span className="text-[16px] font-semibold text-tea-ink truncate">
                     {currentUser.nickname}
                   </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep shrink-0">
+                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep shrink-0">
                     {currentUser.role === "chief_reviewer"
                       ? "植保主审专家"
                       : currentUser.role === "expert"

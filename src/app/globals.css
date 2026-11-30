@@ -12,7 +12,7 @@
 
 @layer base {
   html {
-    background-color: #e6e2d8;
+    background-color: #e8e5dd;
     color: #1b261b;
     font-family: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
@@ -26,19 +26,9 @@
   }
 }
 
-/* Subtle traditional paper texture background for desktop framing */
+/* Calm gallery-grade neutral surface for desktop framing */
 .tea-desktop-bg {
-  background-color: #eae6dc;
-  background-image: radial-gradient(
-      circle at 18% 20%,
-      rgba(45, 90, 39, 0.08) 0%,
-      transparent 45%
-    ),
-    radial-gradient(
-      circle at 82% 80%,
-      rgba(143, 168, 139, 0.14) 0%,
-      transparent 50%
-    );
+  background-color: #ebe8e0;
 }
 
 /* Hide scrollbar while keeping scroll smooth inside mobile viewport */
@@ -50,10 +40,23 @@
   scrollbar-width: none;
 }
 
-/* Accessible focus ring for elderly-friendly tap targets */
+/* Crisp accessible focus ring */
 button:focus-visible,
 select:focus-visible,
-input:focus-visible {
-  outline: 2.5px solid #2d5a27;
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #2d5a27;
   outline-offset: 2px;
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

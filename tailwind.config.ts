@@ -85,7 +85,7 @@ const config: Config = {
         "wave-4": "waveBar 0.85s ease-in-out 0.1s infinite",
         "wave-5": "waveBar 0.75s ease-in-out 0.25s infinite",
         "scan-line": "scanLine 2s ease-in-out infinite",
-        "fade-slide-up": "fadeSlideUp 0.35s ease-out forwards",
+        "fade-slide-up": "fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards",
         "pulse-soft": "pulseSoft 1.8s ease-in-out infinite",
       },
     },
