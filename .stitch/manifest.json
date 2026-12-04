@@ -1,0 +1,70 @@
+{
+  "projectTitle": "茶园卫士 · TeaGuard v0.4.0",
+  "projectId": "18298041574031853890",
+  "projectUrl": "https://stitch.withgoogle.com/projects/18298041574031853890",
+  "designSystemAsset": "assets/a3713609724f40beaf657593061013e0",
+  "designMdPath": ".stitch/DESIGN.md",
+  "designMdScreenId": "5138778845984084368",
+  "uiRulePath": ".agents/rules/ui-system.md",
+  "deviceType": "MOBILE",
+  "preferredModelId": "GEMINI_3_5_FLASH_LITE",
+  "lastSyncedAt": "2026-12-03",
+  "screens": [
+    {
+      "key": "diagnosis-home",
+      "title": "茶园问诊 · 首页",
+      "screenId": "e0de6b109f744c66aeb5307f941f07fb",
+      "component": "src/components/DiagnosisTab.tsx",
+      "state": "idle-home"
+    },
+    {
+      "key": "diagnosis-report",
+      "title": "合规农事处方 · Step 3 决策报告",
+      "screenId": "c67cf64439f94a42acfa4210d2615f24",
+      "component": "src/components/DiagnosisTab.tsx",
+      "state": "step-3-report"
+    },
+    {
+      "key": "encyclopedia-list",
+      "title": "常见病虫图鉴 · 列表页",
+      "screenId": "70ed62c61d544fbaba77bdc685b79072",
+      "component": "src/components/EncyclopediaTab.tsx",
+      "state": "list"
+    },
+    {
+      "key": "pest-detail-drawer",
+      "title": "病虫详情与分层防治抽屉（PestDetailDrawer）",
+      "screenId": "965902f44f7c4dc38f3fc4a43d5cf49f",
+      "component": "src/components/PestDetailDrawer.tsx",
+      "state": "drawer"
+    },
+    {
+      "key": "profile-records",
+      "title": "我的 · 个人事务区",
+      "screenId": "979783270efb46adad897a8b9cda5674",
+      "component": "src/components/RecordsTab.tsx",
+      "state": "authenticated"
+    },
+    {
+      "key": "expert-consult-drawer",
+      "title": "在线咨询抽屉（ExpertConsultDrawer）",
+      "screenId": "4abfb8a4d1624803a08da7e93ea9a42a",
+      "component": "src/components/ExpertConsultDrawer.tsx",
+      "state": "chat-active"
+    },
+    {
+      "key": "auth-gate-modal",
+      "title": "登录建档弹窗（AuthGateModal）",
+      "screenId": "c8307729ca5f4f52815cfc42bae8147a",
+      "component": "src/components/AuthGateModal.tsx",
+      "state": "modal"
+    },
+    {
+      "key": "expert-workbench-modal",
+      "title": "农技专家与主审工作台",
+      "screenId": "4610b0a7e7ab4e5fa8fbdd2408d2eae6",
+      "component": "src/components/ExpertWorkbenchModal.tsx",
+      "state": "chief-reviewer"
+    }
+  ]
+}

@@ -28,3 +28,7 @@ description: TeaGuard (茶园卫士) UI 设计系统与交互铁律，防止新�
 ## 5. 文案与动效卫生
 - **文案**：平等、专业、利落的同行口吻；禁止系统 Emoji 混入 Lucide 线性图标体系；禁止在链接后无脑加 `→` 箭头或正文滥用感叹号 `!`。
 - **动效**：禁止 `transition-all`，只对具体属性（如 `transition-colors`、`transition-transform`）使用 `150ms–220ms` ease-out 过渡，并确保 `globals.css` 中的 `@media (prefers-reduced-motion: reduce)` 生效。
+
+## 6. Google Stitch 双向同步约定
+- 设计稿映射表位于 `.stitch/manifest.json`，设计系统规范源位于 `.stitch/DESIGN.md`。
+- 同步页面时优先通过 `.stitch/manifest.json` 查找对应 `screenId`，使用 `edit_screens` 原地更新（设计→代码则使用 `get_screen` 拉取后按 React 组件落地，保留业务逻辑）。
