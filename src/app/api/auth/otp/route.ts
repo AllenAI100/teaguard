@@ -1,35 +1,34 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { INITIAL_TEA_PLOTS } from "@/data/v2Data";
 
 export const dynamic = "force-dynamic";
 
-// In-memory 5-minute OTP store for rapid validation without external SMS gateway fees
-const otpStore = new Map<string, { code: string; expiresAt: number }>();
 const UNIVERSAL_DEV_CODE = "888888";
+const DEMO_SESSION_COOKIE = "tg_demo_session";
 
 function normalizePhone(raw: string): string {
-  return raw.replace(/\D/g, "").replace(/^86(\d{11})$/, "$1");
+  return raw.replace(/\D/g, "").slice(0, 11);
 }
 
 function isValidMainlandPhone(phone: string): boolean {
   return /^1[3-9]\d{9}$/.test(phone);
 }
 
-function deriveInternalCredentials(phone: string): {
-  email: string;
-  password: string;
-} {
-  const secret =
-    process.env.TEAGUARD_OTP_HMAC_SECRET || "teaguard-v04-dev-fallback-secret";
-  const digest = crypto
-    .createHmac("sha256", secret)
-    .update(`teaguard-phone:${phone}`)
+function buildMockUser(phone: string) {
+  // Deterministic UUID-shaped id per phone so demo sessions stay consistent across reloads
+  const hex = crypto
+    .createHash("sha256")
+    .update(`teaguard-demo:${phone}`)
     .digest("hex");
+  const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+
   return {
-    email: `p_${phone}@auth.teaguard.internal`,
-    password: `Tg#${digest.slice(0, 40)}!9`,
+    id,
+    phone,
+    nickname: `茶农_${phone.slice(-4)}`,
+    role: "farmer" as const,
+    expertTitle: null,
+    defaultRegionCode: "sanjiang",
   };
 }
 
@@ -51,124 +50,32 @@ export async function POST(request: NextRequest) {
 
     if (body.action === "send") {
       const generated = String(crypto.randomInt(100000, 999999));
-      otpStore.set(phone, {
-        code: generated,
-        expiresAt: Date.now() + 5 * 60 * 1000,
-      });
-
       return NextResponse.json({
         ok: true,
         phone,
         expiresInSec: 300,
-        // Rapid validation mode: surface test OTP so user can verify immediately without SMS gateway
         devCode: generated,
         universalHint: UNIVERSAL_DEV_CODE,
       });
     }
 
     if (body.action === "verify") {
-      const code = (body.code || "").trim();
-      const record = otpStore.get(phone);
-      const isUniversal = code === UNIVERSAL_DEV_CODE;
-      const isMatched =
-        record && record.expiresAt > Date.now() && record.code === code;
+      // Phase-1 Demo mode: mock login directly without external SMS / Supabase Auth verification
+      const user = buildMockUser(phone);
+      const encoded = Buffer.from(JSON.stringify(user), "utf8").toString("base64url");
 
-      if (!isUniversal && !isMatched) {
-        return NextResponse.json(
-          { ok: false, error: "验证码错误或已过期，请重新获取（测试可用 888888）" },
-          { status: 400 }
-        );
-      }
-
-      otpStore.delete(phone);
-
-      const supabase = await createSupabaseServerClient();
-      const { email, password } = deriveInternalCredentials(phone);
-
-      // 1) Try signing in existing phone user
-      const signInRes = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      let authedUser = signInRes.data.user;
-      let authErrorMessage = signInRes.error?.message;
-
-      // 2) First-time phone registration -> auto-register & trigger public.users sync
-      if (signInRes.error || !authedUser) {
-        const signUpRes = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              phone_number: phone,
-            },
-          },
-        });
-
-        authedUser = signUpRes.data.user;
-        authErrorMessage = signUpRes.error?.message;
-
-        // Ensure active cookie session if signUp returned user without immediate session
-        if (!signUpRes.error && authedUser && !signUpRes.data.session) {
-          const retrySignIn = await supabase.auth.signInWithPassword({
-            email,
-            password,
-          });
-          authedUser = retrySignIn.data.user ?? authedUser;
-          authErrorMessage = retrySignIn.error?.message;
-        }
-      }
-
-      if (!authedUser) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: authErrorMessage || "登录会话建立失败，请重试",
-          },
-          { status: 500 }
-        );
-      }
-
-      const userId = authedUser.id;
-
-      // Fetch synced public.users profile
-      const { data: profile } = await supabase
-        .from("users")
-        .select("id, phone, nickname, role, expert_title, default_region_code")
-        .eq("id", userId)
-        .single();
-
-      // Seed default tea plots on first farmer login if none exist yet
-      const { count: plotCount } = await supabase
-        .from("tea_plots")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId);
-
-      if ((plotCount ?? 0) === 0) {
-        const seedRows = INITIAL_TEA_PLOTS.map((p, idx) => ({
-          user_id: userId,
-          name: p.name,
-          region_code: p.regionId,
-          area_mu: p.areaMu,
-          terrain_note: p.terrainNote,
-          is_organic_certified: p.terrainNote.includes("有机"),
-          is_default: idx === 0,
-        }));
-        await supabase.from("tea_plots").insert(seedRows);
-      }
-
-      return NextResponse.json({
+      const res = NextResponse.json({
         ok: true,
-        user: {
-          id: userId,
-          phone: profile?.phone ?? phone,
-          nickname: profile?.nickname ?? `茶农_${phone.slice(-4)}`,
-          role: profile?.role ?? "farmer",
-          expertTitle: profile?.expert_title ?? null,
-          defaultRegionCode: profile?.default_region_code ?? "sanjiang",
-        },
+        mode: "demo-mock",
+        user,
       });
+      res.cookies.set(DEMO_SESSION_COOKIE, encoded, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7,
+      });
+      return res;
     }
 
     return NextResponse.json(
@@ -187,7 +94,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE() {
-  const supabase = await createSupabaseServerClient();
-  await supabase.auth.signOut();
-  return NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set(DEMO_SESSION_COOKIE, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return res;
 }

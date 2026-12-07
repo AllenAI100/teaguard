@@ -1,0 +1,1138 @@
+{
+  "schemaVersion": 1,
+  "version": "kb-78a95aa6ebc4",
+  "contentHash": "78a95aa6ebc4",
+  "stats": {
+    "pesticides": 31,
+    "incompatibilities": 6,
+    "wikiArticles": 18
+  },
+  "pesticides": [
+    {
+      "agent_id": "ban-acephate",
+      "standard_name": "乙酰甲胺磷",
+      "aliases": [
+        "高灭磷",
+        "甲胺磷"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "水溶性高残留有机磷，极易在茶芽富集超标，国家明令茶树禁用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "严禁在茶树上使用。",
+      "standard_ref": "农业农村部禁限用农药公告 & GB 2763-2026"
+    },
+    {
+      "agent_id": "ban-aldicarb",
+      "standard_name": "涕灭威",
+      "aliases": [
+        "铁灭克"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "剧毒氨基甲酸酯类农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁用于茶园。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "国家全面禁售禁用，严禁在茶园使用。",
+      "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+    },
+    {
+      "agent_id": "ban-carbofuran",
+      "standard_name": "克百威",
+      "aliases": [
+        "呋喃丹"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "剧毒氨基甲酸酯类农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁用于茶园土壤处理或喷雾。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "国家全面禁售禁用，严禁在茶园使用。",
+      "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+    },
+    {
+      "agent_id": "ban-chlorpyrifos-tea",
+      "standard_name": "毒死蜱",
+      "aliases": [
+        "乐斯本"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "茶叶水浸出率与农残超标高风险品种，茶叶生产严禁使用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "茶园严禁喷施毒死蜱。",
+      "standard_ref": "茶叶绿色防控禁限用规范"
+    },
+    {
+      "agent_id": "ban-dicofol",
+      "standard_name": "三氯杀螨醇",
+      "aliases": [
+        "开乐散"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "含滴滴涕杂质残留，国家早在茶树上全面禁用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "严禁在茶树上使用。",
+      "standard_ref": "农业农村部禁限用农药公告"
+    },
+    {
+      "agent_id": "ban-endosulfan",
+      "standard_name": "硫丹",
+      "aliases": [
+        "赛丹"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "持久性有机污染物，国家已全面禁止使用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "全面禁用。",
+      "standard_ref": "农业农村部第2552号公告"
+    },
+    {
+      "agent_id": "ban-fenvalerate",
+      "standard_name": "氰戊菊酯",
+      "aliases": [
+        "来福灵",
+        "速灭杀丁"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "农业农村部明令禁止在茶树上使用，脂溶性强、茶叶农残检出率极高，出口与内销抽检零容忍。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "严禁在茶园任何时期使用。",
+      "standard_ref": "农业农村部禁限用农药公告"
+    },
+    {
+      "agent_id": "ban-fipronil",
+      "standard_name": "氟虫腈",
+      "aliases": [
+        "锐劲特"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "对蜜蜂及水生生物剧毒且代谢物残留期极长，禁止在茶树上使用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "严禁在茶树上使用。",
+      "standard_ref": "农业农村部第1157号公告"
+    },
+    {
+      "agent_id": "ban-isocarbophos",
+      "standard_name": "水胺硫磷",
+      "aliases": [
+        "胺丙畏"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "高毒有机磷农药，国家明令禁止在茶树及所有农作物上使用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "全面禁用违禁农药。",
+      "standard_ref": "农业农村部禁限用农药公告"
+    },
+    {
+      "agent_id": "ban-methomyl",
+      "standard_name": "灭多威",
+      "aliases": [
+        "万灵"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "高毒氨基甲酸酯类农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁在茶树上使用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "国家全面禁售禁用，严禁在茶园使用。",
+      "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+    },
+    {
+      "agent_id": "ban-omethoate",
+      "standard_name": "氧乐果",
+      "aliases": [
+        "氧化乐果",
+        "乐果"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "高毒内吸有机磷农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁在茶树上使用。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "国家全面禁售禁用，严禁在茶树上使用。",
+      "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+    },
+    {
+      "agent_id": "ban-paraquat-glyphosate",
+      "standard_name": "草甘膦直喷茶蓬/百草枯",
+      "aliases": [
+        "百草枯",
+        "克无踪",
+        "草甘膦喷茶树",
+        "草甘膦打茶"
+      ],
+      "agent_category": "banned",
+      "is_banned_on_tea": true,
+      "ban_reason": "百草枯已全面禁用；草甘膦具有强内吸传导药害与茶叶草甘膦残留风险，严禁喷及茶蓬枝叶。",
+      "phi_days": null,
+      "max_uses_per_season": null,
+      "dilution_ratio": null,
+      "bucket_15l_ml": null,
+      "sunlight_sensitive": false,
+      "target_pests": [],
+      "application_note": "茶行控草优先采用人工割草、防草布或覆草，严禁除草剂雾滴飘移至茶树。",
+      "standard_ref": "GB 2763-2026 茶叶草甘膦限量控制规范"
+    },
+    {
+      "agent_id": "bio-aschersonia",
+      "standard_name": "韦伯虫座孢菌",
+      "aliases": [
+        "粉虱真菌"
+      ],
+      "agent_category": "microbial",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 0,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "500倍菌液",
+      "bucket_15l_ml": "15升桶兑 30毫升",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "spiny-whitefly",
+        "sooty-mold"
+      ],
+      "application_note": "黑刺粉虱专化寄生真菌（兼断茶煤病蜜露虫源），梅雨高湿季喷透中下部叶背，安全间隔期0天，严禁混配杀菌剂。",
+      "standard_ref": "南方茶区生物防治规程"
+    },
+    {
+      "agent_id": "bio-bacillus-subtilis",
+      "standard_name": "1000亿芽孢/克 枯草芽孢杆菌",
+      "aliases": [
+        "枯草芽孢杆菌"
+      ],
+      "agent_category": "microbial",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 0,
+      "max_uses_per_season": 3,
+      "dilution_ratio": "600-800倍液",
+      "bucket_15l_ml": "15升桶兑 20-25克",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "blister-blight",
+        "anthracnose",
+        "white-scab",
+        "sooty-mold"
+      ],
+      "application_note": "活体有益细菌，安全间隔期0天；必须在阴天或傍晚16:30后喷施，严禁与杀菌剂及铜制剂同桶混用。",
+      "standard_ref": "NY/T 393 绿色食品茶叶准则"
+    },
+    {
+      "agent_id": "bio-beauveria",
+      "standard_name": "球孢白僵菌可湿性粉剂",
+      "aliases": [
+        "白僵菌"
+      ],
+      "agent_category": "microbial",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 0,
+      "max_uses_per_season": 3,
+      "dilution_ratio": "300-500倍液",
+      "bucket_15l_ml": "15升桶兑 30-40克",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "leafhopper",
+        "tea-leaf-beetle",
+        "tea-thrips"
+      ],
+      "application_note": "昆虫病原真菌，高湿天气（湿度>80%）防效最佳，安全间隔期0天；严禁与任何化学杀菌剂混用。",
+      "standard_ref": "全国茶园绿色防控主推技术"
+    },
+    {
+      "agent_id": "bio-bt",
+      "standard_name": "苏云金杆菌 (Bt)",
+      "aliases": [
+        "苏云金杆菌",
+        "Bt乳剂",
+        "Bt"
+      ],
+      "agent_category": "microbial",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 0,
+      "max_uses_per_season": 3,
+      "dilution_ratio": "500-800倍液",
+      "bucket_15l_ml": "15升桶兑 25-30毫升",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "tea-geometrid",
+        "tea-tussock-moth"
+      ],
+      "application_note": "针对鳞翅目低龄幼虫（1-2龄期）胃毒见效，安全间隔期0天；傍晚施药，禁混碱性农药。",
+      "standard_ref": "NY/T 绿色食品茶叶准则"
+    },
+    {
+      "agent_id": "bio-eonpv",
+      "standard_name": "茶尺蠖核型多角体病毒 (EoNPV)",
+      "aliases": [
+        "茶尺蠖病毒",
+        "茶毛虫病毒"
+      ],
+      "agent_category": "microbial",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 0,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "1000倍液",
+      "bucket_15l_ml": "15升桶兑 15毫升",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "tea-geometrid",
+        "tea-tussock-moth"
+      ],
+      "application_note": "专一性昆虫病毒，在第1、2、5、6代1-2龄幼虫期傍晚喷雾，持效长且不伤天敌，安全间隔期0天。",
+      "standard_ref": "中国农科院茶叶研究所规程"
+    },
+    {
+      "agent_id": "bot-azadirachtin",
+      "standard_name": "0.3% 印楝素乳油",
+      "aliases": [
+        "印楝素"
+      ],
+      "agent_category": "botanical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 3,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "800-1000倍液",
+      "bucket_15l_ml": "15升桶兑 15-18毫升",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "leafhopper",
+        "tea-thrips",
+        "green-mirid-bug"
+      ],
+      "application_note": "植物源拒食生长调节剂，安全间隔期3天；见光易分解，务必傍晚打透叶背。",
+      "standard_ref": "GB 2763-2026 & 有机/绿色茶园参考名录"
+    },
+    {
+      "agent_id": "bio-ningnanmycin",
+      "standard_name": "2% 宁南霉素水剂",
+      "aliases": [
+        "宁南霉素"
+      ],
+      "agent_category": "botanical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 5,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "800-1000倍液",
+      "bucket_15l_ml": "15升桶兑 15-18毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "blister-blight",
+        "white-scab",
+        "anthracnose"
+      ],
+      "application_note": "农用抗生素类生物杀菌剂，防治茶饼病、白星病与炭疽病，安全间隔期5天，禁混碱性药剂。",
+      "standard_ref": "GB 2763-2026 & 茶叶病害绿色防控规程"
+    },
+    {
+      "agent_id": "bot-matrine",
+      "standard_name": "0.5% 苦参碱水剂",
+      "aliases": [
+        "苦参碱"
+      ],
+      "agent_category": "botanical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 5,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "800-1000倍液",
+      "bucket_15l_ml": "15升桶兑 18-20毫升（约两瓶盖）",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "leafhopper",
+        "spiny-whitefly",
+        "green-mirid-bug",
+        "sooty-mold",
+        "tea-tussock-moth"
+      ],
+      "application_note": "植物源杀虫剂，安全间隔期5天（采前3天内不可用）；严禁与石硫合剂等强碱性药剂混用。",
+      "standard_ref": "GB 2763-2026 茶叶登记参数"
+    },
+    {
+      "agent_id": "bot-spinetoram",
+      "standard_name": "60g/L 乙基多杀菌素悬浮剂",
+      "aliases": [
+        "乙基多杀菌素",
+        "艾绿士"
+      ],
+      "agent_category": "botanical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 5,
+      "max_uses_per_season": 1,
+      "dilution_ratio": "1500-2000倍液",
+      "bucket_15l_ml": "15升桶兑 8-10毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "tea-thrips"
+      ],
+      "application_note": "微生物发酵衍生药剂，防治茶黄蓟马速效，安全间隔期5天，每季最多使用1次防抗药性。",
+      "standard_ref": "GB 2763-2026 茶叶登记参数"
+    },
+    {
+      "agent_id": "bot-veratrine",
+      "standard_name": "0.5% 藜芦碱可溶液剂",
+      "aliases": [
+        "藜芦碱"
+      ],
+      "agent_category": "botanical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 5,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "800倍液",
+      "bucket_15l_ml": "15升桶兑 18毫升",
+      "sunlight_sensitive": true,
+      "target_pests": [
+        "orange-mite",
+        "leafhopper",
+        "tea-leaf-beetle"
+      ],
+      "application_note": "植物源触杀胃毒剂，对茶橙瘿螨、叶蝉及叶甲有效，安全间隔期5天，傍晚均匀喷湿叶背。",
+      "standard_ref": "GB 2763-2026 & 茶叶绿色防控推荐目录"
+    },
+    {
+      "agent_id": "chem-bifenthrin",
+      "standard_name": "10% 联苯菊酯水乳剂",
+      "aliases": [
+        "联苯菊酯",
+        "天王星"
+      ],
+      "agent_category": "chemical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 10,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "1500-2000倍液",
+      "bucket_15l_ml": "15升桶兑 8-10毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "leafhopper",
+        "tea-geometrid",
+        "tea-tussock-moth",
+        "spiny-whitefly",
+        "green-mirid-bug",
+        "tea-leaf-beetle"
+      ],
+      "application_note": "优先选水乳剂/悬浮剂（少用乳油），安全间隔期严格执行10天；距采茶不足10天严禁使用。",
+      "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+    },
+    {
+      "agent_id": "chem-pyraclostrobin",
+      "standard_name": "25% 吡唑醚菌酯悬浮剂",
+      "aliases": [
+        "吡唑醚菌酯",
+        "凯润"
+      ],
+      "agent_category": "chemical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 10,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "1500倍液",
+      "bucket_15l_ml": "15升桶兑 10毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "blister-blight",
+        "anthracnose",
+        "white-scab"
+      ],
+      "application_note": "保护兼治疗性杀菌剂，安全间隔期严格执行10天；采茶期（7天内）严禁使用。",
+      "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+    },
+    {
+      "agent_id": "chem-chlorfenapyr",
+      "standard_name": "10% 虫螨腈悬浮剂",
+      "aliases": [
+        "虫螨腈",
+        "除尽"
+      ],
+      "agent_category": "chemical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 14,
+      "max_uses_per_season": 1,
+      "dilution_ratio": "1500倍液",
+      "bucket_15l_ml": "15升桶兑 10毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "leafhopper",
+        "tea-thrips",
+        "tea-geometrid"
+      ],
+      "application_note": "安全间隔期长达14天，每季最多使用1次；采茶前14天内绝对禁用。",
+      "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+    },
+    {
+      "agent_id": "chem-difenoconazole",
+      "standard_name": "10% 苯醚甲环唑水分散粒剂",
+      "aliases": [
+        "苯醚甲环唑",
+        "世高"
+      ],
+      "agent_category": "chemical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 14,
+      "max_uses_per_season": 2,
+      "dilution_ratio": "1500倍液",
+      "bucket_15l_ml": "15升桶兑 10克",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "anthracnose",
+        "white-scab"
+      ],
+      "application_note": "内吸三唑类杀菌剂，安全间隔期14天；春茶密集采摘期禁用，优先留作夏秋留养期或封园前使用。",
+      "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+    },
+    {
+      "agent_id": "chem-pyridaben",
+      "standard_name": "15% 哒螨灵水乳剂",
+      "aliases": [
+        "哒螨灵"
+      ],
+      "agent_category": "chemical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 14,
+      "max_uses_per_season": 1,
+      "dilution_ratio": "1500-2000倍液",
+      "bucket_15l_ml": "15升桶兑 8-10毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "orange-mite"
+      ],
+      "application_note": "触杀型杀螨剂，安全间隔期14天（欧盟出口茶园慎用），必须打透叶背与叶面。",
+      "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+    },
+    {
+      "agent_id": "chem-spirodiclofen",
+      "standard_name": "24% 螺螨酯悬浮剂",
+      "aliases": [
+        "螺螨酯",
+        "螨危"
+      ],
+      "agent_category": "chemical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 14,
+      "max_uses_per_season": 1,
+      "dilution_ratio": "2500-3000倍液",
+      "bucket_15l_ml": "15升桶兑 5-6毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "orange-mite"
+      ],
+      "application_note": "抑制螨卵与幼若螨，持效长但见效慢，安全间隔期14天，采茶临近期严禁使用。",
+      "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+    },
+    {
+      "agent_id": "chem-buprofezin",
+      "standard_name": "25% 噻嗪酮可湿性粉剂（非采茶期）",
+      "aliases": [
+        "噻嗪酮",
+        "扑虱灵"
+      ],
+      "agent_category": "chemical",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 21,
+      "max_uses_per_season": 1,
+      "dilution_ratio": "1000-1500倍液",
+      "bucket_15l_ml": "15升桶兑 10-12克",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "spiny-whitefly"
+      ],
+      "application_note": "昆虫几丁质合成抑制剂，残留期长，仅限非采茶封园期防治黑刺粉虱低龄若虫，安全间隔期≥21天（出口茶园禁用）。",
+      "standard_ref": "GB 2763-2026 & 茶叶农残风险管控规程"
+    },
+    {
+      "agent_id": "min-mineral-oil",
+      "standard_name": "99% 矿物油乳油（非采茶期）",
+      "aliases": [
+        "矿物油",
+        "绿颖"
+      ],
+      "agent_category": "mineral",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 21,
+      "max_uses_per_season": 1,
+      "dilution_ratio": "150-200倍液",
+      "bucket_15l_ml": "15升桶兑 75-100毫升",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "orange-mite",
+        "spiny-whitefly",
+        "sooty-mold"
+      ],
+      "application_note": "物理窒息杀螨杀介壳并辅助清煤，仅限非采茶期且气温低于30℃使用；与石硫合剂及硫磺制剂必须间隔20天以上防烧叶。",
+      "standard_ref": "茶园冬季清园技术规范"
+    },
+    {
+      "agent_id": "min-lime-sulfur",
+      "standard_name": "29% 石硫合剂水剂（封园专用）",
+      "aliases": [
+        "石硫合剂"
+      ],
+      "agent_category": "mineral",
+      "is_banned_on_tea": false,
+      "ban_reason": null,
+      "phi_days": 30,
+      "max_uses_per_season": 1,
+      "dilution_ratio": "150-200倍液（封园期）",
+      "bucket_15l_ml": "15升桶兑 80-100毫升（仅限秋冬封园）",
+      "sunlight_sensitive": false,
+      "target_pests": [
+        "orange-mite",
+        "sooty-mold",
+        "anthracnose"
+      ],
+      "application_note": "强碱性矿物源清园剂，仅限秋茶结束后休眠期（气温4-15℃）封园使用！采茶季严禁使用，且与其它农药须间隔15-20天。",
+      "standard_ref": "茶园秋冬封园清园技术规程"
+    }
+  ],
+  "incompatibilities": [
+    {
+      "agent_a_id": "bio-beauveria",
+      "incompatible_target": "任何杀菌剂（吡唑醚菌酯/苯醚甲环唑/铜制剂/石硫合剂）",
+      "risk_level": "strictly_forbidden",
+      "min_interval_days": 7,
+      "reason": "球孢白僵菌本身是活体真菌孢子，与杀菌剂同桶混配或前后3天内连打会直接杀死白僵菌，导致100%失效。"
+    },
+    {
+      "agent_a_id": "bio-aschersonia",
+      "incompatible_target": "任何化学或矿物杀菌剂",
+      "risk_level": "strictly_forbidden",
+      "min_interval_days": 7,
+      "reason": "韦伯虫座孢菌为活体寄生真菌，混用杀菌剂会直接杀灭菌体孢子。"
+    },
+    {
+      "agent_a_id": "bio-bacillus-subtilis",
+      "incompatible_target": "铜制剂、石硫合剂、强酸强碱性农药及杀细菌剂",
+      "risk_level": "strictly_forbidden",
+      "min_interval_days": 7,
+      "reason": "枯草芽孢杆菌是活体芽孢细菌，铜离子与强碱会直接灭活菌体。"
+    },
+    {
+      "agent_a_id": "bio-bt",
+      "incompatible_target": "石硫合剂、波尔多液等碱性药剂及有机磷杀虫剂",
+      "risk_level": "strictly_forbidden",
+      "min_interval_days": 7,
+      "reason": "碱性药液会破坏苏云金杆菌伴孢晶体蛋白，使其丧失杀虫活性。"
+    },
+    {
+      "agent_a_id": "bot-matrine",
+      "incompatible_target": "石硫合剂、波尔多液等碱性药剂",
+      "risk_level": "strictly_forbidden",
+      "min_interval_days": 7,
+      "reason": "苦参碱生物碱遇强碱会发生沉淀分解，药效大幅下降。"
+    },
+    {
+      "agent_a_id": "min-lime-sulfur",
+      "incompatible_target": "一切生物制剂、有机合成农药、叶面肥及矿物油",
+      "risk_level": "interval_required",
+      "min_interval_days": 20,
+      "reason": "石硫合剂呈强碱性且化学性质极活泼，严禁与任何药肥混配；与矿物油前后使用间隔不足20天会引发严重茶树烧叶落叶药害。"
+    }
+  ],
+  "wikiArticles": [
+    {
+      "slug": "anthracnose",
+      "article_type": "pest_wiki",
+      "title": "茶炭疽病",
+      "pest_id": "anthracnose",
+      "colloquial_aliases": [
+        "褐边干斑病",
+        "半圆枯叶病",
+        "梅雨枯斑"
+      ],
+      "backlinks": [
+        "rainy-season-spray",
+        "winter-closure"
+      ],
+      "standard_citation": "《茶园主要叶部真菌病害绿色防控规程》",
+      "expert_source": "昭平有机茶示范基地陈农艺师 · 梅雨季排湿防病实操",
+      "recommended_video_id": "vid-anthracnose-control",
+      "summary_tldr": "当年生成叶叶尖或叶缘出现半圆形水渍状病斑，干枯后呈灰白色，病健交界处有一圈**清晰的深褐色隆起细线**，后期表面散生细小黑粒点。",
+      "standard_section": "- **发生物候**：5—6 月梅雨季与 8—9 月秋雨期高发，偏施氮肥、排水不畅、树冠郁闭茶园发病重。\n- **分级合规方案**：\n  - **农艺清园排湿（间隔期 0 天）**：清理茶行落叶与重病枯枝集中销毁，深挖行间排水沟防止积水，增施钾肥提高叶片角质层抗性。\n  - **生物防治**：采茶期发病仅选用枯草芽孢杆菌 600 倍液（间隔期 0 天），按 [[rainy-season-spray]] 抢晴喷施。\n  - **合规化学防治**：留养期或距采茶 14 天以上，可选 25% 吡唑醚菌酯 1500 倍液（间隔期 10 天）或 10% 苯醚甲环唑 1500 倍液（间隔期 14 天）；秋茶后做好 [[winter-closure]]。",
+      "expert_section": "- **看“深褐分界线”认炭疽**：炭疽病和普通晒伤枯叶最好认的区别，就是对着光看病斑和好肉交界的地方，炭疽病像用棕色钢笔画了一条清楚的细边线，灰白斑上还有针尖大的小黑点。\n- **少撒尿素多补钾**：凡是炭疽病连年重的地块，往往是茶农图芽壮光撒尿素、叶子太嫩太薄。梅雨前控氮补磷钾，比多打两遍药还管用。",
+      "pitfall_warning": "- 采茶前 10—14 天内严禁使用吡唑醚菌酯与苯醚甲环唑；严禁在雨水未干时冒雨喷药。"
+    },
+    {
+      "slug": "blister-blight",
+      "article_type": "pest_wiki",
+      "title": "茶饼病",
+      "pest_id": "blister-blight",
+      "colloquial_aliases": [
+        "白泡病",
+        "叶背白馒头",
+        "羊耳朵",
+        "起白粉鼓包"
+      ],
+      "backlinks": [
+        "white-scab",
+        "rainy-season-spray",
+        "pre-harvest-redline"
+      ],
+      "standard_citation": "《高山茶园茶饼病绿色防控技术规程》",
+      "expert_source": "凌云县茶业技术站黄站长 · 高山云雾茶区早春防病经验",
+      "recommended_video_id": "vid-blister-id",
+      "summary_tldr": "嫩叶正面出现淡黄色水渍状凹陷斑，对应叶背隆起灰白色粉状疱包（像一个个小馒头）；高山早春多雾连阴雨极易暴发，需与扁平不鼓包的 [[white-scab]] 区分。",
+      "standard_section": "- **发生物候**：3—5 月早春高山雾雨期、9—11 月秋雨低温高湿期（气温 15—22℃、相对湿度 >85%、日照少）传播最快。\n- **分级合规方案**：\n  - **人工与农艺阻断（间隔期 0 天）**：趁叶背疱斑尚未破裂散出白粉（担孢子）前，带塑料袋分批勤采或手工摘除病叶带出茶园深埋；清通排水沟降湿。\n  - **生物防治**：雨停茶蓬晾干后（参看 [[rainy-season-spray]]），喷施 1000 亿芽孢/克枯草芽孢杆菌 600—800 倍液（间隔期 0 天），或距采茶 6 天以上选用 2% 宁南霉素水剂 800 倍液（间隔期 5 天）。\n  - **合规化学防治**：非采茶盛期且距采茶 10 天以上，可选 25% 吡唑醚菌酯悬浮剂 1500 倍液（间隔期 10 天）。",
+      "expert_section": "- **摘病叶千万装袋别乱丢**：很多茶农随手把长白包的嫩叶掐掉扔在茶行泥地上，结果一阵雾风吹过，孢子全飞回新芽上！一定要随身挂个小塑料袋装走深埋。\n- **抢雨隙不抢雨前**：高山雾天早晨露水极重，上午打药全顺着水珠流进土里了。一定等雨停、太阳或山风把叶面明水吹干后的下午喷雾，枯草芽孢杆菌 15 升桶兑 20—25 克，重点护住刚展叶的一芽二叶。",
+      "pitfall_warning": "- 春茶黄金采摘期（距下次采茶不足 7 天）严禁使用吡唑醚菌酯、苯醚甲环唑或三唑酮等化学杀菌剂，严格遵守 [[pre-harvest-redline]]。"
+    },
+    {
+      "slug": "drought-scorch",
+      "article_type": "disorder_wiki",
+      "title": "茶园旱害与高温日灼（非病虫生理胁迫）",
+      "pest_id": null,
+      "colloquial_aliases": [
+        "旱害",
+        "日灼",
+        "太阳晒焦",
+        "向阳坡焦脆",
+        "干枯落叶"
+      ],
+      "backlinks": [
+        "leafhopper",
+        "orange-mite"
+      ],
+      "standard_citation": "《茶树高温干旱灾害防抗与灾后恢复技术规程》",
+      "expert_source": "广西茶叶创新团队 · 夏季高温抗旱避坑指南",
+      "recommended_video_id": "vid-leafhopper-id",
+      "summary_tldr": "连续晴热少雨（气温 ≥35℃）后，向阳坡、土层浅薄地块的嫩叶与成叶叶尖叶缘**整片均匀红褐干脆**，手摇茶蓬无活虫跳跃，茶行表土发白开裂。",
+      "standard_section": "- **鉴别核心**：旱害日灼属于水分失衡与强光灼伤的非侵染性生理灾害，无传染性；需与单枝点片发生且叶背有跳虫的 [[leafhopper]]、叶背有细微锈斑的 [[orange-mite]] 严格区分。\n- **标准救护方案（零农药）**：\n  - **行间铺草保墒**：每亩用稻草、玉米秸秆或修剪杂草（厚 8—10 厘米）覆盖茶行裸露土壤，可降低地表温度 4—6℃。\n  - **傍晚或清晨科学补水**：必须在傍晚土温下降后或清晨滴灌/浇透水，切忌正午高温冷水猛浇伤根。\n  - **遮阳网防护**：幼龄茶园或名优母本园架设遮光率 40%—50% 黑色遮阳网（高出蓬面 50 厘米）。",
+      "expert_section": "- **高温旱天“三不干”**：① **千万别乱打杀虫杀菌剂**（高温水分蒸发快，药液浓缩极易造成二次药害烧叶）；② **千万别撒化肥或喷高浓度叶面肥**（土干盐分浓直接拔干茶根）；③ **千万别重修剪**（旱期修剪伤口失水更快，要等下透雨恢复生机后再轻剪枯焦枝）。",
+      "pitfall_warning": "- 凡将旱害误判为小绿叶蝉而连续喷施乳油类杀虫剂的茶园，往往会加剧叶片灼伤脱落；若局部同时伴有虫口，须先抗旱降温并咨询农技专家核实后再决定是否用药。"
+    },
+    {
+      "slug": "frost-damage",
+      "article_type": "disorder_wiki",
+      "title": "早春倒春寒与霜冻害（非病虫生理灾害）",
+      "pest_id": null,
+      "colloquial_aliases": [
+        "倒春寒",
+        "霜冻",
+        "冻芽",
+        "水烫芽",
+        "春芽变黑软塌"
+      ],
+      "backlinks": [
+        "blister-blight",
+        "white-scab"
+      ],
+      "standard_citation": "《茶园低温霜冻害防御与灾后救护技术规程》",
+      "expert_source": "桂北高海拔早春茶产区防灾指导组",
+      "recommended_video_id": "vid-photo-guide",
+      "summary_tldr": "早春寒潮霜冻过后 1—2 天内，刚萌发的嫩芽嫩叶呈暗绿水渍状（像被开水烫过一样软塌），晴天后迅速变褐发黑干枯，无霉层也无活虫。",
+      "standard_section": "- **防冻与救护原则**：\n  - **寒潮来临前**：抢采已达标春芽减少损失；低洼迎风口架设防风障或覆盖无纺布/遮阳网（霜冻结束后及时揭网防闷芽）。\n  - **受冻后分级修剪**：气温稳定回升后立即剪除冻死枯焦层（仅芽叶焦枯采取“宁浅勿深”轻剪冻口下 1—2 厘米，促发下位潜伏腋芽）。\n  - **水肥促萌**：修剪后浅沟追施速效氮磷钾肥并补水，促下一轮春梢整齐萌发。",
+      "expert_section": "- **天没回暖千万别急着动剪刀**：霜冻刚过如果后面还有两天冰冻，马上修剪会把新剪口再冻死一层！一定要看天气预报确认寒潮彻底过去、回暖稳定了，再贴着冻伤分界线浅浅平剪一刀。",
+      "pitfall_warning": "- 霜冻水渍芽绝不是细菌或真菌病害，严禁盲目喷施杀菌剂；但冻伤恢复期嫩叶较弱，若随后遇连阴浓雾需留意预防 [[blister-blight]] 与 [[white-scab]]。"
+    },
+    {
+      "slug": "green-mirid-bug",
+      "article_type": "pest_wiki",
+      "title": "绿盲蝽",
+      "pest_id": "green-mirid-bug",
+      "colloquial_aliases": [
+        "破叶疯",
+        "花脚蚊",
+        "春芽针眼虫"
+      ],
+      "backlinks": [
+        "tea-leaf-beetle",
+        "pre-harvest-redline"
+      ],
+      "standard_citation": "《高山早春茶绿盲蝽测报与绿色防控规程》",
+      "expert_source": "桂北高山早春茶基地农艺师总结",
+      "recommended_video_id": "vid-photo-guide",
+      "summary_tldr": "早春刚萌发的一芽一叶布满红褐色针眼大小刺吸点，随着叶片长大，针眼撕裂扩展成边缘扭曲、大小不一的“破败乱麻状”孔洞。",
+      "standard_section": "- **发生物候**：3—5 月气温回升至 12—22℃ 时越冬卵孵化危害春芽，成虫体绿善飞、受惊迅速逃逸，故田间常“只见破叶不见虫”。\n- **分级合规方案**：\n  - **农艺除草清源（间隔期 0 天）**：早春发芽前清除茶园周边杂草及间作绿肥残株减少虫源转移，悬挂黄绿粘虫板监测诱杀。\n  - **植物源防治**：早春幼若虫期且距采茶 4—6 天以上，可选 0.3% 印楝素乳油 800 倍液（间隔期 3 天）或 0.5% 苦参碱水剂 800 倍液（间隔期 5 天）于清晨或傍晚统防。",
+      "expert_section": "- **认准“嫩芽红点变破布”**：绿盲蝽和 [[tea-leaf-beetle]] 咬孔不一样——叶甲是直接在长成的叶子上咬出圆整齐的洞；绿盲蝽是芽头米粒大时扎了一针红点，等叶子撑开后自己裂成歪七扭八的“破叶疯”。必须在春芽刚露白、出现零星小红点时抓早治。",
+      "pitfall_warning": "- 早春名优茶价值高、采摘极频，必须严守 [[pre-harvest-redline]]，严禁在采前 7 天内使用联苯菊酯或噻虫嗪复配化学剂。"
+    },
+    {
+      "slug": "leafhopper",
+      "article_type": "pest_wiki",
+      "title": "茶小绿叶蝉（假眼小绿叶蝉）",
+      "pest_id": "leafhopper",
+      "colloquial_aliases": [
+        "浮尘子",
+        "叶跳虫",
+        "小绿虫",
+        "火燎芽",
+        "焦边虫"
+      ],
+      "backlinks": [
+        "drought-scorch",
+        "pre-harvest-redline",
+        "mixing-taboos"
+      ],
+      "standard_citation": "《茶树病虫害绿色防控技术规程》&《GB 2763 茶叶用药规范》",
+      "expert_source": "三江县农技站韦高级农艺师 · 桂北早春与夏秋茶园20年实操总结",
+      "recommended_video_id": "vid-leafhopper-id",
+      "summary_tldr": "嫩叶叶尖叶缘发黄泛红、向内卷缩干焦，用手轻拍茶蓬可见半粒米大的黄绿色小虫横爬跳飞；注意先与无虫的 [[drought-scorch]] 区分，临近采茶 7 天内严格执行 [[pre-harvest-redline]]。",
+      "standard_section": "- **发生物候**：4—6 月（夏茶前第一高峰）与 9—10 月（秋茶第二高峰），温暖少雨或时晴时雨天气繁殖最快，成虫与若虫群集嫩梢叶背刺吸汁液。\n- **分级合规方案**：\n  - **农艺与物理（间隔期 0 天）**：分批及时嫩采，随采随带走芽梢内虫卵；每亩棋盘式插挂 20—25 张黄绿双色诱虫粘板。\n  - **生物与植物源**：高湿阴天可选球孢白僵菌 300—500 倍液（间隔期 0 天，参看 [[mixing-taboos]] 严禁混杀菌剂）；距采茶 4 天以上可选 0.3% 印楝素乳油 800 倍液（间隔期 3 天）；距采茶 6 天以上可选 0.5% 苦参碱水剂 800 倍液（间隔期 5 天）。\n  - **合规化学防治（采前 10—14 天以上方可使用）**：百叶虫口超标且距采茶 10 天以上，可选 10% 联苯菊酯水乳剂 1500 倍液（间隔期 10 天）；距采茶 15 天以上可选 10% 虫螨腈悬浮剂 1500 倍液（间隔期 14 天，每季限用 1 次）。",
+      "expert_section": "- **摇树三秒辨真假**：看到茶芽焦边先别急着去农资店买杀虫药，手掌伸进茶蓬轻轻拍两下，有小绿虫横着走、蹦跳飞起才是叶蝉；若向阳坡整片焦脆、摇树根本没活虫且泥土发白，那是 [[drought-scorch]]，打杀虫剂纯属白花钱。\n- **粘虫板高度决定成败**：黄绿板下沿必须**高出茶蓬面一拳头（5—8 厘米）**。挂高了诱不到叶蝉还容易误粘草蛉等益虫，挂低了粘住新抽茶芽。\n- **喷雾手法与时辰**：叶蝉全躲在嫩叶背面，喷雾器喷头要从下往上翻着打透蓬面以下 15 厘米叶背；植物源药剂（印楝素、苦参碱）见光易分解，务必在**下午 16:30 以后太阳偏西**再下地喷施，15 升背负桶兑苦参碱约 18—20 毫升（普通矿泉水瓶盖约两盖）。",
+      "pitfall_warning": "- 采茶前 7 天内严禁喷施联苯菊酯、虫螨腈等任何化学合成农药；严禁违规使用氰戊菊酯（来福灵）、吡虫啉高残留非标配方或灭多威等茶园禁限用药剂。"
+    },
+    {
+      "slug": "mixing-taboos",
+      "article_type": "expert_playbook",
+      "title": "茶园生物制剂与常用农药混配禁忌总表",
+      "pest_id": null,
+      "colloquial_aliases": [
+        "混打",
+        "兑在一起",
+        "混配",
+        "白僵菌混杀菌剂",
+        "石硫合剂混用"
+      ],
+      "backlinks": [
+        "leafhopper",
+        "spiny-whitefly",
+        "tea-geometrid",
+        "tea-tussock-moth",
+        "winter-closure"
+      ],
+      "standard_citation": "《绿色食品农药使用准则 NY/T 393》&《茶园科学安全用药规范》",
+      "expert_source": "省级茶叶植保主审专家陆首席 · 农资配药避坑专题",
+      "recommended_video_id": "vid-leafhopper-board",
+      "summary_tldr": "茶园配药最忌“图省工一桶乱炖”：**活体真菌/细菌生物药严禁混配杀菌剂，石硫合剂严禁混配一切药肥且前后须隔 15—20 天**，未知新药严禁自行混兑。",
+      "standard_section": "- **四大硬性混配红线**：\n  1. **球孢白僵菌、韦伯虫座孢菌（活真菌） ✕ 一切杀菌剂**：严禁与吡唑醚菌酯、苯醚甲环唑、铜制剂等任何杀菌剂同桶混用，前后施用至少间隔 7 天，否则真菌孢子当场被杀死失效（常用于 [[leafhopper]]、[[spiny-whitefly]]）。\n  2. **枯草芽孢杆菌、苏云金杆菌 Bt（活细菌） ✕ 铜制剂与碱性药剂**：严禁与氢氧化铜、波尔多液、石硫合剂及杀细菌剂混配（常用于 [[tea-geometrid]]、[[tea-tussock-moth]]）。\n  3. **石硫合剂（封园强碱剂） ✕ 一切农药、叶面肥及矿物油**：必须单独在秋冬封园期使用（参看 [[winter-closure]]）；与矿物油乳油前后间隔不足 20 天会引发严重烧叶落叶药害。\n  4. **植物源苦参碱、印楝素 ✕ 强碱性药剂**：遇碱易分解沉淀导致防效归零。",
+      "expert_section": "- **二次稀释法防药害**：哪怕是允许混配的两种水乳剂/悬浮剂，也绝不能把两种原液直接倒在一起！必须先用小半桶清水把第一种药搅匀，再把第二种药用瓢化开倒进去补足 15 升水，随配随打不隔夜。\n- **一桶最多不超两样**：但凡农资店忽悠你“杀虫+杀螨+杀菌+叶面肥+助剂五合一桶打”的，十有八九要么失效、要么烧嫩芽、要么多种农残叠加超标！",
+      "pitfall_warning": "- 凡涉及 3 种以上药肥复配，或包装未明确标注可与某药剂混用时，发现药液出现絮状物、分层、发热、冒泡应立即废弃严禁上树，并先咨询农技专家确认后再行施用。"
+    },
+    {
+      "slug": "orange-mite",
+      "article_type": "pest_wiki",
+      "title": "茶橙瘿螨",
+      "pest_id": "orange-mite",
+      "colloquial_aliases": [
+        "红蜘蛛细螨",
+        "铁锈叶螨",
+        "铜色叶",
+        "放大镜螨虫"
+      ],
+      "backlinks": [
+        "drought-scorch",
+        "winter-closure",
+        "pre-harvest-redline"
+      ],
+      "standard_citation": "《茶树害螨绿色防控技术规程》",
+      "expert_source": "桂东向阳坡茶园植保组 · 高温少雨期防螨经验",
+      "recommended_video_id": "vid-leafhopper-board",
+      "summary_tldr": "叶片失去油亮光泽变成暗红古铜色或铁锈色、叶片变脆萎缩，叶背有褐色细锈斑，肉眼几乎看不见虫体（需 10 倍放大镜才见胡萝卜形橙色微螨）。",
+      "standard_section": "- **发生物候**：4—6 月与 8—10 月高温干旱期繁殖极快，向阳坡、缺水缺肥地块最重，常与 [[drought-scorch]] 伴发。\n- **分级合规方案**：\n  - **农艺与封园清源**：及时分批采摘带走虫口，干旱期行间铺草灌溉提高茶园小气候湿度；秋茶结束后按 [[winter-closure]] 喷施石硫合剂压低越冬螨基数。\n  - **植物源防治**：距采茶 6 天以上可选 0.5% 藜芦碱可溶液剂 800 倍液（间隔期 5 天）喷透叶面与叶背。\n  - **非采茶期化学防治**：留养期且距采茶 15 天以上，可选 15% 哒螨灵水乳剂 1500 倍液（间隔期 14 天，出口茶园慎用）或 24% 螺螨酯悬浮剂 2500 倍液（间隔期 14 天）。",
+      "expert_section": "- **白纸擦叶小窍门**：没带放大镜时，摘一片变古铜色的茶芽在干净白纸上用力擦一下，如果白纸上留下淡橙黄色湿痕，多半就是瘿螨大发生。\n- **水要足、正反都要湿**：杀螨剂没有强内吸性，靠药水碰到虫体才死。打药不能走马观花扫蓬面，每亩用水量要足（3—4 桶 15 升水），叶面叶背全打湿才管用。",
+      "pitfall_warning": "- 严禁使用国家早已禁用的三氯杀螨醇；采茶前 14 天内严禁使用哒螨灵、螺螨酯等长残留杀螨剂，严格遵守 [[pre-harvest-redline]]。"
+    },
+    {
+      "slug": "pre-harvest-redline",
+      "article_type": "expert_playbook",
+      "title": "采茶前 7 天农残安全间隔期（PHI）死命令与替代实操",
+      "pest_id": null,
+      "colloquial_aliases": [
+        "安全间隔期",
+        "采茶前几天",
+        "农残超标",
+        "快采茶了长虫",
+        "3天内采茶"
+      ],
+      "backlinks": [
+        "leafhopper",
+        "blister-blight",
+        "orange-mite",
+        "tea-geometrid",
+        "tea-thrips",
+        "green-mirid-bug",
+        "tea-leaf-beetle"
+      ],
+      "standard_citation": "《GB 2763 食品安全国家标准 食品中农药最大残留限量》",
+      "expert_source": "茶叶质量安全农残抽检风控专家组",
+      "recommended_video_id": "vid-leafhopper-board",
+      "summary_tldr": "距离下批鲜叶采摘 **不足 7 天（3天内或 4—7天）时，一律严禁喷施任何化学合成农药**；距采茶 **不足 3 天时，连苦参碱/印楝素也须停用**，全面切换物理农艺与 0 天间隔期微生物方案。",
+      "standard_section": "- **精确安全间隔期（PHI）对照铁律**：\n  - **距采茶 0—3 天内可用**：分批抢采嫩芽、插黄绿/蓝色粘虫板、手工装袋摘除病叶、灯光性诱，以及 0 天间隔期活体微生物制剂（枯草芽孢杆菌、球孢白僵菌、苏云金杆菌 Bt、茶尺蠖病毒 EoNPV）。\n  - **距采茶 4—7 天内可用**：除上述 0 天措施外，距采茶满 3 天以上可用 0.3% 印楝素（PHI 3 天），满 5 天以上可用 0.5% 苦参碱、0.5% 藜芦碱、2% 宁南霉素（PHI 均为 5 天）。\n  - **距采茶 10—14 天以上方可用（7 天内硬屏蔽）**：10% 联苯菊酯（PHI 10 天）、25% 吡唑醚菌酯（PHI 10 天）、10% 虫螨腈（PHI 14 天）、10% 苯醚甲环唑（PHI 14 天）、15% 哒螨灵（PHI 14 天）、24% 螺螨酯（PHI 14 天）。",
+      "expert_section": "- **算准“阴雨低温天降解慢”**：说明书写间隔期 10 天是指晴好天气。如果打药后遇到连续低温阴雨无太阳，农药在茶叶表面分解会变慢，稳妥起见要多留 2—3 天再开秤采茶！\n- **抢采就是最好的防虫**：春茶或夏秋茶离采摘只剩三四天突然发现 [[leafhopper]] 或 [[blister-blight]] 抬头，最划算的办法就是马上组织采工把达标芽叶抢采下树——既保住了鲜叶收入，又直接把产在嫩梢里的虫卵和病叶带离了茶园。",
+      "pitfall_warning": "- 切勿轻信任何无正规农药登记证号（PD 开头）却宣称“当天打明天采、秒杀活虫零残留”的违规隐性添加产品（常非法掺入氰戊菊酯、虫螨腈或氟虫腈，一检必超标追责）。"
+    },
+    {
+      "slug": "rainy-season-spray",
+      "article_type": "expert_playbook",
+      "title": "未来 48 小时降雨与高湿雾天施药气象护栏指南",
+      "pest_id": null,
+      "colloquial_aliases": [
+        "下雨打药",
+        "雨前抢喷",
+        "中雨",
+        "阵雨",
+        "露水没干",
+        "雨停多久打药"
+      ],
+      "backlinks": [
+        "blister-blight",
+        "white-scab",
+        "anthracnose"
+      ],
+      "standard_citation": "《茶园绿色防控与农业气象作业技术规范》",
+      "expert_source": "三江县农技站韦高级农艺师 · 山地茶园气象避坑指南",
+      "recommended_video_id": "vid-blister-safety",
+      "summary_tldr": "当天气预报未来 48 小时降雨概率 ≥50% 或预计有阵雨/中雨以上降水时，**今日严禁叶面喷雾**；必须等雨停且茶蓬叶片表面明水晾干后再行补防。",
+      "standard_section": "- **冲刷失效机理**：常规水乳剂、悬浮剂及微生物菌液喷施后，通常需 **4—6 小时无雨窗口** 才能在茶树蜡质叶片上充分展着成膜。雨前抢喷会导致 80% 以上有效成分被雨水冲入土壤与溪流，既零防效又造成面源污染。\n- **雨天合规替代农事**：\n  1. 巡查疏通茶行排水沟与蓄水坎，降低根际渍水与田间湿度（针对 [[anthracnose]]）；\n  2. 带塑料袋手工摘除初发 [[blister-blight]] 白粉病叶并带离茶园；\n  3. 检修更换被雨水打坏的粘虫板与杀虫灯。",
+      "expert_section": "- **雨后下地看“摇枝不滴水”**：雨刚停或者高山大雾早晨，茶树叶子上挂满水珠，这时候打药等于给药水再稀释一倍，药滴顺着叶尖全滴地上了。用手轻轻晃一下茶枝，**手背感觉不到明显水珠甩出来**，才是最佳补喷时机。",
+      "pitfall_warning": "- 严禁为了“防雨水冲刷”而自行加倍提高农药浓度（极易在叶尖药液积聚处烧出药害斑），也不要盲目乱加来路不明的强渗透有机硅助剂（会显著增加茶叶农残内吸检出风险）。"
+    },
+    {
+      "slug": "sooty-mold",
+      "article_type": "pest_wiki",
+      "title": "茶煤病",
+      "pest_id": "sooty-mold",
+      "colloquial_aliases": [
+        "乌叶病",
+        "锅底灰",
+        "黑霉叶",
+        "煤烟病"
+      ],
+      "backlinks": [
+        "spiny-whitefly",
+        "winter-closure"
+      ],
+      "standard_citation": "《茶树病害诊断与绿色防控手册》",
+      "expert_source": "广西茶叶创新团队陆农艺师 · 田间纠偏高频案例",
+      "recommended_video_id": "vid-whitefly-sooty",
+      "summary_tldr": "叶片正面覆盖一层像灶台锅底灰一样的黑色煤烟状霉层，手指可擦掉，严重阻碍光合作用；病根几乎均由 [[spiny-whitefly]] 或蚜虫分泌蜜露诱发。",
+      "standard_section": "- **发病机理**：煤炱菌寄生于刺吸式害虫排泄在叶面的蜜露上繁殖，高湿、郁闭、不通风的沟谷或老茶园最重。\n- **分级合规方案**：\n  - **农艺源头治理（间隔期 0 天）**：疏剪郁闭枝条改善通风透光，集中剪除重病下垂枝带出茶园。\n  - **虫病同防**：优先按照 [[spiny-whitefly]] 规程控制粉虱虫口；虫源切断后，新生芽叶不再染黑，老叶黑霉层随雨水冲刷逐渐剥落；秋茶结束后结合 [[winter-closure]] 封园清园彻底压低越冬菌源。",
+      "expert_section": "- **省药铁律——别乱买高价杀菌剂**：每年都有茶农拿着黑叶子去买吡唑醚菌酯或苯醚甲环唑连喷两三次，结果越喷越黑。记住口诀：**“黑灰本是虫蜜生，剪枝治虱黑自清”**——先把底枝修通透、把叶背的黑刺粉虱控制住，不花一分杀菌剂冤枉钱。",
+      "pitfall_warning": "- 采茶季严禁用石硫合剂或高浓度波尔多液强行洗煤，会导致严重铜超标、药害烧芽及茶汤异味。"
+    },
+    {
+      "slug": "spiny-whitefly",
+      "article_type": "pest_wiki",
+      "title": "黑刺粉虱",
+      "pest_id": "spiny-whitefly",
+      "colloquial_aliases": [
+        "黑壳虫",
+        "叶背黑芝麻",
+        "白圈黑点虫",
+        "招黑煤虫"
+      ],
+      "backlinks": [
+        "sooty-mold",
+        "mixing-taboos",
+        "winter-closure"
+      ],
+      "standard_citation": "《南方茶园主要粉虱与煤病综合防控技术规程》",
+      "expert_source": "广西茶叶创新团队陆农艺师 · 老茶园郁闭改造专题经验",
+      "recommended_video_id": "vid-whitefly-sooty",
+      "summary_tldr": "茶丛中下部成叶背面密布芝麻大小、黑亮且外围带一圈白蜡粉的小圆点，其排泄的黏甜蜜露会直接招致 [[sooty-mold]]（叶片发黑像抹锅底灰）。",
+      "standard_section": "- **发生物候**：4—5 月、7—8 月、9—10 月各代低龄若虫盛孵期是全年仅有的高效防治窗口；老熟若虫及蛹体表覆有厚蜡壳，常规药液极难渗透。\n- **分级合规方案**：\n  - **农艺修剪（根本措施，间隔期 0 天）**：剪除茶丛下部贴地裙枝、徒长枝与过密荫蔽枝，打开茶行通风透光通道。\n  - **生物与植物源**：梅雨高湿季喷施韦伯虫座孢菌 500 倍液（间隔期 0 天，参看 [[mixing-taboos]] 禁混杀菌剂）；成虫羽化期悬挂黄板；低龄若虫期且距采茶 6 天以上可喷 0.5% 苦参碱水剂 800 倍液（间隔期 5 天）。\n  - **非采茶期化学防治**：秋茶封园后或距采茶 15 天以上，可选 10% 联苯菊酯水乳剂 1500 倍液（间隔期 10 天）喷透中下部叶背。",
+      "expert_section": "- **治煤必先治虫**：十个得 [[sooty-mold]] 的茶园有九个源头都是黑刺粉虱。光往黑色叶面上打杀菌剂完全没用，必须翻开上面一层叶子的背面清掉黑壳虫。\n- **抓小不抓老**：看到茶丛里有白色极小飞虫乱飞后约 10—14 天，正是第一龄淡黄色小若虫刚孵出来、还没长硬黑壳的时候，这时候打苦参碱一打一个准；等全部变成硬黑壳再打药，防效不到三成。\n- **喷头伸进“茶肚子”**：黑刺粉虱专躲在茶蓬中下部阴暗叶背，喷杆必须伸进茶丛内膛、喷头朝上 45 度打湿老叶背面，外围嫩梢反而不用多喷。",
+      "pitfall_warning": "- 25% 噻嗪酮残留期极长（间隔期需 21 天以上，出口茶园严禁使用），采茶季严禁喷施噻嗪酮，仅可在非采摘期受控使用或由秋冬季 [[winter-closure]] 替代。"
+    },
+    {
+      "slug": "tea-geometrid",
+      "article_type": "pest_wiki",
+      "title": "灰茶尺蠖（茶尺蠖）",
+      "pest_id": "tea-geometrid",
+      "colloquial_aliases": [
+        "拱拱虫",
+        "量尺虫",
+        "吊丝虫",
+        "吃光杆虫"
+      ],
+      "backlinks": [
+        "tea-tussock-moth",
+        "mixing-taboos",
+        "pre-harvest-redline"
+      ],
+      "standard_citation": "《茶尺蠖绿色防控与病毒生物防治规程》",
+      "expert_source": "中国农科院茶叶所推广技术 · 桂北丘陵茶区实操",
+      "recommended_video_id": "vid-leafhopper-board",
+      "summary_tldr": "嫩叶与成叶边缘被咬成明显的 C 形缺刻，暴发时短短几天吃成光杆；幼虫走路一屈一伸像量尺，静止时斜立在枝上伪装成小枯枝。",
+      "standard_section": "- **发生物候**：3—5 月及 7—10 月多代发生，必须抓紧 **1—2 龄低龄幼虫期（虫体发黑细小、仅咬叶面表皮小麻点时）** 施治。\n- **分级合规方案**：\n  - **物理诱杀（间隔期 0 天）**：成虫羽化期安装窄波段杀虫灯或性信息素诱捕器压低产卵量；冬季深翻根际培土灭蛹。\n  - **生物防治（首选，间隔期 0 天）**：1—2 龄期傍晚喷施茶尺蠖核型多角体病毒（EoNPV）1000 倍液或苏云金杆菌（Bt）500—800 倍液（参看 [[mixing-taboos]] 严禁混碱性农药）。\n  - **合规化学防治**：3 龄前暴发且距采茶 10 天以上，可选 10% 联苯菊酯水乳剂 1500 倍液（间隔期 10 天）。",
+      "expert_section": "- **打小不打老，打晚不打早**：拱拱虫长到筷子粗（4—5 龄）时食量占一生的八成且极耐药；看到叶面刚出现针尖透亮小啃点就要马上打 Bt 或病毒。另外幼虫白天怕光躲在茶丛深处，**傍晚天快黑爬上来吃叶时打药**，效果比大中午好一倍。",
+      "pitfall_warning": "- 病毒与 Bt 属于慢效胃毒生物药，喷后 2—4 天虫子才停止取食陆续死亡，切忌第二天看虫没死就盲目补打高毒化学药；严禁使用氰戊菊酯、灭多威等禁药，采前严守 [[pre-harvest-redline]]。"
+    },
+    {
+      "slug": "tea-leaf-beetle",
+      "article_type": "pest_wiki",
+      "title": "茶角胸叶甲",
+      "pest_id": "tea-leaf-beetle",
+      "colloquial_aliases": [
+        "硬壳钻孔虫",
+        "筛子叶虫",
+        "假死小甲虫"
+      ],
+      "backlinks": [
+        "green-mirid-bug",
+        "pre-harvest-redline"
+      ],
+      "standard_citation": "《山地茶园鞘翅目害虫防控技术规程》",
+      "expert_source": "林茶交界山地茶园农技员实操经验",
+      "recommended_video_id": "vid-photo-guide",
+      "summary_tldr": "夏茶期新梢与成叶表面被咬出密密麻麻不规则圆形或椭圆形小穿孔（像筛子眼），黄昏后黄褐色椭圆形小硬壳甲虫爬上蓬面取食，一碰即假死落地。",
+      "standard_section": "- **发生物候**：5—7 月成虫羽化出土盛期危害最重，林缘、荒坡旁及杂草多茶园高发；成虫白天潜伏在茶丛根际表土缝隙或枯枝落叶下，傍晚 18:00 后出土上树咬叶。\n- **分级合规方案**：\n  - **农艺振落与耕锄（间隔期 0 天）**：5 月上中旬中耕松土破坏土中蛹室；利用成虫假死习性，傍晚在茶丛下铺塑料布振落集中灭杀。\n  - **生物与合规防治**：高湿期地面及低层枝叶喷施球孢白僵菌（间隔期 0 天）；非采茶期或距采茶 10 天以上，于傍晚成虫上树时喷施 10% 联苯菊酯水乳剂 1500 倍液（间隔期 10 天）。",
+      "expert_section": "- **大白天打药等于打空气**：角胸叶甲白天全钻在土缝和落叶底下睡大觉，上午下午去茶树上喷药一头都打不着！一定要卡在**太阳刚落山、天擦黑成虫爬上蓬面开饭时**喷药，事半功倍。",
+      "pitfall_warning": "- 严禁往茶行土壤撒施克百威（呋喃丹）、毒死蜱等高毒禁限用土壤杀虫剂；采茶期严格执行 [[pre-harvest-redline]]。"
+    },
+    {
+      "slug": "tea-thrips",
+      "article_type": "pest_wiki",
+      "title": "茶黄蓟马",
+      "pest_id": "tea-thrips",
+      "colloquial_aliases": [
+        "细腰小黄虫",
+        "叶背红筋虫",
+        "脆叶虫"
+      ],
+      "backlinks": [
+        "leafhopper",
+        "pre-harvest-redline"
+      ],
+      "standard_citation": "《华南暖湿茶区刺吸式害虫防控技术规程》",
+      "expert_source": "横州市茉莉花茶与大叶种茶区植保站实操经验",
+      "recommended_video_id": "vid-leafhopper-board",
+      "summary_tldr": "嫩叶背面沿主脉两侧出现**两条对称的红褐色粗糙纵痕**，叶片变厚变脆、向内纵卷，扒开未展芽缝可见针尖大黄色细长小虫爬动。",
+      "standard_section": "- **发生物候**：5—9 月高温干旱夏秋茶季最重，喜钻入未展开芽头及嫩叶背面锉吸汁液。\n- **分级合规方案**：\n  - **农艺与色板（间隔期 0 天）**：分批勤采嫩梢，每亩悬挂 20—25 张蓝色或黄绿双色粘虫板（下沿高出蓬面 5—8 厘米）。\n  - **生物与发酵源**：距采茶 4 天以上可选 0.3% 印楝素乳油 800 倍液（间隔期 3 天）；距采茶 6 天以上可选 60g/L 乙基多杀菌素悬浮剂 1500—2000 倍液（间隔期 5 天，每季限用 1 次）。\n  - **非采茶期化学防治**：距采茶 15 天以上可选 10% 虫螨腈悬浮剂 1500 倍液（间隔期 14 天）。",
+      "expert_section": "- **看“叶背两条红筋”秒区分**：很多老乡把蓟马和 [[leafhopper]] 搞混——叶蝉是叶子外圈边沿发黄发焦，蓟马是叶子背面正中间主脉两边长出两条红褐色粗糙条痕，一摸叶子硬邦邦发脆。插蓝板或黄绿板对蓟马成虫诱杀力极强。",
+      "pitfall_warning": "- 严禁使用氟虫腈（锐劲特）、乙酰甲胺磷等茶树禁用药剂防治蓟马；采茶前 7 天内严格执行 [[pre-harvest-redline]]。"
+    },
+    {
+      "slug": "tea-tussock-moth",
+      "article_type": "pest_wiki",
+      "title": "茶毛虫（茶毒蛾）",
+      "pest_id": "tea-tussock-moth",
+      "colloquial_aliases": [
+        "痒辣子",
+        "毒毛虫",
+        "毛辣虫",
+        "抱团毛虫"
+      ],
+      "backlinks": [
+        "tea-geometrid",
+        "mixing-taboos",
+        "winter-closure"
+      ],
+      "standard_citation": "《茶毒蛾绿色防控技术规程》",
+      "expert_source": "桂北老茶园植保站 · 越冬卵块清园与防蛰伤实操",
+      "recommended_video_id": "vid-photo-guide",
+      "summary_tldr": "黄褐色长满毒毛的幼虫数十头成群聚集在老叶背面，把叶片咬成半透明网状薄膜；人体皮肤蹭到毒毛或蜕皮壳会红肿奇痒。",
+      "standard_section": "- **发生物候**：以卵块在老叶背面越冬，3—5 月春茶期与 8—9 月秋茶期高发；**3 龄前幼虫高度群集在一两片老叶上**，3 龄后分散全树暴食。\n- **分级合规方案**：\n  - **人工剪除虫团（最省钱高效，间隔期 0 天）**：结合 [[winter-closure]] 冬季清园摘除叶背黄色绒毛卵块；早春巡园发现单片黄膜叶背有抱团小毛虫时，戴手套直接连枝叶剪下浸入肥皂水灭杀。\n  - **生物防治（间隔期 0 天）**：低龄群集期傍晚喷施苏云金杆菌（Bt）500 倍液或茶毛虫核型多角体病毒（参看 [[mixing-taboos]] 禁混碱性农药）。\n  - **合规化学防治**：分散期且距采茶 10 天以上，可选 10% 联苯菊酯水乳剂 1500 倍液（间隔期 10 天）。",
+      "expert_section": "- **下地先穿长袖涂肥皂**：巡查有痒辣子的茶行千万扎紧袖口领口；万一皮肤蹭到毒毛发痒，**千万别用手抓（越抓毒针扎越深）**，马上涂浓肥皂水或用透明胶带把皮肤上的细毒毛粘出来。趁幼虫抱团在一片叶子上时一剪刀解决，胜过等散开打三桶药。",
+      "pitfall_warning": "- 采茶工下地采茶前严禁违规喷施敌百虫、氧乐果或氰戊菊酯等禁限用药剂。"
+    },
+    {
+      "slug": "white-scab",
+      "article_type": "pest_wiki",
+      "title": "茶白星病",
+      "pest_id": "white-scab",
+      "colloquial_aliases": [
+        "星点病",
+        "白麻子斑",
+        "高山白点病"
+      ],
+      "backlinks": [
+        "blister-blight",
+        "rainy-season-spray"
+      ],
+      "standard_citation": "《茶树叶部病害田间鉴别与防治规程》",
+      "expert_source": "凌云县茶业技术站黄站长 · 高山早春病害对比总结",
+      "recommended_video_id": "vid-blister-id",
+      "summary_tldr": "海拔 600 米以上高山早春嫩叶表面密生针头大小、圆形灰白色**扁平**小星点（边缘紫褐色），叶背绝不鼓起粉包，可借此与 [[blister-blight]] 一眼区分。",
+      "standard_section": "- **发生物候**：3—5 月高山低温多雾、树势偏弱或采摘过度茶园易发，主要危害嫩叶与新梢嫩茎，重者导致新梢节间短缩、百芽重下降。\n- **分级合规方案**：\n  - **农艺壮树（间隔期 0 天）**：分批及时采摘病芽减少再侵染，增施有机肥与磷钾肥增强高山茶树抗寒抗病力，雨季参看 [[rainy-season-spray]] 清沟排湿。\n  - **生物防治**：发病初期喷施枯草芽孢杆菌 600 倍液（间隔期 0 天）或距采茶 6 天以上喷 2% 宁南霉素 800 倍液（间隔期 5 天）。\n  - **合规化学防治**：非采茶期或距采茶 10 天以上，可选 25% 吡唑醚菌酯悬浮剂 1500 倍液（间隔期 10 天）。",
+      "expert_section": "- **手摸叶背定乾坤**：雾天看高山嫩叶长白斑，手指摸一下背面——平滑扁薄如针眼星点是白星病，鼓起像小馒头还粘白粉是 [[blister-blight]]。白星病往往说明这块地缺肥树弱，春茶采完后记得追施一次腐熟菜籽饼肥，来年少发一半。",
+      "pitfall_warning": "- 早春名优茶密集采摘期严禁喷施苯醚甲环唑（间隔期需 14 天）等长残留三唑类药剂，且高浓度三唑类药剂易抑制春芽伸长。"
+    },
+    {
+      "slug": "winter-closure",
+      "article_type": "expert_playbook",
+      "title": "秋冬季封园清园与石硫合剂安全实操手艺",
+      "pest_id": null,
+      "colloquial_aliases": [
+        "封园",
+        "冬季清园",
+        "石硫合剂怎么打",
+        "冬剪清园"
+      ],
+      "backlinks": [
+        "spiny-whitefly",
+        "sooty-mold",
+        "anthracnose",
+        "orange-mite",
+        "tea-tussock-moth",
+        "mixing-taboos"
+      ],
+      "standard_citation": "《茶园秋冬季病虫害封园清园技术规程》",
+      "expert_source": "广西茶叶创新团队 · 全年省一半药钱的关键一仗",
+      "recommended_video_id": "vid-anthracnose-control",
+      "summary_tldr": "秋茶采摘彻底结束后（11 月下旬至 12 月中旬），执行“一剪、二清、三耕、四喷石硫合剂”四步清园，可将次年春茶 [[orange-mite]]、[[spiny-whitefly]]、[[sooty-mold]] 与 [[anthracnose]] 基数压低 60% 以上。",
+      "standard_section": "- **标准四步规程**：\n  1. **轻修剪清病虫枝**：剪除树冠表层鸡爪枝、病虫枝（含 [[tea-tussock-moth]] 越冬卵叶）与下部贴地裙枝。\n  2. **清扫落叶**：将茶行间枯枝落叶清扫深埋或结合施基肥翻入深沟，消灭落叶越冬病菌。\n  3. **行间浅耕培土**：深翻 10—15 厘米把表土越冬尺蠖蛹翻出冻死或深埋。\n  4. **石硫合剂封园**：日平均气温在 **4℃—15℃ 晴天**，单独使用 29% 石硫合剂水剂 150—200 倍液全园喷透（严守 [[mixing-taboos]]）。",
+      "expert_section": "- **石硫合剂“三看三不打”**：① **看采茶完没完**——只要还要采冬茶或早春芽已萌动露白，绝对不能打；② **看温度高低**——气温高于 20℃ 打了必烧叶，低于 4℃ 打了没效果；③ **看全园包抄**——蓬面、内膛枝干、叶背甚至茶丛根颈表土都要像洗澡一样喷周到，打完立刻用清水彻底洗净喷雾器铜喷杆防腐蚀。",
+      "pitfall_warning": "- 石硫合剂严禁在春夏季采茶期使用，严禁与矿物油、铜制剂或任何酸性药肥混用，前后施用其它药剂至少间隔 15—20 天。"
+    }
+  ]
+}

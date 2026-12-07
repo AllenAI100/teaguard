@@ -1,5 +1,5 @@
-import TeaGuardianApp from "@/components/TeaGuardianApp";
+import { redirect } from "next/navigation";
 
 export default function ExpertRoutePage() {
-  return <TeaGuardianApp initialExpertWorkbenchOpen />;
+  redirect("/");
 }

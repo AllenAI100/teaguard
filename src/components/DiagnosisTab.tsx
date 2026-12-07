@@ -74,7 +74,6 @@ interface DiagnosisTabProps {
   onGoToRecords: () => void;
   onOpenConsult: (payload?: ConsultContextPayload) => void;
   onPlayVideo: (video: VideoTutorial) => void;
-  requireAuth?: (reason: string, onAuthed?: () => void) => boolean;
   preselectedPest?: PestKnowledgeItem | null;
   onConsumePreselectedPest?: () => void;
 }
@@ -91,6 +90,13 @@ function formatSafeHarvestDate(phiDays: number): string {
   return `${d.getMonth() + 1}月${d.getDate()}日后可采`;
 }
 
+function sanitizeUserSummary(text: string): string {
+  return text
+    .replace(/AI\s*视觉初诊/g, "初诊")
+    .replace(/AI\s*已完成/g, "已完成")
+    .replace(/AI/g, "系统");
+}
+
 export default function DiagnosisTab({
   region,
   plots,
@@ -102,7 +108,6 @@ export default function DiagnosisTab({
   onGoToRecords,
   onOpenConsult,
   onPlayVideo,
-  requireAuth,
   preselectedPest,
   onConsumePreselectedPest,
 }: DiagnosisTabProps) {
@@ -164,13 +169,15 @@ export default function DiagnosisTab({
       suspects: [
         {
           id: preselectedPest.id,
+          pestId: preselectedPest.id,
           name: preselectedPest.name,
           subtitle: preselectedPest.alias || preselectedPest.harmParts,
           badge: "图鉴已选定",
           probability: 100,
           image: preselectedPest.image,
           visualCue: preselectedPest.oneLineFeature,
-          fieldCheckTip: preselectedPest.typicalSymptoms[0] || preselectedPest.oneLineFeature,
+          fieldCheckTip:
+            preselectedPest.typicalSymptoms[0] || preselectedPest.oneLineFeature,
         },
       ],
     };
@@ -203,7 +210,12 @@ export default function DiagnosisTab({
 
   // Auto-save prescription to Records when Step 3 report is generated
   useEffect(() => {
-    if (!currentReport || !activeScenario || !selectedSuspectId || !selectedHarvest) {
+    if (
+      !currentReport ||
+      !activeScenario ||
+      !selectedSuspectId ||
+      !selectedHarvest
+    ) {
       return;
     }
     const sig = `${activeScenario.id}-${selectedSuspectId}-${selectedHarvest}-${selectedPlot.id}`;
@@ -277,7 +289,7 @@ export default function DiagnosisTab({
     stopVoiceRecording();
     setMediaNotice(null);
     setActiveScenario({ ...scenario, isStaticDemo: true });
-    setSelectedSuspectId(null);
+    setSelectedSuspectId(scenario.suspects[0]?.id ?? null);
     setSelectedHarvest(null);
     setShowReport(false);
     setStepsExpanded(false);
@@ -289,7 +301,7 @@ export default function DiagnosisTab({
     const doneTimer = setTimeout(() => {
       clearScanTimers();
       setIsScanning(false);
-    }, 650);
+    }, 600);
     scanStageTimersRef.current.push(doneTimer);
   };
 
@@ -304,7 +316,7 @@ export default function DiagnosisTab({
     scanAbortRef.current = controller;
 
     setActiveScenario(params.fallbackScenario);
-    setSelectedSuspectId(null);
+    setSelectedSuspectId(params.fallbackScenario.suspects[0]?.id ?? null);
     setSelectedHarvest(null);
     setShowReport(false);
     setStepsExpanded(false);
@@ -329,23 +341,22 @@ export default function DiagnosisTab({
       if (res.ok) {
         const data = (await res.json()) as {
           ok: boolean;
-          mode: "live-vlm" | "local-demo";
-          providerName?: string;
           scenario?: DiagnosisScenario;
         };
         if (data.ok && data.scenario && !controller.signal.aborted) {
-          setActiveScenario({
+          const nextScenario = {
             ...data.scenario,
             image: params.imageDataUrl || data.scenario.image,
             videoUrl: params.fallbackScenario.videoUrl,
-          });
+          };
+          setActiveScenario(nextScenario);
+          setSelectedSuspectId(nextScenario.suspects[0]?.id ?? null);
         }
       }
     } catch (err) {
       if ((err as Error)?.name === "AbortError") {
         return;
       }
-      // Keep fallbackScenario gracefully
     } finally {
       if (!controller.signal.aborted) {
         clearScanTimers();
@@ -364,13 +375,12 @@ export default function DiagnosisTab({
       const compressed = await compressImageFile(file, 1280, 0.82);
       if (compressed.originalSizeKB > 600) {
         setMediaNotice(
-          `已自动优化图片体积（${(compressed.originalSizeKB / 1024).toFixed(1)} MB → ${compressed.compressedSizeKB} KB），适应茶山弱网上传。`
+          `已自动优化图片体积（由 ${(compressed.originalSizeKB / 1024).toFixed(1)} MB 压缩至 ${compressed.compressedSizeKB} KB），适应茶山弱网上传。`
         );
       }
       const fallback: DiagnosisScenario = {
         ...createCustomUploadScenario(compressed.dataUrl),
         mediaType: "image",
-        exifMissing: true,
       };
       void runBackendDiagnosis({
         imageDataUrl: compressed.dataUrl,
@@ -392,7 +402,7 @@ export default function DiagnosisTab({
       setMediaNotice(extracted.warning);
     } else if (extracted.posterDataUrl) {
       setMediaNotice(
-        `已自动从 ${extracted.durationLabel} 视频中提取清晰关键帧并送入识别。`
+        `已自动从 ${extracted.durationLabel} 视频中提取清晰画面并送入识别。`
       );
     }
 
@@ -402,14 +412,13 @@ export default function DiagnosisTab({
     const fallback: DiagnosisScenario = {
       ...createCustomUploadScenario(posterImage),
       id: "custom-video-upload",
-      title: "田间短视频关键帧初诊",
+      title: "田间短视频画面初诊",
       mediaType: "video",
       image: posterImage,
       videoUrl: extracted.objectUrl,
-      exifMissing: true,
-      visualTags: ["视频关键帧识别", "叶缘焦黄", "嫩梢异常"],
+      visualTags: ["视频画面识别", "叶缘焦黄", "嫩梢异常"],
       initialSummary:
-        "已从田间短视频提取清晰关键帧完成初诊，请在下方核对疑似对象，或直接带视频转交农技专家复核。",
+        "已从田间短视频提取清晰画面完成初诊，请在下方核对疑似对象，或直接带图问农技专家。",
     };
 
     void runBackendDiagnosis({
@@ -427,13 +436,6 @@ export default function DiagnosisTab({
   };
 
   const handleToggleVoice = () => {
-    if (
-      !isListening &&
-      requireAuth &&
-      !requireAuth("发起语音病虫问诊需先完成手机号注册登录，以便保存您的云端问诊处方")
-    ) {
-      return;
-    }
     if (isListening) {
       stopVoiceRecording();
       return;
@@ -482,7 +484,7 @@ export default function DiagnosisTab({
       `产区片区：${region.label} · ${selectedPlot.name}`,
       `确诊对象：${currentReport.confirmedName}（距采茶 ${currentReport.harvestLabel}）`,
       `农残提示：${currentReport.pesticideGuardrail.title}`,
-      `气象提示：${currentReport.weatherGuardrail.title}`,
+      `天气提示：${currentReport.weatherGuardrail.title}`,
       `执行步骤：`,
       ...currentReport.actionSteps.map(
         (s) => `${s.stepNumber}. [${s.timingTag}] ${s.title}：${s.detail}`
@@ -515,9 +517,11 @@ export default function DiagnosisTab({
 
   // ==================== IDLE HOME VIEW ====================
   if (!activeScenario) {
+    const voiceReadyToSubmit = !isListening && Boolean(voiceTranscript.trim());
+
     return (
       <div className="px-4 pt-5 pb-6 space-y-5 animate-fade-slide-up">
-        {/* Direct Heading First (Zero pre-heading eyebrow kicker) */}
+        {/* Direct Heading First */}
         <section className="px-0.5 space-y-1">
           <h2 className="text-[22px] font-bold leading-snug tracking-tight text-tea-ink font-serif">
             拍张病叶，守住无农残安全线
@@ -527,7 +531,7 @@ export default function DiagnosisTab({
           </p>
         </section>
 
-        {/* Primary Action Area: Solid Deep Tea-Green Card + Clean Voice Bar */}
+        {/* Primary Action Area */}
         <section className="space-y-3">
           <input
             ref={fileInputRef}
@@ -544,60 +548,74 @@ export default function DiagnosisTab({
             className="hidden"
           />
 
-          {/* Solid, High-Craft Flagship Camera Card (No glow orbs, no 3-stop gradients) */}
-          <div className="rounded-[20px] bg-tea-deep text-white overflow-hidden">
+          {/* Camera Card: Primary bg-tea-deep unless voice submit CTA is active */}
+          <div
+            className={`rounded-[20px] overflow-hidden ${
+              voiceReadyToSubmit
+                ? "bg-white border border-tea-ink/12 text-tea-ink"
+                : "bg-tea-deep text-white"
+            }`}
+          >
             <button
               type="button"
-              onClick={() => {
-                if (
-                  requireAuth &&
-                  !requireAuth(
-                    "拍照或上传病叶初诊需先完成手机号注册登录，以便云端保存您的农事处方",
-                    () => fileInputRef.current?.click()
-                  )
-                ) {
-                  return;
-                }
-                fileInputRef.current?.click();
-              }}
-              className="w-full group px-5 pt-5 pb-4 text-left flex items-center gap-4 active:opacity-95 transition"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full group px-5 pt-5 pb-4 text-left flex items-center gap-4 active:opacity-95 transition-opacity duration-150 ease-out"
             >
-              <div className="w-14 h-14 rounded-[14px] bg-white/12 border border-white/20 text-white flex items-center justify-center shrink-0">
+              <div
+                className={`w-14 h-14 rounded-[12px] flex items-center justify-center shrink-0 ${
+                  voiceReadyToSubmit
+                    ? "bg-tea-bud text-tea-deep border border-tea-ink/10"
+                    : "bg-white/12 border border-white/20 text-white"
+                }`}
+              >
                 <Camera className="w-7 h-7 stroke-[1.9]" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-[19px] font-semibold text-white leading-tight tracking-tight">
+                <div className="text-[18px] font-semibold leading-tight tracking-tight">
                   拍照或上传病叶
                 </div>
-                <p className="text-[13px] text-tea-bud/90 mt-1 leading-snug">
-                  靠近发黄、焦边或叶背白斑拍摄，自动校验农残与降雨
+                <p
+                  className={`text-[13px] mt-1 leading-snug ${
+                    voiceReadyToSubmit
+                      ? "text-tea-ink-muted"
+                      : "text-tea-bud/90"
+                  }`}
+                >
+                  靠近发黄、焦边或叶背白斑拍摄，自动校验采前间隔期与降雨
                 </p>
-                <div className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-white">
-                  <span>立即拍摄选图</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <div
+                  className={`mt-2 inline-flex items-center gap-1 text-[13px] font-semibold ${
+                    voiceReadyToSubmit ? "text-tea-deep" : "text-white"
+                  }`}
+                >
+                  <span>立即拍摄或选图</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-150 ease-out" />
                 </div>
               </div>
             </button>
 
             {/* Secondary Action Rail separated by 1px hairline */}
-            <div className="px-3.5 py-2.5 border-t border-white/15 bg-black/10 grid grid-cols-2 gap-2">
+            <div
+              className={`px-3.5 py-2.5 border-t grid grid-cols-2 gap-2 ${
+                voiceReadyToSubmit
+                  ? "border-tea-ink/[0.08] bg-tea-paper/60"
+                  : "border-white/15 bg-black/10"
+              }`}
+            >
               <button
                 type="button"
-                onClick={() => {
-                  if (
-                    requireAuth &&
-                    !requireAuth(
-                      "上传茶园短视频初诊需先完成手机号注册登录，以便云端存储视频与处方记录",
-                      () => videoInputRef.current?.click()
-                    )
-                  ) {
-                    return;
-                  }
-                  videoInputRef.current?.click();
-                }}
-                className="h-10 px-3 rounded-[12px] bg-white/10 hover:bg-white/18 text-[13px] font-medium text-white flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                onClick={() => videoInputRef.current?.click()}
+                className={`h-10 px-3 rounded-[12px] text-[13px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out ${
+                  voiceReadyToSubmit
+                    ? "bg-white border border-tea-ink/10 text-tea-ink hover:border-tea-deep/40"
+                    : "bg-white/10 hover:bg-white/18 text-white"
+                }`}
               >
-                <Video className="w-4 h-4 text-tea-bud shrink-0" />
+                <Video
+                  className={`w-4 h-4 shrink-0 ${
+                    voiceReadyToSubmit ? "text-tea-deep" : "text-tea-bud"
+                  }`}
+                />
                 <span>上传短视频</span>
               </button>
 
@@ -605,7 +623,11 @@ export default function DiagnosisTab({
                 <button
                   type="button"
                   onClick={() => onPlayVideo(photoGuideVideo)}
-                  className="h-10 px-3 rounded-[12px] bg-white/10 hover:bg-white/18 text-[13px] font-medium text-tea-bud flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                  className={`h-10 px-3 rounded-[12px] text-[13px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out ${
+                    voiceReadyToSubmit
+                      ? "bg-white border border-tea-ink/10 text-tea-deep hover:border-tea-deep/40"
+                      : "bg-white/10 hover:bg-white/18 text-tea-bud"
+                  }`}
                 >
                   <PlayCircle className="w-4 h-4 shrink-0" />
                   <span>拍照指引 15s</span>
@@ -614,14 +636,14 @@ export default function DiagnosisTab({
             </div>
           </div>
 
-          {/* Voice Input Bar (Truthful click-to-toggle copy, crisp 1px border, no rest shadow) */}
+          {/* Voice Input Bar */}
           <div className="space-y-2.5">
             <button
               type="button"
               onClick={handleToggleVoice}
-              className={`w-full h-[50px] px-4 rounded-[16px] font-semibold text-[15px] flex items-center justify-center gap-2.5 transition active:scale-[0.99] ${
+              className={`w-full h-12 px-4 rounded-[12px] font-semibold text-[14px] flex items-center justify-center gap-2.5 transition-colors duration-150 ease-out ${
                 isListening
-                  ? "bg-tea-deep text-white"
+                  ? "bg-tea-bud text-tea-deep border border-tea-deep"
                   : "bg-white text-tea-ink border border-tea-ink/12 hover:border-tea-deep/40"
               }`}
             >
@@ -631,10 +653,10 @@ export default function DiagnosisTab({
                     className="flex items-end gap-[3px] h-4"
                     aria-hidden="true"
                   >
-                    <span className="w-[3px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-1" />
-                    <span className="w-[3px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-2" />
-                    <span className="w-[3px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-3" />
-                    <span className="w-[3px] h-full bg-tea-bud rounded-full origin-bottom animate-wave-4" />
+                    <span className="w-[3px] h-full bg-tea-deep rounded-full origin-bottom animate-wave-1" />
+                    <span className="w-[3px] h-full bg-tea-deep rounded-full origin-bottom animate-wave-2" />
+                    <span className="w-[3px] h-full bg-tea-deep rounded-full origin-bottom animate-wave-3" />
+                    <span className="w-[3px] h-full bg-tea-deep rounded-full origin-bottom animate-wave-4" />
                   </span>
                   <span>正在聆听 · 点击停止</span>
                   <MicOff className="w-4 h-4" />
@@ -648,8 +670,8 @@ export default function DiagnosisTab({
             </button>
 
             {(isListening || voiceTranscript) && (
-              <div className="p-3.5 rounded-[16px] bg-white border border-tea-ink/12 space-y-3 animate-fade-slide-up">
-                <div className="flex items-center justify-between text-[12px] font-medium text-tea-ink-muted">
+              <div className="p-3.5 rounded-[20px] bg-white border border-tea-ink/10 space-y-3 animate-fade-slide-up">
+                <div className="flex items-center justify-between text-[13px] font-medium text-tea-ink-muted">
                   <span>
                     {isListening
                       ? "语音转写中（支持普通话与方言）"
@@ -659,7 +681,7 @@ export default function DiagnosisTab({
                     <button
                       type="button"
                       onClick={() => setVoiceTranscript("")}
-                      className="text-tea-ink-muted hover:text-tea-ink"
+                      className="text-tea-ink-muted hover:text-tea-ink transition-colors duration-150"
                     >
                       清空
                     </button>
@@ -672,15 +694,15 @@ export default function DiagnosisTab({
                   onChange={(e) => setVoiceTranscript(e.target.value)}
                   placeholder="请描述叶片颜色、斑点位置及是否有虫…"
                   aria-label="病叶症状描述"
-                  className="w-full rounded-[12px] bg-tea-paper/70 border border-tea-ink/10 focus:border-tea-deep/40 px-3 py-2.5 text-[14px] text-tea-ink leading-relaxed resize-none transition"
+                  className="w-full rounded-[12px] bg-tea-paper/70 border border-tea-ink/10 focus:border-tea-deep/40 px-3 py-2.5 text-[14px] text-tea-ink leading-relaxed resize-none transition-colors duration-150"
                 />
-                {!isListening && voiceTranscript.trim() && (
+                {voiceReadyToSubmit && (
                   <button
                     type="button"
                     onClick={handleSubmitVoiceDiagnosis}
-                    className="w-full h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+                    className="w-full h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] flex items-center justify-center gap-1.5 transition-colors duration-150 ease-out"
                   >
-                    <span>按症状描述开始排查</span>
+                    <span>按症状描述开始初诊</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
@@ -689,14 +711,14 @@ export default function DiagnosisTab({
           </div>
         </section>
 
-        {/* Symptom Quick-Check (Works both for live no-photo triage and smooth demo) */}
+        {/* Sample Photo Triage */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
-            <h3 className="text-[14px] font-semibold text-tea-ink">
-              没拍到图？按常见症状快查
+            <h3 className="text-[16px] font-semibold text-tea-ink">
+              选样图体验初诊
             </h3>
-            <span className="text-[12px] text-tea-ink-muted">
-              点选相似症状排查
+            <span className="text-[13px] text-tea-ink-muted">
+              点选常见病虫样图
             </span>
           </div>
 
@@ -704,20 +726,18 @@ export default function DiagnosisTab({
             {[
               {
                 scenario: DEMO_SCENARIOS.A,
-                tag: "农残间隔期校验",
-                tagClass: "bg-crimson-alert-bg text-crimson-alert",
+                tag: "虫害防治 + 采前农残拦截",
               },
               {
                 scenario: DEMO_SCENARIOS.B,
-                tag: "雨前喷药校验",
-                tagClass: "bg-amber-alert-bg text-amber-900",
+                tag: "病害识别 + 雨前暂缓喷雾",
               },
-            ].map(({ scenario, tag, tagClass }) => (
+            ].map(({ scenario, tag }) => (
               <button
                 key={scenario.id}
                 type="button"
                 onClick={() => startScenarioFlow(scenario)}
-                className="w-full p-3.5 hover:bg-tea-paper/60 transition text-left flex items-center gap-3.5 active:bg-tea-paper"
+                className="w-full p-3.5 hover:bg-tea-paper/60 transition-colors duration-150 ease-out text-left flex items-center gap-3.5 active:bg-tea-paper"
               >
                 <img
                   src={scenario.image}
@@ -725,13 +745,13 @@ export default function DiagnosisTab({
                   className="w-16 h-16 rounded-[12px] object-cover shrink-0 border border-tea-ink/10"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="text-[15px] font-semibold text-tea-ink leading-snug">
+                  <div className="text-[14px] font-semibold text-tea-ink leading-snug">
                     {scenario.title}
                   </div>
                   <p className="text-[13px] text-tea-ink-muted mt-0.5 leading-snug line-clamp-1">
                     {scenario.shortLabel}
                   </p>
-                  <div className="mt-1 text-[12px] font-medium text-tea-deep">
+                  <div className="mt-1 text-[13px] font-medium text-tea-deep">
                     {tag}
                   </div>
                 </div>
@@ -742,60 +762,63 @@ export default function DiagnosisTab({
         </section>
 
         {/* Quiet Safety Footer */}
-        <footer className="pt-1 flex items-center justify-center gap-1.5 text-[12px] text-tea-ink-muted">
-          <ShieldCheck className="w-3.5 h-3.5 text-tea-deep shrink-0" />
-          <span>农残安全间隔期 · 48 小时县域降雨校验</span>
+        <footer className="pt-1 flex items-center justify-center gap-1.5 text-[13px] text-tea-ink-muted">
+          <ShieldCheck className="w-4 h-4 text-tea-deep shrink-0" />
+          <span>采前安全间隔期 · 48 小时县域降雨双护栏</span>
         </footer>
       </div>
     );
   }
 
   // ==================== ACTIVE DIAGNOSIS FLOW ====================
-  const activeStepNum = showReport ? 3 : 2;
+  const activeStepNum = showReport && !stepsExpanded ? 3 : 2;
+  const currentSuspect =
+    activeScenario.suspects.find((s) => s.id === selectedSuspectId) ||
+    activeScenario.suspects[0];
 
   return (
     <div className="px-4 py-4 space-y-4">
-      {/* Top Flow Stepper + Reset */}
+      {/* Top Flow Stepper + Reset (Uses neutral & bud pills so bg-tea-deep stays unique for CTA) */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold">
-          <span className="px-2.5 py-1 rounded-full bg-tea-deep text-white">
-            1. 视觉初诊
+        <div className="flex items-center gap-1.5 text-[12px] font-medium">
+          <span className="px-2.5 py-1 rounded-full bg-tea-bud text-tea-deep font-semibold">
+            1. 病叶初诊
           </span>
           <span className="text-tea-bamboo">/</span>
           <span
             className={`px-2.5 py-1 rounded-full ${
               activeStepNum >= 2
-                ? "bg-tea-deep text-white"
+                ? "bg-tea-bud text-tea-deep font-semibold"
                 : "bg-white border border-tea-ink/10 text-tea-ink-muted"
             }`}
           >
-            2. 核对风控
+            2. 田间核对
           </span>
           <span className="text-tea-bamboo">/</span>
           <span
             className={`px-2.5 py-1 rounded-full ${
               activeStepNum === 3
-                ? "bg-tea-deep text-white"
+                ? "bg-tea-bud text-tea-deep font-semibold"
                 : "bg-white border border-tea-ink/10 text-tea-ink-muted"
             }`}
           >
-            3. 农事处方
+            3. 合规处方
           </span>
         </div>
         <button
           type="button"
           onClick={handleReset}
-          className="text-[13px] font-medium text-tea-ink-muted hover:text-tea-deep flex items-center gap-1 shrink-0"
+          className="text-[13px] font-medium text-tea-ink-muted hover:text-tea-deep flex items-center gap-1 shrink-0 transition-colors duration-150"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>重选</span>
         </button>
       </div>
 
-      {/* Staged Scanning State with Cancel Control */}
+      {/* Staged Scanning State */}
       {isScanning ? (
         <div className="rounded-[20px] bg-white border border-tea-ink/10 p-6 space-y-4 text-center">
-          <div className="relative mx-auto w-52 h-52 rounded-[16px] overflow-hidden border border-tea-deep/25">
+          <div className="relative mx-auto w-52 h-52 rounded-[12px] overflow-hidden border border-tea-deep/25">
             {activeScenario.image ? (
               <img
                 src={activeScenario.image}
@@ -807,24 +830,24 @@ export default function DiagnosisTab({
                 <Leaf className="w-12 h-12" />
               </div>
             )}
-            <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-scan-line" />
+            <div className="absolute inset-x-0 h-1 bg-tea-bud animate-scan-line" />
             <div className="absolute inset-0 bg-tea-deep/10" />
           </div>
           <div className="space-y-1.5">
             <div className="text-[16px] font-semibold text-tea-ink">
               {scanStage === 0
                 ? activeScenario.mediaType === "video"
-                  ? "1/3 正在提取视频关键帧…"
-                  : "1/3 正在压缩并上传病叶画面…"
+                  ? "1/3 正在提取视频清晰画面…"
+                  : "1/3 正在读取病叶图像特征…"
                 : scanStage === 1
-                  ? "2/3 正在识别病斑与虫体特征…"
-                  : "3/3 正在匹配产区天气与安全间隔期…"}
+                  ? "2/3 正在比对广西常见茶树病虫特征…"
+                  : "3/3 正在结合产区天气校验用药护栏…"}
             </div>
             <div className="flex items-center justify-center gap-1.5 pt-1">
               {[0, 1, 2].map((idx) => (
                 <span
                   key={idx}
-                  className={`h-1.5 rounded-full transition-all ${
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-150 ease-out ${
                     idx <= scanStage
                       ? "w-6 bg-tea-deep"
                       : "w-2 bg-tea-ink/15"
@@ -836,7 +859,7 @@ export default function DiagnosisTab({
           <button
             type="button"
             onClick={handleCancelScan}
-            className="px-4 h-9 rounded-full bg-tea-paper hover:bg-tea-bud/60 border border-tea-ink/12 text-[13px] font-medium text-tea-ink-muted hover:text-tea-ink transition"
+            className="px-4 h-9 rounded-full bg-white hover:bg-tea-paper border border-tea-ink/12 text-[13px] font-medium text-tea-ink-muted hover:text-tea-ink transition-colors duration-150"
           >
             取消识别
           </button>
@@ -844,7 +867,7 @@ export default function DiagnosisTab({
       ) : (
         <>
           {mediaNotice && (
-            <div className="rounded-[12px] bg-tea-bud/55 border-l-[3px] border-l-tea-deep px-3.5 py-2.5 flex items-start justify-between gap-2 text-[12px] text-tea-ink">
+            <div className="rounded-[12px] bg-tea-bud/55 border-l-[3px] border-l-tea-deep px-3.5 py-2.5 flex items-start justify-between gap-2 text-[13px] text-tea-ink">
               <span className="leading-snug">{mediaNotice}</span>
               <button
                 type="button"
@@ -852,16 +875,17 @@ export default function DiagnosisTab({
                 aria-label="关闭提示"
                 className="text-tea-ink-muted hover:text-tea-ink shrink-0"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           )}
-          {/* Compact Non-intrusive Plot Strip (Replaces loud yellow EXIF warning) */}
+
+          {/* Compact Plot Strip */}
           <div className="space-y-2">
             <button
               type="button"
               onClick={() => setPlotPickerOpen((prev) => !prev)}
-              className="w-full px-3.5 py-2.5 rounded-[14px] bg-white border border-tea-ink/10 flex items-center justify-between gap-2 text-left text-[13px] hover:border-tea-deep/35 transition"
+              className="w-full px-3.5 py-2.5 rounded-[12px] bg-white border border-tea-ink/10 flex items-center justify-between gap-2 text-left text-[13px] hover:border-tea-deep/35 transition-colors duration-150"
             >
               <div className="flex items-center gap-1.5 min-w-0">
                 <MapPinned className="w-4 h-4 text-tea-deep shrink-0" />
@@ -870,7 +894,7 @@ export default function DiagnosisTab({
                   {selectedPlot.name}
                 </span>
               </div>
-              <span className="text-[12px] font-medium text-tea-deep shrink-0">
+              <span className="text-[13px] font-medium text-tea-deep shrink-0">
                 {plotPickerOpen ? "收起" : "切换"}
               </span>
             </button>
@@ -883,8 +907,8 @@ export default function DiagnosisTab({
                   onSelectPlot(p);
                   setPlotPickerOpen(false);
                 }}
-                onAddPlot={(n, a) => {
-                  onAddPlot(n, a);
+                onAddPlot={(n, a, org) => {
+                  onAddPlot(n, a, org);
                   setPlotPickerOpen(false);
                 }}
                 compact
@@ -892,22 +916,22 @@ export default function DiagnosisTab({
             )}
           </div>
 
-          {/* When Step 3 Report is active, collapse Steps 1-2 into a clean editable summary bar */}
+          {/* Collapsed Step 1-2 Bar when Step 3 Report is displayed */}
           {showReport && currentReport && !stepsExpanded && (
             <button
               type="button"
               onClick={() => setStepsExpanded(true)}
-              className="w-full px-4 py-3 rounded-[16px] bg-white border border-tea-ink/10 hover:border-tea-deep/35 flex items-center justify-between gap-3 text-left transition"
+              className="w-full px-4 py-3 rounded-[20px] bg-white border border-tea-ink/10 hover:border-tea-deep/35 flex items-center justify-between gap-3 text-left transition-colors duration-150"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {activeScenario.image ? (
                   <img
                     src={activeScenario.image}
                     alt={currentReport.confirmedName}
-                    className="w-10 h-10 rounded-[10px] object-cover shrink-0 border border-tea-ink/10"
+                    className="w-11 h-11 rounded-[12px] object-cover shrink-0 border border-tea-ink/10"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-[10px] bg-tea-bud text-tea-deep flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-[12px] bg-tea-bud text-tea-deep flex items-center justify-center shrink-0">
                     <Leaf className="w-5 h-5" />
                   </div>
                 )}
@@ -915,36 +939,31 @@ export default function DiagnosisTab({
                   <div className="text-[14px] font-semibold text-tea-ink truncate">
                     已确认：{currentReport.confirmedName}
                   </div>
-                  <div className="text-[12px] text-tea-ink-muted truncate">
-                    距采茶 {currentReport.harvestLabel} · 点击可修改初诊与天数
+                  <div className="text-[13px] text-tea-ink-muted truncate">
+                    距采茶 {currentReport.harvestLabel} · 点击可重选对象或天数
                   </div>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-tea-deep shrink-0">
+              <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-tea-deep shrink-0">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>修改</span>
               </span>
             </button>
           )}
 
-          {/* ==================== STEP 1 & STEP 2 (Visible before report or when expanded) ==================== */}
+          {/* ==================== STEP 1 & STEP 2 ==================== */}
           {(!showReport || stepsExpanded) && (
             <div className="space-y-4">
               {/* STEP 1: VISUAL PRE-DIAGNOSIS */}
               <section className="rounded-[20px] bg-white border border-tea-ink/10 p-4 space-y-3.5 animate-fade-slide-up">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-tea-deep text-white text-[12px] font-semibold flex items-center justify-center">
-                      1
-                    </span>
-                    <h2 className="text-[16px] font-semibold text-tea-ink">
-                      视觉初诊结果
-                    </h2>
-                  </div>
+                  <h2 className="text-[16px] font-semibold text-tea-ink">
+                    病叶初诊结果
+                  </h2>
                   <span className="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-amber-alert-bg text-amber-900">
                     {activeScenario.suspects.length === 1
                       ? "图鉴已选定"
-                      : `初步匹配 ${activeScenario.suspects.length} 种可能 · 请对照确认`}
+                      : `匹配 ${activeScenario.suspects.length} 种常见情况`}
                   </span>
                 </div>
 
@@ -968,7 +987,7 @@ export default function DiagnosisTab({
                           alt="上传病叶缩略图"
                           className="w-full h-full object-cover"
                         />
-                        <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[11px] py-0.5 flex items-center justify-center gap-0.5">
+                        <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[12px] py-0.5 flex items-center justify-center gap-0.5">
                           <Eye className="w-3 h-3" />
                           放大
                         </span>
@@ -976,21 +995,21 @@ export default function DiagnosisTab({
                     ) : (
                       <div className="w-20 h-20 rounded-[12px] bg-tea-bud text-tea-deep flex flex-col items-center justify-center shrink-0 border border-tea-ink/10">
                         <Leaf className="w-6 h-6" />
-                        <span className="text-[11px] font-medium mt-1">
+                        <span className="text-[12px] font-medium mt-1">
                           图鉴选定
                         </span>
                       </div>
                     )}
 
                     <div className="flex-1 min-w-0 space-y-2">
-                      <div className="text-[12px] font-medium text-tea-ink-muted">
-                        识别到的主要视觉特征
+                      <div className="text-[13px] font-medium text-tea-ink-muted">
+                        识别到的叶片特征
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {activeScenario.visualTags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2.5 py-1 rounded-[8px] bg-tea-bud text-tea-deep text-[13px] font-medium"
+                            className="px-2.5 py-1 rounded-full bg-tea-bud text-tea-deep text-[13px] font-medium"
                           >
                             {tag}
                           </span>
@@ -1002,37 +1021,34 @@ export default function DiagnosisTab({
 
                 {activeScenario.voiceTranscript && (
                   <p className="text-[13px] text-tea-ink pt-2.5 border-t border-tea-ink/[0.08] leading-relaxed">
-                    <span className="font-semibold text-tea-deep">口述症状：</span>
+                    <span className="font-semibold text-tea-deep">
+                      口述症状：
+                    </span>
                     “{activeScenario.voiceTranscript}”
                   </p>
                 )}
 
                 <p className="text-[14px] text-tea-ink-muted pt-2.5 border-t border-tea-ink/[0.08] leading-relaxed">
-                  {activeScenario.initialSummary}
+                  {sanitizeUserSummary(activeScenario.initialSummary)}
                 </p>
               </section>
 
-              {/* STEP 2: HEURISTIC QUESTIONING & RISK GUARDRAIL INPUT */}
-              <section className="rounded-[20px] bg-white border border-tea-ink/12 p-4 space-y-5 animate-fade-slide-up">
+              {/* STEP 2: FIELD CHECK & HARVEST WINDOW */}
+              <section className="rounded-[20px] bg-white border border-tea-ink/10 p-4 space-y-5 animate-fade-slide-up">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-tea-deep text-white text-[12px] font-semibold flex items-center justify-center">
-                      2
-                    </span>
-                    <h2 className="text-[16px] font-semibold text-tea-ink">
-                      田间核对与采茶窗口
-                    </h2>
-                  </div>
-                  <span className="text-[12px] font-medium text-tea-ink-muted">
-                    2 项必选
+                  <h2 className="text-[16px] font-semibold text-tea-ink">
+                    田间核对与采茶天数
+                  </h2>
+                  <span className="text-[13px] font-medium text-tea-ink-muted">
+                    2 项确认
                   </span>
                 </div>
 
-                {/* 2A: Side-by-side Top-2 Suspect Cards */}
+                {/* 2A: Suspect Cards */}
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-1.5 text-[14px] font-semibold text-tea-ink">
                     <Bug className="w-4 h-4 text-tea-deep" />
-                    <span>对照田间实况，选择更接近的一项</span>
+                    <span>对照茶蓬实况，点选更吻合的一项</span>
                   </div>
 
                   <div
@@ -1050,22 +1066,22 @@ export default function DiagnosisTab({
                           type="button"
                           onClick={() => setSelectedSuspectId(suspect.id)}
                           aria-pressed={isSelected}
-                          className={`relative rounded-[14px] p-3 text-left transition flex flex-col justify-between border active:scale-[0.99] ${
+                          className={`relative rounded-[12px] p-3 text-left transition-colors duration-150 flex flex-col justify-between border ${
                             isSelected
-                              ? "bg-tea-bud/55 border-tea-deep ring-1 ring-tea-deep"
+                              ? "bg-tea-bud/60 border-tea-deep"
                               : "bg-tea-paper/60 border-tea-ink/10 hover:border-tea-deep/40"
                           }`}
                         >
                           <div>
                             <div className="flex items-center justify-between gap-1 mb-2 tabular-nums">
                               <span
-                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                                className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${
                                   isSelected
-                                    ? "bg-tea-deep text-white"
-                                    : "bg-white text-tea-deep border border-tea-ink/10"
+                                    ? "bg-white text-tea-deep font-semibold border border-tea-deep/30"
+                                    : "bg-white text-tea-ink-muted border border-tea-ink/10"
                                 }`}
                               >
-                                {suspect.badge} {suspect.probability}%
+                                {suspect.probability}% 吻合
                               </span>
                               {isSelected && (
                                 <CheckCircle2 className="w-4 h-4 text-tea-deep shrink-0" />
@@ -1076,10 +1092,10 @@ export default function DiagnosisTab({
                               <img
                                 src={suspect.image}
                                 alt={suspect.name}
-                                className="w-full h-24 rounded-[10px] object-cover mb-2 border border-tea-ink/10"
+                                className="w-full h-24 rounded-[12px] object-cover mb-2 border border-tea-ink/10"
                               />
                             ) : (
-                              <div className="w-full h-24 rounded-[10px] mb-2 bg-tea-paper-warm border border-tea-ink/10 flex flex-col items-center justify-center p-2 text-center">
+                              <div className="w-full h-24 rounded-[12px] mb-2 bg-tea-paper-warm border border-tea-ink/10 flex flex-col items-center justify-center p-2 text-center">
                                 <Leaf className="w-6 h-6 text-amber-700/70 mb-1" />
                                 <span className="text-[12px] font-medium text-tea-ink-muted leading-tight">
                                   {suspect.subtitle}
@@ -1087,16 +1103,18 @@ export default function DiagnosisTab({
                               </div>
                             )}
 
-                            <div className="text-[15px] font-semibold text-tea-ink leading-tight">
+                            <div className="text-[14px] font-semibold text-tea-ink leading-tight">
                               {suspect.name}
                             </div>
-                            <div className="text-[12px] text-tea-ink-muted mt-0.5">
+                            <div className="text-[13px] text-tea-ink-muted mt-0.5">
                               {suspect.subtitle}
                             </div>
                           </div>
 
-                          <p className="mt-2 pt-2 border-t border-tea-ink/[0.08] text-[12px] text-tea-ink leading-snug">
-                            <span className="font-semibold text-tea-deep">自查：</span>
+                          <p className="mt-2 pt-2 border-t border-tea-ink/[0.08] text-[13px] text-tea-ink leading-snug">
+                            <span className="font-semibold text-tea-deep">
+                              自查：
+                            </span>
                             {suspect.fieldCheckTip}
                           </p>
                         </button>
@@ -1104,27 +1122,27 @@ export default function DiagnosisTab({
                     })}
                   </div>
 
-                  {/* Escalation to Expert */}
+                  {/* Secondary Escalation to Expert in Step 2 */}
                   <button
                     type="button"
                     onClick={() =>
                       onOpenConsult({
-                        sourceLabel: "田间核对 · 转专家复核",
+                        sourceLabel: `初诊求助 · ${currentSuspect?.name || activeScenario.title}`,
                         image: activeScenario.image,
                         videoUrl: activeScenario.videoUrl,
                         visualTags: activeScenario.visualTags,
-                        aiSummary: activeScenario.initialSummary,
+                        aiSummary: `初诊疑似「${currentSuspect?.name || "待定病虫"}」（片区：${selectedPlot.name}），田间特征拿不准，请农技专家结合图片复核。`,
                         harvestLabel: selectedHarvest
                           ? getHarvestLabel(selectedHarvest)
                           : undefined,
                       })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-[12px] bg-tea-paper hover:bg-tea-bud/50 border border-tea-ink/12 text-tea-deep flex items-center justify-between gap-2 text-left transition"
+                    className="w-full px-3.5 py-2.5 rounded-[12px] bg-white hover:bg-tea-paper border border-tea-ink/12 text-tea-deep flex items-center justify-between gap-2 text-left transition-colors duration-150"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <MessageCircleQuestion className="w-4 h-4 shrink-0" />
-                      <span className="text-[13px] font-semibold truncate">
-                        两项都不像？带图与天气转农技专家复核
+                      <span className="text-[13px] font-medium truncate">
+                        拿不准是哪一种？直接带图问农技专家
                       </span>
                     </div>
                     <ChevronRight className="w-4 h-4 shrink-0" />
@@ -1138,8 +1156,8 @@ export default function DiagnosisTab({
                       <CalendarClock className="w-4 h-4 text-crimson-alert" />
                       <span>距离下次采茶还有几天？</span>
                     </div>
-                    <span className="text-[12px] font-medium text-crimson-alert">
-                      安全间隔期校验
+                    <span className="text-[13px] font-medium text-crimson-alert">
+                      农残红线校验
                     </span>
                   </div>
 
@@ -1148,10 +1166,10 @@ export default function DiagnosisTab({
                       const isActive = selectedHarvest === opt.value;
                       const activeClasses =
                         opt.riskLevel === "high"
-                          ? "bg-crimson-alert text-white border-crimson-alert"
+                          ? "bg-crimson-alert-bg/65 text-red-950 border-crimson-alert"
                           : opt.riskLevel === "medium"
-                            ? "bg-amber-600 text-white border-amber-600"
-                            : "bg-tea-deep text-white border-tea-deep";
+                            ? "bg-amber-alert-bg/75 text-amber-950 border-amber-600"
+                            : "bg-tea-bud/70 text-tea-ink border-tea-deep";
 
                       return (
                         <button
@@ -1159,26 +1177,22 @@ export default function DiagnosisTab({
                           type="button"
                           onClick={() => setSelectedHarvest(opt.value)}
                           aria-pressed={isActive}
-                          className={`min-h-[54px] px-3.5 py-2 rounded-[12px] border text-left transition active:scale-[0.98] flex items-center justify-between ${
+                          className={`min-h-[54px] px-3.5 py-2 rounded-[12px] border text-left transition-colors duration-150 flex items-center justify-between ${
                             isActive
                               ? activeClasses
                               : "bg-white border-tea-ink/12 text-tea-ink hover:border-tea-deep/40"
                           }`}
                         >
                           <div>
-                            <div className="text-[15px] font-semibold leading-tight">
+                            <div className="text-[14px] font-semibold leading-tight">
                               {opt.label}
                             </div>
-                            <div
-                              className={`text-[12px] mt-0.5 ${
-                                isActive ? "text-white/90" : "text-tea-ink-muted"
-                              }`}
-                            >
+                            <div className="text-[13px] text-tea-ink-muted mt-0.5">
                               {opt.sublabel}
                             </div>
                           </div>
                           {isActive && (
-                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-tea-deep shrink-0" />
                           )}
                         </button>
                       );
@@ -1186,14 +1200,14 @@ export default function DiagnosisTab({
                   </div>
                 </div>
 
-                {/* Submit button */}
+                {/* Single Primary CTA on Step 1-2 */}
                 <button
                   type="button"
                   disabled={!selectedSuspectId || !selectedHarvest}
                   onClick={handleGenerateReport}
-                  className={`w-full h-12 rounded-[14px] font-semibold text-[15px] flex items-center justify-center gap-2 transition ${
+                  className={`w-full h-12 rounded-[12px] font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors duration-150 ${
                     selectedSuspectId && selectedHarvest
-                      ? "bg-tea-deep hover:bg-tea-deep-hover text-white active:scale-[0.99]"
+                      ? "bg-tea-deep hover:bg-tea-deep-hover text-white"
                       : "bg-tea-ink/10 text-tea-ink-muted cursor-not-allowed"
                   }`}
                 >
@@ -1204,7 +1218,7 @@ export default function DiagnosisTab({
                       : !selectedHarvest
                         ? "请选择距离下次采茶天数"
                         : showReport
-                          ? "更新农事处方"
+                          ? "更新合规农事处方"
                           : "生成合规农事处方"}
                   </span>
                 </button>
@@ -1212,32 +1226,32 @@ export default function DiagnosisTab({
             </div>
           )}
 
-          {/* ==================== STEP 3: FINAL DECISION REPORT (De-nested, Hairline Craft) ==================== */}
-          {currentReport && (
+          {/* ==================== STEP 3: COMPLIANCE PRESCRIPTION ==================== */}
+          {currentReport && !stepsExpanded && (
             <section
               ref={reportRef}
-              className="rounded-[20px] bg-white border border-tea-ink/12 overflow-hidden animate-fade-slide-up"
+              className="rounded-[20px] bg-white border border-tea-ink/10 overflow-hidden animate-fade-slide-up"
             >
-              {/* Header */}
+              {/* Header: Direct h2 first, meta below (strictly no pre-heading eyebrow) */}
               <div className="px-4 py-4 flex items-start justify-between gap-3 border-b border-tea-ink/[0.08]">
                 <div className="min-w-0">
-                  <div className="text-[12px] font-medium text-tea-ink-muted">
-                    {region.label} · {selectedPlot.name} · 距采茶{" "}
-                    {currentReport.harvestLabel}
-                  </div>
-                  <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-[20px] font-bold text-tea-ink font-serif leading-tight">
                       {currentReport.confirmedName}
                     </h2>
-                    <span className="text-[12px] font-medium px-2 py-0.5 rounded-md bg-tea-paper text-tea-ink-muted">
+                    <span className="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-tea-paper text-tea-ink-muted">
                       {currentReport.severityLabel}
                     </span>
                   </div>
+                  <p className="text-[13px] text-tea-ink-muted mt-1">
+                    {region.label} · {selectedPlot.name} · 距采茶{" "}
+                    {currentReport.harvestLabel}
+                  </p>
                 </div>
                 <SpeechPlayerButton text={currentReport.speechScript} compact />
               </div>
 
-              {/* Dual Guardrails: Restraint Left-Accent-Bar Style (90-95% neutral principle) */}
+              {/* Dual Guardrails: Left-Accent-Bar Style */}
               <div className="px-4 py-3.5 space-y-2.5 border-b border-tea-ink/[0.08]">
                 {/* Pesticide Residue Guardrail */}
                 <div
@@ -1262,7 +1276,7 @@ export default function DiagnosisTab({
                       <div className="text-[14px] font-semibold leading-snug">
                         {currentReport.pesticideGuardrail.title}
                       </div>
-                      <p className="text-[13px] leading-relaxed opacity-90">
+                      <p className="text-[13px] leading-relaxed">
                         {currentReport.pesticideGuardrail.message}
                       </p>
                     </div>
@@ -1278,7 +1292,7 @@ export default function DiagnosisTab({
                           (item) => (
                             <span
                               key={item}
-                              className="text-[12px] font-medium px-2 py-0.5 rounded bg-white text-crimson-alert line-through"
+                              className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-white text-crimson-alert line-through"
                             >
                               {item}
                             </span>
@@ -1306,18 +1320,18 @@ export default function DiagnosisTab({
                     <div className="text-[14px] font-semibold leading-snug">
                       {currentReport.weatherGuardrail.title}
                     </div>
-                    <p className="text-[13px] leading-relaxed opacity-90">
+                    <p className="text-[13px] leading-relaxed">
                       {currentReport.weatherGuardrail.message}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Action Checklist: Clean Hairline Rows (No nested boxes) */}
+              {/* Action Checklist: Clean Hairline Rows */}
               <div className="px-4 py-4 space-y-3 border-b border-tea-ink/[0.08]">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[15px] font-semibold text-tea-ink">
-                    农事执行清单
+                  <h3 className="text-[16px] font-semibold text-tea-ink">
+                    虫害防治与田间操作
                   </h3>
                   {currentReport.confirmedPestId && (
                     <button
@@ -1342,8 +1356,8 @@ export default function DiagnosisTab({
                       <span
                         className={`w-6 h-6 rounded-full text-[12px] font-semibold flex items-center justify-center shrink-0 mt-0.5 tabular-nums ${
                           step.isWarning
-                            ? "bg-crimson-alert text-white"
-                            : "bg-tea-deep text-white"
+                            ? "bg-crimson-alert-bg text-crimson-alert"
+                            : "bg-tea-bud text-tea-deep"
                         }`}
                       >
                         {step.stepNumber}
@@ -1351,7 +1365,7 @@ export default function DiagnosisTab({
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`text-[12px] font-semibold ${
+                            className={`text-[13px] font-semibold ${
                               step.isWarning
                                 ? "text-crimson-alert"
                                 : "text-tea-deep"
@@ -1359,7 +1373,7 @@ export default function DiagnosisTab({
                           >
                             {step.timingTag}
                           </span>
-                          <h4 className="text-[15px] font-semibold text-tea-ink leading-snug">
+                          <h4 className="text-[14px] font-semibold text-tea-ink leading-snug">
                             {step.title}
                           </h4>
                         </div>
@@ -1372,11 +1386,11 @@ export default function DiagnosisTab({
                 </ol>
               </div>
 
-              {/* Compliant Measures: Clean Hairline Table Rows */}
+              {/* Compliant Measures: Clean Hairline Rows */}
               <div className="px-4 py-4 space-y-2.5 border-b border-tea-ink/[0.08]">
-                <div className="text-[14px] font-semibold text-tea-ink">
-                  当前合规可用方案
-                </div>
+                <h3 className="text-[16px] font-semibold text-tea-ink">
+                  合规可用药剂与农艺方案
+                </h3>
                 <div className="divide-y divide-tea-ink/[0.08]">
                   {currentReport.recommendedProducts.map((prod, idx) => (
                     <div
@@ -1392,13 +1406,13 @@ export default function DiagnosisTab({
                         </div>
                       </div>
                       <div className="text-right shrink-0 tabular-nums">
-                        <span className="inline-block text-[12px] font-medium px-2 py-0.5 rounded bg-tea-bud text-tea-deep">
+                        <span className="inline-block text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-tea-bud text-tea-deep">
                           {prod.type}
                         </span>
-                        <div className="text-[12px] font-medium text-tea-ink mt-1">
+                        <div className="text-[13px] font-medium text-tea-ink mt-1">
                           间隔 {prod.phiDays} 天
                         </div>
-                        <div className="text-[11px] font-medium text-tea-deep">
+                        <div className="text-[12px] font-medium text-tea-deep">
                           {formatSafeHarvestDate(prod.phiDays)}
                         </div>
                       </div>
@@ -1407,12 +1421,12 @@ export default function DiagnosisTab({
                 </div>
               </div>
 
-              {/* Footer Actions: Auto-saved status + Copy/Share + Consult */}
-              <div className="p-4 bg-tea-paper/50 space-y-2.5">
-                <div className="flex items-center justify-between text-[12px] text-tea-deep font-medium">
-                  <span className="inline-flex items-center gap-1">
+              {/* Footer Actions: Single Primary CTA = 拿不准？带图问专家 */}
+              <div className="p-4 bg-tea-paper/50 space-y-3">
+                <div className="flex items-center justify-between text-[13px] text-tea-deep font-medium">
+                  <span className="inline-flex items-center gap-1.5">
                     <BookmarkCheck className="w-4 h-4" />
-                    <span>已自动存入「我的」</span>
+                    <span>处方已自动存入「我的」</span>
                   </span>
                   <button
                     type="button"
@@ -1423,21 +1437,39 @@ export default function DiagnosisTab({
                   </button>
                 </div>
 
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenConsult({
+                      sourceLabel: `处方复核 · ${currentReport.confirmedName}`,
+                      image: activeScenario.image,
+                      videoUrl: activeScenario.videoUrl,
+                      visualTags: activeScenario.visualTags,
+                      aiSummary: `初诊判断为「${currentReport.confirmedName}」，距下次采茶 ${currentReport.harvestLabel}（片区：${selectedPlot.name}），请农技专家结合实拍叶片复核确认。`,
+                      harvestLabel: currentReport.harvestLabel,
+                    })
+                  }
+                  className="w-full h-12 px-4 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors duration-150 ease-out"
+                >
+                  <UserCheck className="w-4 h-4" />
+                  <span>拿不准？带图问专家</span>
+                </button>
+
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={handleCopySummary}
-                    className="h-11 px-3 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                    className="h-10 px-3 rounded-[12px] bg-white hover:bg-tea-paper text-tea-ink border border-tea-ink/12 font-medium text-[13px] flex items-center justify-center gap-1.5 transition-colors duration-150"
                   >
                     {copiedSummary ? (
                       <>
-                        <Check className="w-4 h-4" />
+                        <Check className="w-4 h-4 text-tea-deep" />
                         <span>已复制处方</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4" />
-                        <span>复制发同事/农资店</span>
+                        <Copy className="w-4 h-4 text-tea-deep" />
+                        <span>复制处方摘要</span>
                       </>
                     )}
                   </button>
@@ -1445,30 +1477,12 @@ export default function DiagnosisTab({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="h-11 px-3 rounded-[12px] bg-white hover:bg-tea-paper text-tea-ink border border-tea-ink/12 font-semibold text-[14px] flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                    className="h-10 px-3 rounded-[12px] bg-white hover:bg-tea-paper text-tea-ink border border-tea-ink/12 font-medium text-[13px] flex items-center justify-center gap-1.5 transition-colors duration-150"
                   >
-                    <RotateCcw className="w-4 h-4" />
-                    <span>新诊断</span>
+                    <RotateCcw className="w-4 h-4 text-tea-deep" />
+                    <span>重新问诊</span>
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenConsult({
-                      sourceLabel: `方案复核 · ${currentReport.confirmedName}`,
-                      image: activeScenario.image,
-                      videoUrl: activeScenario.videoUrl,
-                      visualTags: activeScenario.visualTags,
-                      aiSummary: `已生成「${currentReport.confirmedName}」防治方案（距采茶 ${currentReport.harvestLabel}），申请进一步咨询或人工复核。`,
-                      harvestLabel: currentReport.harvestLabel,
-                    })
-                  }
-                  className="w-full py-2 text-[13px] font-medium text-tea-deep hover:underline flex items-center justify-center gap-1.5"
-                >
-                  <UserCheck className="w-4 h-4" />
-                  <span>对方案有疑问？转在线咨询或专家复核</span>
-                </button>
               </div>
             </section>
           )}

@@ -1,0 +1,44 @@
+[
+  {
+    "agent_a_id": "bio-beauveria",
+    "incompatible_target": "任何杀菌剂（吡唑醚菌酯/苯醚甲环唑/铜制剂/石硫合剂）",
+    "risk_level": "strictly_forbidden",
+    "min_interval_days": 7,
+    "reason": "球孢白僵菌本身是活体真菌孢子，与杀菌剂同桶混配或前后3天内连打会直接杀死白僵菌，导致100%失效。"
+  },
+  {
+    "agent_a_id": "bio-aschersonia",
+    "incompatible_target": "任何化学或矿物杀菌剂",
+    "risk_level": "strictly_forbidden",
+    "min_interval_days": 7,
+    "reason": "韦伯虫座孢菌为活体寄生真菌，混用杀菌剂会直接杀灭菌体孢子。"
+  },
+  {
+    "agent_a_id": "bio-bacillus-subtilis",
+    "incompatible_target": "铜制剂、石硫合剂、强酸强碱性农药及杀细菌剂",
+    "risk_level": "strictly_forbidden",
+    "min_interval_days": 7,
+    "reason": "枯草芽孢杆菌是活体芽孢细菌，铜离子与强碱会直接灭活菌体。"
+  },
+  {
+    "agent_a_id": "bio-bt",
+    "incompatible_target": "石硫合剂、波尔多液等碱性药剂及有机磷杀虫剂",
+    "risk_level": "strictly_forbidden",
+    "min_interval_days": 7,
+    "reason": "碱性药液会破坏苏云金杆菌伴孢晶体蛋白，使其丧失杀虫活性。"
+  },
+  {
+    "agent_a_id": "bot-matrine",
+    "incompatible_target": "石硫合剂、波尔多液等碱性药剂",
+    "risk_level": "strictly_forbidden",
+    "min_interval_days": 7,
+    "reason": "苦参碱生物碱遇强碱会发生沉淀分解，药效大幅下降。"
+  },
+  {
+    "agent_a_id": "min-lime-sulfur",
+    "incompatible_target": "一切生物制剂、有机合成农药、叶面肥及矿物油",
+    "risk_level": "interval_required",
+    "min_interval_days": 20,
+    "reason": "石硫合剂呈强碱性且化学性质极活泼，严禁与任何药肥混配；与矿物油前后使用间隔不足20天会引发严重茶树烧叶落叶药害。"
+  }
+]

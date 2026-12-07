@@ -1,4 +1,5 @@
 import { buildPestOntologyPromptDigest } from "@/lib/knowledgeRag";
+import { ConstrainedConsultSlots } from "@/lib/sagWikiEngine";
 import { serverFetch } from "@/lib/serverFetch";
 
 export type AiProviderKind = "dashscope" | "gemini" | "openai" | "none";
@@ -121,7 +122,7 @@ async function callOpenAICompatible(params: {
     ],
   };
 
-  if (jsonMode && config.provider === "openai") {
+  if (jsonMode && (config.provider === "openai" || config.provider === "dashscope")) {
     body.response_format = { type: "json_object" };
   }
 
@@ -366,19 +367,20 @@ export async function runRagConsultCompletion(params: {
   const config = resolveAiProviderConfig();
   if (!config.configured) return null;
 
-  const systemPrompt = `你是「茶园卫士 TeaGuard」的 AI 茶博士，面向广西一线中老年茶农解答茶园病虫害与安全用药问题。
-【必须严格遵守的红线】
-1. 只能依据下方【知识图谱检索结果】推荐药剂与安全间隔期天数，严禁编造未经验证的农药名称或缩短安全间隔期；
-2. 距采茶 7 天内一律禁止化学农药，必须优先推荐物理/农艺或 0 天间隔期生物制剂；
-3. 若当前产区预报有雨，必须提醒“雨前严禁叶面喷雾”；
-4. 用温暖、接地气的大白话分点作答，总字数控制在 220 字以内，方便老人手机阅读。
+  const systemPrompt = `你是「茶园卫士」的专业茶树植保农艺师，面向一线茶叶种植与管理人员解答病虫害鉴别与安全用药问题。
+【必须严格遵守的安全铁律】
+1. 只能严格依据下方【精准用药与安全核验事实】与【植保百科条目】中的药剂名称、安全间隔期天数（PHI）与 15 升桶配比作答，严禁编造、臆测任何未列出的农药、偏方或缩短安全间隔期；
+2. 距采茶 7 天内严禁推荐任何化学合成农药，必须优先推荐物理农艺或 0 天安全间隔期生物制剂；
+3. 若当前产区预报有雨，必须明确提醒「雨前严禁叶面喷雾，需等雨停叶面明水晾干后再施药」；
+4. 若遇到无法确定或超出已有依据的细节，必须坦诚说明「建议先咨询农技专家核实后再做决策」，严禁硬编结论；
+5. 用平等、利落、通俗的农艺同行口吻分点作答（先结论、再规程建议、再实操要点与避坑提醒），严禁使用系统 Emoji，严禁出现任何研发技术缩写，总字数控制在 260 字以内。
 
 【当前农事环境】
 - 产区：${params.regionLabel}${params.plotName ? `（片区：${params.plotName}）` : ""}
 - 实时气象：${params.weatherCapsule}
 ${params.contextSummary ? `- 问诊上下文：${params.contextSummary}` : ""}
 
-【知识图谱检索结果（病虫害—症状—防治药剂）】
+【已核验植保事实与百科全文】
 ${params.retrievedContext}`;
 
   const modelToUse = params.imageDataUrl ? config.visionModel : config.chatModel;
@@ -402,5 +404,117 @@ ${params.retrievedContext}`;
   return {
     answer: answer.trim(),
     providerName: config.providerDisplayName,
+  };
+}
+
+export interface AllowedAgentSlotOption {
+  agentId: string;
+  category: string;
+  targetDescription: string;
+}
+
+/**
+ * Constrained JSON slot-selection call for `/api/rag`.
+ *
+ * The LLM is ONLY allowed to select agent IDs from `allowedAgents` and write
+ * qualitative `symptomAnalysis` + `agronomicActions`. All pesticide names,
+ * PHI days, 15L knapsack dosages, and standard citations are hydrated by
+ * deterministic TypeScript code from `kb-bundle.json`.
+ */
+export async function runConstrainedSlotConsult(params: {
+  question: string;
+  regionLabel: string;
+  weatherCapsule: string;
+  plotName?: string;
+  contextSummary?: string;
+  wikiDigest: string;
+  allowedAgents: AllowedAgentSlotOption[];
+  imageDataUrl?: string;
+}): Promise<{ slots: ConstrainedConsultSlots; providerName: string } | null> {
+  const config = resolveAiProviderConfig();
+  if (!config.configured) return null;
+
+  const allowedBlock =
+    params.allowedAgents.length > 0
+      ? params.allowedAgents
+          .map(
+            (a) =>
+              `- agentId: "${a.agentId}" | 类型: ${a.category} | 适用靶标说明: ${a.targetDescription}`
+          )
+          .join("\n")
+      : "（当前窗口无允许推荐的药剂 ID，selectedAgentIds 必须返回空数组 []）";
+
+  const systemPrompt = `你是「茶园卫士」茶树植保农艺师。你只负责从合法候选 ID 中挑选药剂槽位并撰写定性田间判断与物理农艺措施，具体药名、浓度、毫升克数、稀释倍数与安全间隔期全部由后端合规引擎自动回填。
+
+【必须遵守的输出契约】
+只允许输出一个合法 JSON 对象（不要包含任何 Markdown 说明文字）：
+{
+  "selectedAgentIds": ["从下方合法候选列表中选择 0 至 2 个最贴切的 agentId"],
+  "symptomAnalysis": "一句话平实同行口吻的田间症状鉴别结论（60字以内）",
+  "agronomicActions": [
+    "非化学物理或农艺操作要点1（如勤采、插粘虫板高度、剪除病叶装袋、清沟排湿等）",
+    "非化学物理或农艺操作要点2"
+  ]
+}
+
+【安全硬红线（违反任一条将被审计器直接拦截丢弃）】
+1. selectedAgentIds 只能填写下方【当前窗口允许选用的合法药剂 ID】中的原样 agentId，严禁自造 ID；若无需用药或列表为空则填 []。
+2. symptomAnalysis 与 agronomicActions 文本中严禁写出任何农药名称（含生物药与化学药名），严禁出现任何浓度百分比（%）、毫升数（ml/毫升）、克数（g/L/克）或稀释倍数（倍液/倍）。
+3. 严禁使用系统 Emoji，严禁暴露任何研发技术缩写，口吻平实专业。
+
+【当前农事环境】
+- 产区：${params.regionLabel}${params.plotName ? `（片区：${params.plotName}）` : ""}
+- 实时气象：${params.weatherCapsule}
+${params.contextSummary ? `- 问诊上下文：${params.contextSummary}` : ""}
+
+【当前窗口允许选用的合法药剂 ID（仅 ID 与靶标说明）】
+${allowedBlock}
+
+【植保百科症状与农艺背景】
+${params.wikiDigest}`;
+
+  const modelToUse = params.imageDataUrl ? config.visionModel : config.chatModel;
+  const rawText =
+    config.provider === "gemini"
+      ? await callGeminiRest({
+          config,
+          model: modelToUse,
+          systemPrompt,
+          userPrompt: `${params.question}\n请严格按上述 JSON 结构输出。`,
+          imageDataUrl: params.imageDataUrl,
+          jsonMode: true,
+        })
+      : await callOpenAICompatible({
+          config,
+          model: modelToUse,
+          systemPrompt,
+          userPrompt: `${params.question}\n请严格按上述 JSON 结构输出。`,
+          imageDataUrl: params.imageDataUrl,
+          jsonMode: true,
+        });
+
+  const parsed = extractJsonObject(rawText);
+  if (
+    !parsed ||
+    !Array.isArray(parsed.selectedAgentIds) ||
+    typeof parsed.symptomAnalysis !== "string" ||
+    !parsed.symptomAnalysis.trim() ||
+    !Array.isArray(parsed.agronomicActions)
+  ) {
+    return null;
+  }
+
+  return {
+    providerName: config.providerDisplayName,
+    slots: {
+      selectedAgentIds: (parsed.selectedAgentIds as unknown[]).map((id) =>
+        String(id).trim()
+      ),
+      symptomAnalysis: parsed.symptomAnalysis.trim(),
+      agronomicActions: (parsed.agronomicActions as unknown[])
+        .map((item) => String(item).trim())
+        .filter(Boolean)
+        .slice(0, 4),
+    },
   };
 }

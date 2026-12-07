@@ -19,6 +19,7 @@ import {
   Play,
   AlertCircle,
   RotateCcw,
+  CalendarClock,
 } from "lucide-react";
 import {
   ConsultContextPayload,
@@ -28,10 +29,10 @@ import {
   TeaPlot,
   VideoTutorial,
 } from "@/types/tea";
+import { GUANGXI_PEST_KNOWLEDGE } from "@/data/guangxiData";
 import {
   RAG_QUICK_QUESTIONS,
   VIDEO_TUTORIAL_LIBRARY,
-  queryRagKnowledge,
 } from "@/data/v2Data";
 import PlotSelectorBar from "@/components/PlotSelectorBar";
 import SpeechPlayerButton from "@/components/SpeechPlayerButton";
@@ -51,17 +52,19 @@ interface ExpertConsultDrawerProps {
   ) => void;
   contextPayload: ConsultContextPayload | null;
   onPersistExchange?: (farmerMsg: ConsultMessage, ragMsg: ConsultMessage) => void;
-  onCreateExpertTicket: (ticket: ExpertConsultTicket) => void;
+  onCreateExpertTicket: (
+    ticket: ExpertConsultTicket
+  ) => Promise<ExpertConsultTicket> | void;
   onSimulateExpertReply: (
     ticketId: string,
-    reply: NonNullable<ExpertConsultTicket["expertReply"]>
-  ) => void;
+    preSyncedTicket?: ExpertConsultTicket
+  ) => Promise<ExpertConsultTicket | null> | void;
   onPlayVideo: (video: VideoTutorial) => void;
   onOpenPestDetail: (pestId: string) => void;
   onGoToRecords: () => void;
 }
 
-const CONSULT_STORAGE_KEY = "tea-guardian-consult-msgs-v1";
+const CONSULT_STORAGE_KEY = "tea-guardian-consult-msgs-v2";
 
 const VOICE_DEMO_QUERIES = [
   "老师帮我看看，三江这边采茶前 5 天能不能打苦参碱或联苯菊酯？",
@@ -76,18 +79,13 @@ function nowTime() {
   ).padStart(2, "0")}`;
 }
 
-function buildWelcomeMessage(
-  plotName: string,
-  hasContextMedia?: boolean
-): ConsultMessage {
+function buildWelcomeMessage(plotName: string): ConsultMessage {
   return {
     id: `sys-welcome-${Date.now()}`,
     sender: "rag",
     senderName: "农技助手",
     timestamp: nowTime(),
-    text: hasContextMedia
-      ? `已带入当前病叶资料（片区：${plotName}）。可直接提问用药间隔期或鉴别要点，也可点右上角「转专家看图」提交人工复核。`
-      : `您好，我是茶园农技助手。可直接输入文字、语音或发照片视频咨询病虫防治与安全间隔期；复杂情况可随时转广西农技专家人工看图。`,
+    text: `您好，当前片区为「${plotName}」。可直接在下方询问病虫识别与采前用药安全间隔期，拿不准时也可一键提交农技专家人工看图复核。`,
   };
 }
 
@@ -109,6 +107,36 @@ function buildFollowUpChips(
   return chips;
 }
 
+function detectPestIdFromContext(
+  texts: (string | undefined)[],
+  fallbackPestId?: string
+): string | undefined {
+  const combined = texts.filter(Boolean).join(" ");
+  if (!combined) return fallbackPestId;
+
+  for (const pest of GUANGXI_PEST_KNOWLEDGE) {
+    if (combined.includes(pest.name)) {
+      return pest.id;
+    }
+    if (pest.alias) {
+      const aliases = pest.alias.split(/[\/、\s]+/).filter(Boolean);
+      if (aliases.some((a) => combined.includes(a))) {
+        return pest.id;
+      }
+    }
+  }
+
+  if (
+    combined.includes("旱害") ||
+    combined.includes("日灼") ||
+    combined.includes("晒伤")
+  ) {
+    return "drought-scorch";
+  }
+
+  return fallbackPestId;
+}
+
 export default function ExpertConsultDrawer({
   open,
   onClose,
@@ -127,6 +155,7 @@ export default function ExpertConsultDrawer({
 }: ExpertConsultDrawerProps) {
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
+  const topCardRef = useRef<HTMLDivElement | null>(null);
   const bottomScrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const lastHandledPayloadRef = useRef<ConsultContextPayload | null>(null);
@@ -143,7 +172,7 @@ export default function ExpertConsultDrawer({
         // ignore storage errors
       }
     }
-    return [buildWelcomeMessage(selectedPlot.name, false)];
+    return [buildWelcomeMessage(selectedPlot.name)];
   });
 
   const [inputText, setInputText] = useState("");
@@ -164,16 +193,25 @@ export default function ExpertConsultDrawer({
   const [isRecording, setIsRecording] = useState(false);
   const [voiceDemoIdx, setVoiceDemoIdx] = useState(0);
 
-  // Expert escalation & UI states
+  // Expert ticket draft & closed-loop simulation states
+  const [showTicketDraft, setShowTicketDraft] = useState(false);
+  const [draftQuestion, setDraftQuestion] = useState("");
+  const [draftHarvestLabel, setDraftHarvestLabel] = useState<
+    string | undefined
+  >(undefined);
+  const [draftVisualTags, setDraftVisualTags] = useState<string[] | undefined>(
+    undefined
+  );
   const [submittedTicket, setSubmittedTicket] =
     useState<ExpertConsultTicket | null>(null);
+  const [isSubmittingTicket, setIsSubmittingTicket] = useState(false);
   const [isWaitingMockReply, setIsWaitingMockReply] = useState(false);
   const [plotPickerOpen, setPlotPickerOpen] = useState(false);
   const [isRagThinking, setIsRagThinking] = useState(false);
   const [escalateHint, setEscalateHint] = useState<string | null>(null);
   const [zoomImage, setZoomImage] = useState<string | null>(null);
 
-  // Persist messages (strip ephemeral blob: URLs so reloaded sessions stay clean)
+  // Persist messages cleanly
   useEffect(() => {
     if (messages.length === 0) return;
     try {
@@ -190,7 +228,7 @@ export default function ExpertConsultDrawer({
     }
   }, [messages]);
 
-  // Preserve conversation on reopen; only inject new context when a fresh contextPayload arrives
+  // Inject fresh context when opened from DiagnosisTab or EncyclopediaTab
   useEffect(() => {
     if (!open) return;
     setPlotPickerOpen(false);
@@ -209,53 +247,36 @@ export default function ExpertConsultDrawer({
     if (!isNewContext) return;
     lastHandledPayloadRef.current = contextPayload;
 
-    if (contextPayload.image) setPendingImage(contextPayload.image);
-    if (contextPayload.videoUrl) setPendingVideoUrl(contextPayload.videoUrl);
-
     if (contextPayload.initialQuestion) {
-      const rag = queryRagKnowledge(contextPayload.initialQuestion, region);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `farmer-init-${Date.now()}`,
-          sender: "farmer",
-          senderName: "我",
-          timestamp: nowTime(),
-          text: contextPayload.initialQuestion!,
-          image: contextPayload.image,
-          videoUrl: contextPayload.videoUrl,
-        },
-        {
-          id: `rag-init-${Date.now() + 1}`,
-          sender: "rag",
-          senderName: "农技助手",
-          timestamp: nowTime(),
-          text: rag.answer,
-          relatedPestId: rag.relatedPestId,
-          relatedPestName: rag.relatedPestName,
-          recommendedVideoId: rag.recommendedVideoId,
-        },
-      ]);
+      setShowTicketDraft(false);
       setPendingImage(undefined);
       setPendingVideoUrl(undefined);
-    } else if (contextPayload.image || contextPayload.videoUrl) {
-      setMessages((prev) => [
-        ...prev,
-        buildWelcomeMessage(selectedPlot.name, true),
-      ]);
+      void sendFarmerQuery(contextPayload.initialQuestion, {
+        overrideImage: contextPayload.image,
+        overrideVideoUrl: contextPayload.videoUrl,
+      });
+      return;
     }
+
+    // Brought from Diagnosis Step 2 / Step 3 ("拿不准？带图问专家")
+    setSubmittedTicket(null);
+    setShowTicketDraft(true);
+    setPendingImage(contextPayload.image);
+    setPendingVideoUrl(contextPayload.videoUrl);
+    setDraftHarvestLabel(contextPayload.harvestLabel);
+    setDraftVisualTags(contextPayload.visualTags);
+    setDraftQuestion(
+      contextPayload.aiSummary ||
+        `片区「${selectedPlot.name}」发现叶片异常，请农技专家结合实拍图帮忙确认病虫种类与采前安全防控方案。`
+    );
+
+    setTimeout(() => {
+      topCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, contextPayload]);
 
-  useEffect(() => {
-    if (open) {
-      setTimeout(() => {
-        bottomScrollRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, 80);
-    }
-  }, [messages, open, submittedTicket, isRagThinking]);
-
-  // Auto-resize composer textarea (1–3 lines)
+  // Auto-resize composer textarea
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
@@ -266,9 +287,13 @@ export default function ExpertConsultDrawer({
   if (!open) return null;
 
   const handleResetChat = () => {
-    const fresh = [buildWelcomeMessage(selectedPlot.name, false)];
+    const fresh = [buildWelcomeMessage(selectedPlot.name)];
     setMessages(fresh);
     setSubmittedTicket(null);
+    setShowTicketDraft(false);
+    setDraftQuestion("");
+    setDraftHarvestLabel(undefined);
+    setDraftVisualTags(undefined);
     setIsWaitingMockReply(false);
     setPendingImage(undefined);
     setPendingVideoUrl(undefined);
@@ -285,14 +310,17 @@ export default function ExpertConsultDrawer({
 
   const sendFarmerQuery = async (
     textToSend: string,
-    options?: { voiceDuration?: string }
+    options?: {
+      voiceDuration?: string;
+      overrideImage?: string;
+      overrideVideoUrl?: string;
+    }
   ) => {
     const cleanText = textToSend.trim();
-    if ((!cleanText && !pendingImage && !pendingVideoUrl) || isRagThinking)
-      return;
+    const imageToSend = options?.overrideImage ?? pendingImage;
+    const videoToSend = options?.overrideVideoUrl ?? pendingVideoUrl;
+    if ((!cleanText && !imageToSend && !videoToSend) || isRagThinking) return;
 
-    const imageToSend = pendingImage;
-    const videoToSend = pendingVideoUrl;
     const videoPosterToSend = pendingVideoPoster;
 
     const farmerMsg: ConsultMessage = {
@@ -312,12 +340,18 @@ export default function ExpertConsultDrawer({
 
     setMessages((prev) => [...prev, farmerMsg]);
     setInputText("");
-    setPendingImage(undefined);
-    setPendingVideoUrl(undefined);
-    setPendingVideoPoster(undefined);
-    setPendingVideoDuration(undefined);
+    if (!showTicketDraft) {
+      setPendingImage(undefined);
+      setPendingVideoUrl(undefined);
+      setPendingVideoPoster(undefined);
+      setPendingVideoDuration(undefined);
+    }
     setEscalateHint(null);
     setIsRagThinking(true);
+
+    setTimeout(() => {
+      bottomScrollRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
 
     const visualPayload =
       imageToSend && imageToSend.startsWith("data:")
@@ -342,13 +376,16 @@ export default function ExpertConsultDrawer({
       if (res.ok) {
         const data = (await res.json()) as {
           ok: boolean;
-          mode: "live-rag" | "local-rag";
-          providerName?: string;
           answer: string;
+          confidenceLevel?: "grounded" | "clarify" | "abstain";
+          requiresExpertEscalation?: boolean;
+          guardrailWarning?: string;
           relatedPestId?: string;
           relatedPestName?: string;
           recommendedVideoId?: string;
           sourceCitation?: string;
+          standardCitation?: string;
+          expertSource?: string;
           retrievedTitles?: string[];
         };
 
@@ -359,10 +396,15 @@ export default function ExpertConsultDrawer({
             senderName: "农技助手",
             timestamp: nowTime(),
             text: data.answer,
+            confidenceLevel: data.confidenceLevel,
+            requiresExpertEscalation: data.requiresExpertEscalation,
+            guardrailWarning: data.guardrailWarning,
             relatedPestId: data.relatedPestId,
             relatedPestName: data.relatedPestName,
             recommendedVideoId: data.recommendedVideoId,
             sourceCitation: data.sourceCitation,
+            standardCitation: data.standardCitation,
+            expertSource: data.expertSource,
             retrievedTitles: data.retrievedTitles,
           };
           setMessages((prev) => [...prev, ragMsg]);
@@ -370,23 +412,25 @@ export default function ExpertConsultDrawer({
           return;
         }
       }
-      throw new Error("RAG endpoint fallback");
+      throw new Error("Consult fallback");
     } catch {
-      const rag = queryRagKnowledge(farmerMsg.text, region);
       const ragMsg: ConsultMessage = {
         id: `rag-${Date.now() + 1}`,
         sender: "rag",
         senderName: "农技助手",
         timestamp: nowTime(),
-        text: rag.answer,
-        relatedPestId: rag.relatedPestId,
-        relatedPestName: rag.relatedPestName,
-        recommendedVideoId: rag.recommendedVideoId,
+        text: "当前网络暂不可用，尚未完成植保规程核验。距离采茶不足 7 天严禁喷施化学合成农药，建议点击上方按钮提交农技专家看图复核。",
+        confidenceLevel: "abstain",
+        requiresExpertEscalation: true,
+        recommendedVideoId: "vid-photo-guide",
       };
       setMessages((prev) => [...prev, ragMsg]);
       onPersistExchange?.(farmerMsg, ragMsg);
     } finally {
       setIsRagThinking(false);
+      setTimeout(() => {
+        bottomScrollRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, 80);
     }
   };
 
@@ -420,13 +464,34 @@ export default function ExpertConsultDrawer({
       setIsRecording(false);
       const script = VOICE_DEMO_QUERIES[voiceDemoIdx];
       setVoiceDemoIdx((prev) => (prev + 1) % VOICE_DEMO_QUERIES.length);
-      sendFarmerQuery(script, { voiceDuration: "6″" });
+      sendFarmerQuery(script, { voiceDuration: "6秒" });
     } else {
       setIsRecording(true);
     }
   };
 
-  const handleEscalateToExpert = () => {
+  const handleOpenManualDraft = () => {
+    const lastFarmerMsg = [...messages]
+      .reverse()
+      .find((m) => m.sender === "farmer");
+    setSubmittedTicket(null);
+    setShowTicketDraft(true);
+    setDraftHarvestLabel(contextPayload?.harvestLabel);
+    setDraftVisualTags(contextPayload?.visualTags);
+    setDraftQuestion(
+      inputText.trim() ||
+        lastFarmerMsg?.text ||
+        contextPayload?.aiSummary ||
+        ""
+    );
+    setTimeout(() => {
+      topCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
+
+  const handleSubmitExpertTicket = async () => {
+    if (isSubmittingTicket) return;
+
     const lastFarmerMsg = [...messages]
       .reverse()
       .find((m) => m.sender === "farmer");
@@ -439,6 +504,7 @@ export default function ExpertConsultDrawer({
       pendingVideoUrl || lastFarmerMsg?.videoUrl || contextPayload?.videoUrl;
 
     const rawSummary =
+      draftQuestion.trim() ||
       inputText.trim() ||
       lastFarmerMsg?.text ||
       contextPayload?.aiSummary ||
@@ -446,12 +512,13 @@ export default function ExpertConsultDrawer({
 
     if (!mediaImage && !mediaVideoUrl && !rawSummary) {
       setEscalateHint(
-        "请先在下方上传病叶照片、拍短视频，或语音/文字描述一句症状，再转农技专家复核。"
+        "请先补充一句症状描述或上传病叶照片，再提交农技专家求助单。"
       );
       return;
     }
 
     setEscalateHint(null);
+    setIsSubmittingTicket(true);
 
     const summaryText =
       rawSummary ||
@@ -463,7 +530,17 @@ export default function ExpertConsultDrawer({
       .reverse()
       .find((m) => m.relatedPestId)?.relatedPestId;
 
-    const ticket: ExpertConsultTicket = {
+    const resolvedPestId = detectPestIdFromContext(
+      [
+        summaryText,
+        contextPayload?.sourceLabel,
+        contextPayload?.aiSummary,
+        (draftVisualTags || contextPayload?.visualTags || []).join(" "),
+      ],
+      lastRelatedPestId
+    );
+
+    const draftTicket: ExpertConsultTicket = {
       id: `exp-${Date.now()}`,
       timestamp: `刚刚 ${nowTime()}`,
       regionLabel: region.label,
@@ -473,86 +550,101 @@ export default function ExpertConsultDrawer({
       expertName: "韦高级农艺师",
       expertTitle: `${region.countyName}农技站 · 茶园植保专家`,
       questionSummary: summaryText,
-      harvestLabel: contextPayload?.harvestLabel || "未填写",
+      harvestLabel:
+        draftHarvestLabel || contextPayload?.harvestLabel || "未填写",
       weatherNote: region.weatherCapsule,
       mediaImage,
       mediaVideoUrl,
-      aiTop1PestId: lastRelatedPestId || "leafhopper",
-      aiVisualTags: contextPayload?.visualTags,
+      aiTop1PestId: resolvedPestId,
+      aiVisualTags: draftVisualTags || contextPayload?.visualTags,
     };
 
-    onCreateExpertTicket(ticket);
-    setSubmittedTicket(ticket);
-    setPendingImage(undefined);
-    setPendingVideoUrl(undefined);
-    setPendingVideoPoster(undefined);
-    setPendingVideoDuration(undefined);
-    setInputText("");
+    try {
+      const persisted = await onCreateExpertTicket(draftTicket);
+      const finalTicket = persisted || draftTicket;
+      setSubmittedTicket(finalTicket);
+      setShowTicketDraft(false);
+      setPendingImage(undefined);
+      setPendingVideoUrl(undefined);
+      setPendingVideoPoster(undefined);
+      setPendingVideoDuration(undefined);
+      setInputText("");
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `sys-ticket-${Date.now()}`,
-        sender: "system",
-        senderName: "专家复核派单",
-        timestamp: nowTime(),
-        text: `已将病叶资料、片区（${selectedPlot.name}）与当前天气发送给「${ticket.expertName}」，并同步至「我的」。预计 15 分钟内回复。`,
-      },
-    ]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `sys-ticket-${Date.now()}`,
+          sender: "system",
+          senderName: "专家求助单已建立",
+          timestamp: nowTime(),
+          text: `已将病叶资料、茶园片区（${selectedPlot.name}）与距采茶期（${finalTicket.harvestLabel || "未填写"}）提交给「${finalTicket.expertName}」，记录已保存至「我的」。`,
+        },
+      ]);
+    } finally {
+      setIsSubmittingTicket(false);
+    }
   };
 
-  const handleTriggerMockExpertReply = () => {
-    if (!submittedTicket || submittedTicket.status === "replied") return;
+  const handleTriggerMockExpertReply = async () => {
+    if (
+      !submittedTicket ||
+      submittedTicket.status === "replied" ||
+      isWaitingMockReply
+    ) {
+      return;
+    }
     setIsWaitingMockReply(true);
+    setEscalateHint(null);
 
-    setTimeout(() => {
-      const isBlister =
-        submittedTicket.questionSummary.includes("白粉") ||
-        submittedTicket.questionSummary.includes("鼓包") ||
-        (submittedTicket.aiVisualTags || []).some((t) => t.includes("白粉"));
+    try {
+      const res = await fetch("/api/demo-state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "simulate_expert_reply",
+          ticketId: submittedTicket.id,
+        }),
+      });
 
-      const mockReply: NonNullable<ExpertConsultTicket["expertReply"]> =
-        isBlister
-          ? {
-              repliedAt: `刚刚 ${nowTime()}`,
-              diagnosisConclusion: "专家复核确诊：早春高山茶饼病初期",
-              adviceText:
-                "结合照片与当前高湿天气，叶背白粉鼓包确认为茶饼病初期。两点建议：一是未来有雨今天暂停叶面喷雾；二是尽快带袋手工摘除带白粉病叶并带出茶园深埋。下方附 28 秒辨认与雨停处理视频。",
-              recommendedVideoId: "vid-blister-id",
-              speechScript:
-                "韦高级农艺师复核回复。结合照片和湿度情况，确诊为茶饼病初期。未来有雨今天暂停喷药，尽快手工摘除带白包的嫩叶带出茶园深埋，雨停后再喷枯草芽孢杆菌。",
-            }
-          : {
-              repliedAt: `刚刚 ${nowTime()}`,
-              diagnosisConclusion: "专家复核确诊：茶小绿叶蝉早期危害",
-              adviceText:
-                "结合照片与向阳坡片区情况，叶缘焦黄属于茶小绿叶蝉刺吸。临近采茶严禁使用联苯菊酯等化学农药，建议先分批抢采嫩芽，同时插设黄绿粘虫板。下方附 40 秒粘虫板插设高度实操视频。",
-              recommendedVideoId: "vid-leafhopper-board",
-              speechScript:
-                "韦高级农艺师复核回复。结合照片和向阳坡片区情况，确诊为茶小绿叶蝉早期危害。临近采茶严禁使用化学农药，建议抓紧分批抢采嫩芽并插设黄绿粘虫板。",
-            };
+      if (!res.ok) {
+        throw new Error("模拟专家回复请求失败");
+      }
 
-      onSimulateExpertReply(submittedTicket.id, mockReply);
-      setSubmittedTicket((prev) =>
-        prev ? { ...prev, status: "replied", expertReply: mockReply } : null
-      );
-      setIsWaitingMockReply(false);
+      const data = (await res.json()) as {
+        ok: boolean;
+        ticket?: ExpertConsultTicket;
+        reply?: ExpertConsultTicket["expertReply"];
+      };
+
+      if (!data.ok || !data.ticket || !data.ticket.expertReply) {
+        throw new Error("未获取到专家复核内容");
+      }
+
+      const repliedTicket = data.ticket;
+      const expertReply = repliedTicket.expertReply!;
+
+      setSubmittedTicket(repliedTicket);
+      await onSimulateExpertReply(repliedTicket.id, repliedTicket);
 
       setMessages((prev) => [
         ...prev,
         {
           id: `expert-reply-${Date.now()}`,
           sender: "expert",
-          senderName: `${submittedTicket.expertName} · ${submittedTicket.expertTitle}`,
+          senderName: `${repliedTicket.expertName} · ${repliedTicket.expertTitle}`,
           timestamp: nowTime(),
-          text: `${mockReply.diagnosisConclusion}\n${mockReply.adviceText}`,
-          recommendedVideoId: mockReply.recommendedVideoId,
+          text: `${expertReply.diagnosisConclusion}\n${expertReply.adviceText}`,
+          recommendedVideoId: expertReply.recommendedVideoId,
         },
       ]);
-    }, 800);
+    } catch {
+      setEscalateHint("生成模拟专家回复失败，请稍后重试。");
+    } finally {
+      setIsWaitingMockReply(false);
+    }
   };
 
-  // Identify latest AI reply index (excluding initial welcome message) for follow-up chips
+  // Identify latest assistant reply index for follow-up chips
   const lastRagIdx = (() => {
     for (let i = messages.length - 1; i >= 0; i--) {
       if (
@@ -565,46 +657,61 @@ export default function ExpertConsultDrawer({
     return -1;
   })();
 
+  // Strictly enforce 1 solid bg-tea-deep primary CTA across the entire drawer
+  const hasCardPrimaryCta =
+    (showTicketDraft && !submittedTicket) ||
+    Boolean(submittedTicket && submittedTicket.status === "pending");
+
+  const abstainEscalationIdx =
+    !hasCardPrimaryCta && !submittedTicket
+      ? messages.findIndex(
+          (m) =>
+            m.sender === "rag" &&
+            (m.confidenceLevel === "abstain" || m.requiresExpertEscalation)
+        )
+      : -1;
+
+  const composerIsPrimary = !hasCardPrimaryCta && abstainEscalationIdx === -1;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 animate-fade-slide-up"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="在线咨询与农技专家"
+      aria-label="在线问专家与农技咨询"
     >
       <div
-        className="w-full max-w-[430px] h-[92vh] sm:h-[88vh] bg-tea-paper rounded-t-[24px] sm:rounded-[24px] shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-[430px] h-[92vh] sm:h-[88vh] bg-tea-paper rounded-t-[20px] sm:rounded-[20px] border border-tea-ink/12 flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Clean Compact Header with New Chat button */}
+        {/* Header: Direct h2 first */}
         <div className="px-4 py-3 bg-white border-b border-tea-ink/[0.08] flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
-            <h2 className="text-[17px] font-bold text-tea-ink font-serif truncate">
-              在线咨询
+            <h2 className="text-[18px] font-bold text-tea-ink font-serif truncate">
+              带图问农技专家
             </h2>
-            <p className="text-[12px] text-tea-ink-muted truncate">
-              农技助手即时答疑 · 复杂情况转专家看图
+            <p className="text-[13px] text-tea-ink-muted truncate">
+              提交茶园实拍求助单 · 农技助手同步答疑
             </p>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {messages.length > 1 && (
+            {(messages.length > 1 || submittedTicket) && (
               <button
                 type="button"
                 onClick={handleResetChat}
-                aria-label="开启新对话"
-                title="开启新对话"
-                className="h-9 px-2.5 rounded-full bg-tea-paper hover:bg-tea-bud/60 text-tea-ink-muted hover:text-tea-deep text-[12px] font-medium flex items-center gap-1 transition"
+                aria-label="重置对话"
+                className="h-9 px-3 rounded-full bg-white border border-tea-ink/12 hover:border-tea-deep/40 text-tea-ink-muted hover:text-tea-deep text-[13px] font-medium flex items-center gap-1 transition-colors duration-150"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>新对话</span>
+                <span>新咨询</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              aria-label="关闭在线咨询"
+              aria-label="关闭窗口"
               className="w-9 h-9 rounded-full bg-tea-paper text-tea-ink flex items-center justify-center shrink-0"
             >
               <X className="w-5 h-5" />
@@ -612,33 +719,33 @@ export default function ExpertConsultDrawer({
           </div>
         </div>
 
-        {/* Single Compact Context & Expert Escalation Strip */}
-        <div className="px-4 py-2 bg-white border-b border-tea-ink/[0.08] space-y-2 shrink-0">
+        {/* Plot & Quick Escalation Strip */}
+        <div className="px-4 py-2.5 bg-white border-b border-tea-ink/[0.08] space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setPlotPickerOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 min-w-0 text-[12px] text-tea-ink hover:text-tea-deep transition"
+              className="flex items-center gap-1.5 min-w-0 text-[13px] text-tea-ink hover:text-tea-deep transition-colors duration-150"
             >
-              <MapPinned className="w-3.5 h-3.5 text-tea-deep shrink-0" />
+              <MapPinned className="w-4 h-4 text-tea-deep shrink-0" />
               <span className="font-medium truncate">{selectedPlot.name}</span>
               <span className="text-tea-deep font-semibold shrink-0">
                 {plotPickerOpen ? "收起" : "切换"}
               </span>
             </button>
 
-            {!submittedTicket ? (
+            {!showTicketDraft && !submittedTicket ? (
               <button
                 type="button"
-                onClick={handleEscalateToExpert}
-                className="h-8 px-3 rounded-full bg-tea-deep hover:bg-tea-deep-hover text-white text-[12px] font-semibold flex items-center gap-1 shrink-0 active:scale-95 transition"
+                onClick={handleOpenManualDraft}
+                className="h-8 px-3 rounded-full bg-white border border-tea-ink/15 hover:border-tea-deep/40 text-tea-deep text-[13px] font-medium flex items-center gap-1 shrink-0 transition-colors duration-150"
               >
                 <UserCheck className="w-3.5 h-3.5" />
-                <span>转专家看图</span>
+                <span>填写专家求助单</span>
               </button>
-            ) : (
+            ) : submittedTicket ? (
               <div className="flex items-center gap-2 shrink-0">
-                <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-tea-deep">
+                <span className="inline-flex items-center gap-1 text-[13px] font-medium text-tea-deep">
                   {submittedTicket.status === "replied" ? (
                     <CheckCircle2 className="w-3.5 h-3.5" />
                   ) : (
@@ -646,8 +753,8 @@ export default function ExpertConsultDrawer({
                   )}
                   <span>
                     {submittedTicket.status === "replied"
-                      ? "专家已复核"
-                      : "已派单"}
+                      ? "专家已回复"
+                      : "待专家接单"}
                   </span>
                 </span>
                 <button
@@ -656,12 +763,12 @@ export default function ExpertConsultDrawer({
                     onClose();
                     onGoToRecords();
                   }}
-                  className="text-[12px] font-medium text-tea-deep underline underline-offset-2"
+                  className="text-[13px] font-medium text-tea-deep underline underline-offset-2"
                 >
                   去「我的」
                 </button>
               </div>
-            )}
+            ) : null}
           </div>
 
           {plotPickerOpen && (
@@ -672,8 +779,8 @@ export default function ExpertConsultDrawer({
                 onSelectPlot(p);
                 setPlotPickerOpen(false);
               }}
-              onAddPlot={(n, a) => {
-                onAddPlot(n, a);
+              onAddPlot={(n, a, org) => {
+                onAddPlot(n, a, org);
                 setPlotPickerOpen(false);
               }}
               compact
@@ -683,7 +790,7 @@ export default function ExpertConsultDrawer({
           {escalateHint && (
             <div
               role="alert"
-              className="rounded-[10px] bg-amber-alert-bg/75 border-l-[3px] border-l-amber-alert px-3 py-2 flex items-start justify-between gap-2 text-[12px] text-amber-950 animate-fade-slide-up"
+              className="rounded-[12px] bg-amber-alert-bg/75 border-l-[3px] border-l-amber-alert px-3 py-2 flex items-start justify-between gap-2 text-[13px] text-amber-950 animate-fade-slide-up"
             >
               <div className="flex items-start gap-1.5 min-w-0">
                 <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
@@ -695,43 +802,267 @@ export default function ExpertConsultDrawer({
                 aria-label="关闭提示"
                 className="text-amber-900/70 hover:text-amber-950 shrink-0"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           )}
-
-          {submittedTicket && submittedTicket.status === "pending" && (
-            <button
-              type="button"
-              onClick={handleTriggerMockExpertReply}
-              disabled={isWaitingMockReply}
-              className="w-full h-9 rounded-[10px] bg-amber-alert-bg/70 hover:bg-amber-alert-bg text-amber-950 text-[12px] font-semibold flex items-center justify-center gap-1.5 transition"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>
-                {isWaitingMockReply
-                  ? "正在生成专家复核回复…"
-                  : "模拟专家复核回复（含实操视频）"}
-              </span>
-            </button>
-          )}
         </div>
 
-        {/* Generous Scrollable Chat Stream */}
+        {/* Scrollable Content Stream */}
         <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5 no-scrollbar">
-          {/* Quick Questions (Shown cleanly when chat is fresh) */}
-          {messages.length <= 1 && (
+          <div ref={topCardRef} />
+
+          {/* ==================== 1. DRAFT TICKET CARD (Auto-prefilled from Diagnosis) ==================== */}
+          {showTicketDraft && !submittedTicket && (
+            <section className="rounded-[20px] bg-white border border-tea-ink/10 p-4 space-y-3.5 animate-fade-slide-up">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[16px] font-semibold text-tea-ink">
+                  专家看图求助单
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowTicketDraft(false)}
+                  className="text-[13px] text-tea-ink-muted hover:text-tea-ink"
+                >
+                  暂不提交
+                </button>
+              </div>
+
+              <div className="flex items-start gap-3 pt-1 border-t border-tea-ink/[0.08]">
+                {pendingImage || contextPayload?.image ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoomImage((pendingImage || contextPayload?.image)!)
+                    }
+                    className="shrink-0"
+                  >
+                    <img
+                      src={pendingImage || contextPayload?.image}
+                      alt="带入的病叶图像"
+                      className="w-16 h-16 rounded-[12px] object-cover border border-tea-ink/10"
+                    />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    className="w-16 h-16 rounded-[12px] bg-tea-paper border border-tea-ink/12 text-tea-deep flex flex-col items-center justify-center gap-1 shrink-0 text-[12px] font-medium"
+                  >
+                    <ImagePlus className="w-4 h-4" />
+                    <span>补传图</span>
+                  </button>
+                )}
+
+                <div className="flex-1 min-w-0 space-y-1 text-[13px]">
+                  <div className="font-medium text-tea-ink truncate">
+                    片区：{selectedPlot.name}
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap text-tea-ink-muted">
+                    <span className="inline-flex items-center gap-1 text-tea-deep font-medium">
+                      <CalendarClock className="w-3.5 h-3.5" />
+                      距采茶：{draftHarvestLabel || "待确认"}
+                    </span>
+                    <span>·</span>
+                    <span>{region.weatherSummary}</span>
+                  </div>
+                  {draftVisualTags && draftVisualTags.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {draftVisualTags.slice(0, 3).map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep text-[12px] font-medium"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="expert-ticket-question"
+                  className="block text-[13px] font-medium text-tea-ink-muted"
+                >
+                  初诊摘要与补充疑问（可直接修改或补充）
+                </label>
+                <textarea
+                  id="expert-ticket-question"
+                  rows={3}
+                  value={draftQuestion}
+                  onChange={(e) => setDraftQuestion(e.target.value)}
+                  placeholder="请描述田间拿不准的症状，例如周边是否打过除草剂、能否混配某种药剂…"
+                  className="w-full rounded-[12px] bg-tea-paper/70 border border-tea-ink/12 focus:border-tea-deep/40 px-3 py-2 text-[14px] text-tea-ink leading-relaxed resize-none"
+                />
+              </div>
+
+              <button
+                type="button"
+                disabled={isSubmittingTicket}
+                onClick={() => void handleSubmitExpertTicket()}
+                className="w-full h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors duration-150 ease-out"
+              >
+                <UserCheck className="w-4 h-4" />
+                <span>
+                  {isSubmittingTicket ? "正在提交求助单…" : "提交专家求助单"}
+                </span>
+              </button>
+            </section>
+          )}
+
+          {/* ==================== 2. SUBMITTED / REPLIED TICKET CLOSED-LOOP CARD ==================== */}
+          {submittedTicket && (
+            <section className="rounded-[20px] bg-white border border-tea-ink/10 p-4 space-y-3.5 animate-fade-slide-up">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-[16px] font-semibold text-tea-ink">
+                    {submittedTicket.status === "replied"
+                      ? "农技专家复核意见"
+                      : "专家求助单已派发"}
+                  </h3>
+                  <p className="text-[13px] text-tea-ink-muted mt-0.5 tabular-nums">
+                    {submittedTicket.ticketNo
+                      ? `单号 ${submittedTicket.ticketNo} · `
+                      : ""}
+                    {submittedTicket.expertName} · 距采茶{" "}
+                    {submittedTicket.harvestLabel || "未填写"}
+                  </p>
+                </div>
+
+                {submittedTicket.status === "replied" &&
+                  submittedTicket.expertReply && (
+                    <SpeechPlayerButton
+                      text={submittedTicket.expertReply.speechScript}
+                      compact
+                    />
+                  )}
+              </div>
+
+              {/* Original submitted summary */}
+              <div className="pt-2.5 border-t border-tea-ink/[0.08] flex items-start gap-3">
+                {submittedTicket.mediaImage && (
+                  <button
+                    type="button"
+                    onClick={() => setZoomImage(submittedTicket.mediaImage!)}
+                    className="shrink-0"
+                  >
+                    <img
+                      src={submittedTicket.mediaImage}
+                      alt="求助病叶照片"
+                      className="w-14 h-14 rounded-[12px] object-cover border border-tea-ink/10"
+                    />
+                  </button>
+                )}
+                <p className="text-[13px] text-tea-ink-muted leading-relaxed line-clamp-3">
+                  {submittedTicket.questionSummary}
+                </p>
+              </div>
+
+              {submittedTicket.status === "pending" ? (
+                <div className="space-y-3 pt-1">
+                  <div className="rounded-[12px] bg-amber-alert-bg/65 border-l-[3px] border-l-amber-alert px-3 py-2.5 text-[13px] text-amber-950">
+                    求助单已写入本地农事档案，点击下方按钮可立即演示专家针对当前病虫与采茶期的复核回复。
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isWaitingMockReply}
+                    onClick={() => void handleTriggerMockExpertReply()}
+                    className="w-full h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors duration-150 ease-out"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>
+                      {isWaitingMockReply
+                        ? "专家正在看图复核…"
+                        : "演示：模拟专家接单回复"}
+                    </span>
+                  </button>
+                </div>
+              ) : submittedTicket.expertReply ? (
+                <div className="space-y-3 pt-2.5 border-t border-tea-ink/[0.08]">
+                  <div className="rounded-[12px] bg-tea-bud/60 border-l-[3px] border-l-tea-deep px-3 py-2.5 text-[14px] font-semibold text-tea-deep">
+                    {submittedTicket.expertReply.diagnosisConclusion}
+                  </div>
+
+                  <p className="text-[14px] text-tea-ink leading-relaxed">
+                    {submittedTicket.expertReply.adviceText}
+                  </p>
+
+                  {(() => {
+                    const vid = VIDEO_TUTORIAL_LIBRARY.find(
+                      (v) =>
+                        v.id === submittedTicket.expertReply?.recommendedVideoId
+                    );
+                    if (!vid) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => onPlayVideo(vid)}
+                        className="w-full rounded-[12px] bg-tea-paper border border-tea-ink/10 hover:border-tea-deep/40 p-2.5 flex items-center gap-3 text-left transition-colors duration-150"
+                      >
+                        <div className="relative w-20 h-14 rounded-[12px] overflow-hidden bg-black shrink-0">
+                          <img
+                            src={vid.poster}
+                            alt={vid.title}
+                            className="w-full h-full object-cover opacity-85"
+                          />
+                          <PlayCircle className="w-6 h-6 text-white absolute inset-0 m-auto" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13px] font-medium text-tea-deep">
+                            配套实操视频 · {vid.duration}
+                          </div>
+                          <div className="text-[14px] font-semibold text-tea-ink leading-snug line-clamp-1">
+                            {vid.title}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })()}
+
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onGoToRecords();
+                      }}
+                      className="h-10 px-3 rounded-[12px] bg-white hover:bg-tea-paper border border-tea-ink/12 text-tea-deep font-semibold text-[13px] flex items-center justify-center transition-colors duration-150"
+                    >
+                      去「我的」查看记录
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmittedTicket(null);
+                        setShowTicketDraft(true);
+                        setDraftQuestion("");
+                      }}
+                      className="h-10 px-3 rounded-[12px] bg-white hover:bg-tea-paper border border-tea-ink/12 text-tea-ink font-medium text-[13px] flex items-center justify-center transition-colors duration-150"
+                    >
+                      新建求助单
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </section>
+          )}
+
+          {/* Quick Questions when chat is fresh */}
+          {messages.length <= 1 && !showTicketDraft && !submittedTicket && (
             <div className="space-y-2">
-              <div className="text-[12px] font-medium text-tea-ink-muted">
-                常见问题速查
+              <div className="text-[13px] font-medium text-tea-ink-muted">
+                常见农事问题速查
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {RAG_QUICK_QUESTIONS.map((q) => (
                   <button
                     key={q}
                     type="button"
-                    onClick={() => sendFarmerQuery(q)}
-                    className="text-left text-[13px] font-medium px-3 py-1.5 rounded-[10px] bg-white border border-tea-ink/10 text-tea-ink hover:border-tea-deep/40 active:scale-[0.98] transition"
+                    onClick={() => void sendFarmerQuery(q)}
+                    className="text-left text-[13px] font-medium px-3 py-2 rounded-[12px] bg-white border border-tea-ink/10 text-tea-ink hover:border-tea-deep/40 transition-colors duration-150"
                   >
                     {q}
                   </button>
@@ -740,7 +1071,7 @@ export default function ExpertConsultDrawer({
             </div>
           )}
 
-          {/* Messages */}
+          {/* Chat Stream */}
           {messages.map((msg, idx) => {
             const isFarmer = msg.sender === "farmer";
             const isExpert = msg.sender === "expert";
@@ -758,7 +1089,7 @@ export default function ExpertConsultDrawer({
               return (
                 <div
                   key={msg.id}
-                  className="rounded-[14px] bg-tea-bud/55 border-l-[3px] border-l-tea-deep p-3 text-[13px] text-tea-ink space-y-1.5"
+                  className="rounded-[12px] bg-tea-bud/55 border-l-[3px] border-l-tea-deep p-3 text-[13px] text-tea-ink space-y-1.5"
                 >
                   <div className="font-semibold text-tea-deep flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -794,18 +1125,18 @@ export default function ExpertConsultDrawer({
                 </div>
 
                 <div
-                  className={`max-w-[90%] rounded-[16px] p-3.5 text-[14px] leading-relaxed space-y-2.5 ${
+                  className={`max-w-[90%] rounded-[20px] p-3.5 text-[14px] leading-relaxed space-y-2.5 ${
                     isFarmer
-                      ? "bg-tea-deep text-white rounded-tr-[4px]"
+                      ? "bg-tea-bud/80 border border-tea-deep/20 text-tea-ink"
                       : isExpert
-                        ? "bg-white border border-tea-deep/40 border-l-[3px] border-l-tea-deep text-tea-ink rounded-tl-[4px]"
-                        : "bg-white border border-tea-ink/10 text-tea-ink rounded-tl-[4px]"
+                        ? "bg-white border border-tea-ink/12 border-l-[3px] border-l-tea-deep text-tea-ink"
+                        : "bg-white border border-tea-ink/10 text-tea-ink"
                   }`}
                 >
                   {msg.voiceDuration && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[12px] font-medium">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/70 text-tea-deep text-[12px] font-medium">
                       <Mic className="w-3.5 h-3.5" />
-                      <span>语音转文字 · {msg.voiceDuration}</span>
+                      <span>语音输入 · {msg.voiceDuration}</span>
                     </div>
                   )}
 
@@ -815,13 +1146,13 @@ export default function ExpertConsultDrawer({
                       poster={msg.image}
                       controls
                       playsInline
-                      className="w-56 max-h-40 rounded-[10px] bg-black"
+                      className="w-56 max-h-40 rounded-[12px] bg-black"
                     />
                   ) : msg.image ? (
                     <button
                       type="button"
                       onClick={() => setZoomImage(msg.image!)}
-                      className="block rounded-[10px] overflow-hidden border border-white/20 active:opacity-90 transition"
+                      className="block rounded-[12px] overflow-hidden border border-tea-ink/10 active:opacity-90 transition-opacity duration-150"
                     >
                       <img
                         src={msg.image}
@@ -831,22 +1162,62 @@ export default function ExpertConsultDrawer({
                     </button>
                   ) : null}
 
+                  {isRagAnswer && msg.guardrailWarning && (
+                    <div
+                      role="alert"
+                      className={`rounded-[12px] border-l-[3px] px-3 py-2 flex items-start gap-2 text-[13px] leading-snug ${
+                        msg.confidenceLevel === "abstain" ||
+                        msg.requiresExpertEscalation
+                          ? "bg-crimson-alert-bg/45 border-l-crimson-alert text-crimson-alert"
+                          : "bg-amber-alert-bg/75 border-l-amber-alert text-amber-950"
+                      }`}
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span className="font-medium">{msg.guardrailWarning}</span>
+                    </div>
+                  )}
+
                   <p className="whitespace-pre-line">{msg.text}</p>
 
-                  {/* Speech Playback for both Expert & AI Assistant Answers */}
+                  {/* Escalation CTA when assistant abstains on high-risk cases */}
+                  {isRagAnswer &&
+                    (msg.confidenceLevel === "abstain" ||
+                      msg.requiresExpertEscalation) &&
+                    !submittedTicket && (
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={handleOpenManualDraft}
+                          className={`w-full h-10 px-3.5 rounded-[12px] text-[14px] font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 ${
+                            idx === abstainEscalationIdx
+                              ? "bg-tea-deep hover:bg-tea-deep-hover text-white"
+                              : "bg-white border border-tea-ink/15 text-tea-deep"
+                          }`}
+                        >
+                          <UserCheck className="w-4 h-4 shrink-0" />
+                          <span>提交农技专家看图核实</span>
+                        </button>
+                      </div>
+                    )}
+
+                  {/* Speech Playback & Secondary Escalate Link */}
                   {(isExpert || isRagAnswer) && (
                     <div className="pt-0.5 flex items-center justify-between gap-2 flex-wrap">
                       <SpeechPlayerButton text={msg.text} compact />
-                      {isRagAnswer && !submittedTicket && (
-                        <button
-                          type="button"
-                          onClick={handleEscalateToExpert}
-                          className="text-[12px] font-medium text-tea-deep hover:underline inline-flex items-center gap-1"
-                        >
-                          <UserCheck className="w-3.5 h-3.5" />
-                          <span>拿不准？转专家复核</span>
-                        </button>
-                      )}
+                      {isRagAnswer &&
+                        !submittedTicket &&
+                        !showTicketDraft &&
+                        !msg.requiresExpertEscalation &&
+                        msg.confidenceLevel !== "abstain" && (
+                          <button
+                            type="button"
+                            onClick={handleOpenManualDraft}
+                            className="text-[13px] font-medium text-tea-deep hover:underline inline-flex items-center gap-1"
+                          >
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>拿不准？问专家</span>
+                          </button>
+                        )}
                     </div>
                   )}
 
@@ -855,18 +1226,18 @@ export default function ExpertConsultDrawer({
                     <button
                       type="button"
                       onClick={() => onPlayVideo(matchedVideo)}
-                      className="w-full rounded-[12px] bg-tea-paper border border-tea-ink/10 hover:border-tea-deep/40 p-2.5 flex items-center gap-2.5 text-left transition active:scale-[0.99]"
+                      className="w-full rounded-[12px] bg-tea-paper border border-tea-ink/10 hover:border-tea-deep/40 p-2.5 flex items-center gap-2.5 text-left transition-colors duration-150"
                     >
-                      <div className="relative w-16 h-12 rounded-[8px] overflow-hidden shrink-0 bg-black">
+                      <div className="relative w-16 h-12 rounded-[12px] overflow-hidden shrink-0 bg-black">
                         <img
                           src={matchedVideo.poster}
                           alt={matchedVideo.title}
                           className="w-full h-full object-cover opacity-85"
                         />
-                        <PlayCircle className="w-6 h-6 text-white absolute inset-0 m-auto drop-shadow" />
+                        <PlayCircle className="w-6 h-6 text-white absolute inset-0 m-auto" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[12px] font-medium text-tea-deep">
+                        <div className="text-[13px] font-medium text-tea-deep">
                           实操视频 · {matchedVideo.duration}
                         </div>
                         <div className="text-[13px] font-semibold text-tea-ink leading-snug line-clamp-2">
@@ -876,50 +1247,70 @@ export default function ExpertConsultDrawer({
                     </button>
                   )}
 
-                  {/* Related Pest Reference */}
-                  {(msg.relatedPestId ||
+                  {/* Authority Citations & Pest Encyclopedia Reference */}
+                  {(msg.standardCitation ||
+                    msg.expertSource ||
+                    msg.relatedPestId ||
                     (msg.retrievedTitles && msg.retrievedTitles.length > 0)) && (
-                    <div className="pt-2 border-t border-tea-ink/[0.08] flex items-center justify-between gap-2 flex-wrap">
-                      {msg.retrievedTitles && msg.retrievedTitles.length > 0 && (
-                        <div className="flex items-center flex-wrap gap-1 text-[12px] text-tea-ink-muted">
-                          <span>参考：</span>
-                          {msg.retrievedTitles.slice(0, 2).map((t) => (
-                            <span
-                              key={t}
-                              className="px-1.5 py-0.5 rounded bg-tea-paper text-tea-ink"
-                            >
-                              {t}
-                            </span>
-                          ))}
+                    <div className="pt-2.5 border-t border-tea-ink/[0.08] space-y-1.5 text-[13px]">
+                      {msg.standardCitation && (
+                        <div className="text-tea-ink-muted leading-snug">
+                          <span className="font-medium text-tea-ink">
+                            植保规程依据：
+                          </span>
+                          <span>{msg.standardCitation}</span>
                         </div>
                       )}
-                      {msg.relatedPestId && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const id = msg.relatedPestId!;
-                            onClose();
-                            onOpenPestDetail(id);
-                          }}
-                          className="inline-flex items-center gap-1 text-[12px] font-semibold text-tea-deep hover:underline"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span>查「{msg.relatedPestName}」图鉴</span>
-                        </button>
+                      {msg.expertSource && (
+                        <div className="text-tea-ink-muted leading-snug">
+                          <span className="font-medium text-tea-ink">
+                            农艺师实操参考：
+                          </span>
+                          <span>{msg.expertSource}</span>
+                        </div>
                       )}
+                      <div className="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+                        {msg.retrievedTitles &&
+                          msg.retrievedTitles.length > 0 && (
+                            <div className="flex items-center flex-wrap gap-1.5 text-tea-ink-muted">
+                              {msg.retrievedTitles.slice(0, 2).map((t) => (
+                                <span
+                                  key={t}
+                                  className="px-2.5 py-0.5 rounded-full bg-tea-paper text-tea-ink text-[12px]"
+                                >
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        {msg.relatedPestId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const id = msg.relatedPestId!;
+                              onClose();
+                              onOpenPestDetail(id);
+                            }}
+                            className="inline-flex items-center gap-1 text-[13px] font-semibold text-tea-deep hover:underline"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>查「{msg.relatedPestName}」图鉴</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {/* Contextual 1-Tap Follow-Up Chips under latest AI answer */}
+                {/* Follow-Up Chips */}
                 {showFollowUps && (
                   <div className="flex flex-wrap gap-1.5 pt-0.5 max-w-[92%]">
                     {buildFollowUpChips(msg, region).map((chip) => (
                       <button
                         key={chip}
                         type="button"
-                        onClick={() => sendFarmerQuery(chip)}
-                        className="text-left text-[12px] font-medium px-2.5 py-1.5 rounded-full bg-white border border-tea-ink/12 text-tea-ink hover:border-tea-deep/40 hover:text-tea-deep active:scale-95 transition"
+                        onClick={() => void sendFarmerQuery(chip)}
+                        className="text-left text-[13px] font-medium px-3 py-1.5 rounded-full bg-white border border-tea-ink/12 text-tea-ink hover:border-tea-deep/40 hover:text-tea-deep transition-colors duration-150"
                       >
                         {chip}
                       </button>
@@ -932,20 +1323,20 @@ export default function ExpertConsultDrawer({
 
           {isRagThinking && (
             <div className="flex items-start">
-              <div className="rounded-[14px] rounded-tl-[4px] bg-white border border-tea-ink/10 px-3.5 py-2.5 text-[13px] text-tea-ink-muted animate-pulse-soft">
-                正在检索植保规范与安全间隔期…
+              <div className="rounded-[20px] bg-white border border-tea-ink/10 px-3.5 py-2.5 text-[13px] text-tea-ink-muted animate-pulse-soft">
+                正在核查茶园植保规范与安全间隔期…
               </div>
             </div>
           )}
           <div ref={bottomScrollRef} />
         </div>
 
-        {/* Pending Attachment Preview (Shows real video cover frame + duration) */}
-        {(pendingImage || pendingVideoUrl) && (
+        {/* Pending Media Bar (Shown when not already displayed inside Ticket Draft card) */}
+        {!showTicketDraft && (pendingImage || pendingVideoUrl) && (
           <div className="px-4 py-2 bg-tea-bud/50 border-t border-tea-ink/[0.08] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               {pendingVideoUrl ? (
-                <div className="relative w-12 h-10 rounded-[8px] overflow-hidden bg-tea-ink shrink-0 border border-tea-ink/15">
+                <div className="relative w-14 h-10 rounded-[12px] overflow-hidden bg-tea-ink shrink-0 border border-tea-ink/15">
                   {pendingVideoPoster ? (
                     <img
                       src={pendingVideoPoster}
@@ -957,11 +1348,6 @@ export default function ExpertConsultDrawer({
                       <Video className="w-4 h-4" />
                     </div>
                   )}
-                  {pendingVideoDuration && (
-                    <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/75 text-white text-[9px] font-semibold tabular-nums leading-tight">
-                      {pendingVideoDuration}
-                    </span>
-                  )}
                 </div>
               ) : pendingImage ? (
                 <button
@@ -972,18 +1358,18 @@ export default function ExpertConsultDrawer({
                   <img
                     src={pendingImage}
                     alt="待发送图片"
-                    className="w-10 h-10 rounded-[8px] object-cover border border-tea-ink/15"
+                    className="w-10 h-10 rounded-[12px] object-cover border border-tea-ink/15"
                   />
                 </button>
               ) : null}
-              <div className="text-[12px] min-w-0">
+              <div className="text-[13px] min-w-0">
                 <div className="font-semibold text-tea-ink truncate">
                   {pendingVideoUrl
                     ? `已附田间短视频${pendingVideoDuration ? ` (${pendingVideoDuration})` : ""}`
                     : "已附病叶照片"}
                 </div>
-                <div className="text-tea-ink-muted truncate">
-                  点发送问 AI，或点右上角转专家看图
+                <div className="text-[12px] text-tea-ink-muted truncate">
+                  可发送给农技助手，或填写专家求助单
                 </div>
               </div>
             </div>
@@ -1003,7 +1389,7 @@ export default function ExpertConsultDrawer({
           </div>
         )}
 
-        {/* Clean Multimodal Composer with Auto-Growing Textarea */}
+        {/* Multimodal Composer */}
         <div className="px-4 pt-2.5 pb-3.5 bg-white border-t border-tea-ink/[0.08] space-y-2 shrink-0">
           <input
             ref={imageInputRef}
@@ -1024,9 +1410,9 @@ export default function ExpertConsultDrawer({
             <button
               type="button"
               onClick={handleVoiceToggle}
-              className={`h-9 px-2 rounded-[10px] text-[13px] font-medium flex items-center justify-center gap-1.5 transition active:scale-95 ${
+              className={`h-9 px-2 rounded-[12px] text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 ${
                 isRecording
-                  ? "bg-crimson-alert text-white"
+                  ? "bg-crimson-alert-bg text-crimson-alert border border-crimson-alert"
                   : "bg-tea-paper border border-tea-ink/10 text-tea-ink hover:border-tea-deep/40"
               }`}
             >
@@ -1046,7 +1432,7 @@ export default function ExpertConsultDrawer({
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
-              className="h-9 px-2 rounded-[10px] bg-tea-paper border border-tea-ink/10 hover:border-tea-deep/40 text-tea-ink text-[13px] font-medium flex items-center justify-center gap-1.5 active:scale-95 transition"
+              className="h-9 px-2 rounded-[12px] bg-tea-paper border border-tea-ink/10 hover:border-tea-deep/40 text-tea-ink text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors duration-150"
             >
               <ImagePlus className="w-3.5 h-3.5 text-tea-deep" />
               <span>传照片</span>
@@ -1055,7 +1441,7 @@ export default function ExpertConsultDrawer({
             <button
               type="button"
               onClick={() => videoInputRef.current?.click()}
-              className="h-9 px-2 rounded-[10px] bg-tea-paper border border-tea-ink/10 hover:border-tea-deep/40 text-tea-ink text-[13px] font-medium flex items-center justify-center gap-1.5 active:scale-95 transition"
+              className="h-9 px-2 rounded-[12px] bg-tea-paper border border-tea-ink/10 hover:border-tea-deep/40 text-tea-ink text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors duration-150"
             >
               <Video className="w-3.5 h-3.5 text-tea-deep" />
               <span>传短视频</span>
@@ -1074,18 +1460,22 @@ export default function ExpertConsultDrawer({
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  sendFarmerQuery(inputText);
+                  void sendFarmerQuery(inputText);
                 }
               }}
-              placeholder="输入问题，或发照片、语音咨询…"
+              placeholder="输入农事用药疑问向助手提问…"
               className="flex-1 min-h-[44px] max-h-[92px] py-2.5 px-3.5 rounded-[12px] bg-tea-paper border border-tea-ink/12 focus:border-tea-deep/40 text-[14px] text-tea-ink leading-snug resize-none"
             />
             <button
               type="button"
-              onClick={() => sendFarmerQuery(inputText)}
+              onClick={() => void sendFarmerQuery(inputText)}
               disabled={!inputText.trim() && !pendingImage && !pendingVideoUrl}
               aria-label="发送问题"
-              className="w-11 h-11 rounded-[12px] bg-tea-deep disabled:bg-tea-ink/15 text-white flex items-center justify-center shrink-0 active:scale-95 transition"
+              className={`w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                composerIsPrimary
+                  ? "bg-tea-deep hover:bg-tea-deep-hover disabled:bg-tea-ink/15 text-white"
+                  : "bg-white hover:bg-tea-paper border border-tea-ink/15 disabled:opacity-45 text-tea-deep"
+              }`}
             >
               <Send className="w-4 h-4" />
             </button>
@@ -1093,7 +1483,7 @@ export default function ExpertConsultDrawer({
         </div>
       </div>
 
-      {/* Fullscreen Chat Image Lightbox */}
+      {/* Fullscreen Image Lightbox */}
       {zoomImage && (
         <div
           className="fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4"

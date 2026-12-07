@@ -24,6 +24,16 @@
 
 ---
 
+## [v0.3.3] - 2026-11-26（全站克制化视觉打磨 · 图鉴直达问诊核验 · 底部升级为「我的」）
+
+### 交互闭环与视觉精修
+- **底部第三栏正式定名为「我的」（`src/components/BottomNav.tsx` & `src/components/RecordsTab.tsx`）**：由单一「问诊记录」升级为个人农事中心，顶部新增待办农事提醒条与单行中性汇总栏，结构更清晰且为后续账号与专家能力预留空间。
+- **「常见病虫 → 茶园问诊」一键核验流（`src/components/PestDetailDrawer.tsx` & `src/components/DiagnosisTab.tsx`）**：在病虫详情抽屉选定对象后，支持一键带入「茶园问诊」直接勾选距采茶天数，结合当前产区天气生成双护栏合规处方。
+- **可编辑语音转写与一键直达求助球（`src/components/DiagnosisTab.tsx` & `src/components/TeaGuardianApp.tsx`）**：口述症状转写完成后支持手动修改补充再提交排查；右下角 `求助` 圆球简化为单点直达在线求助抽屉。
+- **全站卡片与动效克制化精修**：去除冗余渐变光晕与装饰性小标签，统一高对比边框、字重层级与真实农事文案表达。
+
+---
+
 ## [v0.3.2] - 2026-11-26（顶栏去地域化精简 ·「常见病虫」纯当季直觉对照重构）
 
 ### UI 与田间交互减负
@@ -33,7 +43,7 @@
 - **「常见病虫」极简当季对照体验重构（`src/components/EncyclopediaTab.tsx`）**：
   - 贴合田间免打字场景，移除搜索框、分类筛选条与分页控件；
   - 默认按自然月份自动匹配当季高发病虫，右上角提供明确可点击的季节切换下拉按钮（支持切换春/夏/秋/冬及查看全年全部案例）；
-  - 顶部突出展示当季必看实拍视频与配套实操短视频，下方直接平铺 5～6 种当季常见病虫大图卡片供茶农拿叶快速对照，并同步更新 [TeaGuard Figma 设计稿](https://www.figma.com/design/SgUb782VfcMwK6FvK1TaIP)。
+  - 顶部突出展示当季必看实拍视频与配套实操短视频，下方直接平铺 5～6 种当季常见病虫大图卡片供茶农拿叶快速对照，并同步更新视觉设计稿。
 
 ---
 
@@ -51,7 +61,7 @@
 - **全局求助入口收敛（`src/components/EncyclopediaTab.tsx` & `src/components/RecordsTab.tsx`）**：移除「常见病虫」与「问诊记录」页顶右上角重复的「问专家」胶囊按钮，统一收口至右下角悬浮圆球，降低页面复杂度。
 
 ### Figma 可编辑设计系统同步
-- 同步沉淀完整可编辑 Figma 设计稿（[TeaGuard Design System](https://www.figma.com/design/SgUb782VfcMwK6FvK1TaIP)），包含 `01 · Foundations`（3 组 Design Variables + 8 组 Plan A 字体样式 + 3 组阴影样式）、`02 · Components`（9 组可复用 Token 绑定组件集）与 `03 · Mobile Screens`（4 张 430px 核心移动端高保真页面）。
+- 同步沉淀早期设计系统原型，包含 `01 · Foundations`（3 组 Design Variables + 8 组 Plan A 字体样式 + 3 组阴影样式）、`02 · Components`（9 组可复用 Token 绑定组件集）与 `03 · Mobile Screens`（4 张 430px 核心移动端高保真页面）。
 
 ---
 

@@ -199,6 +199,8 @@ export interface ConsultContextPayload {
   initialQuestion?: string;
 }
 
+export type ConsultConfidenceLevel = "grounded" | "clarify" | "abstain";
+
 export interface ConsultMessage {
   id: string;
   sender: "farmer" | "rag" | "expert" | "system";
@@ -212,6 +214,11 @@ export interface ConsultMessage {
   relatedPestName?: string;
   recommendedVideoId?: string;
   sourceCitation?: string;
+  standardCitation?: string;
+  expertSource?: string;
+  confidenceLevel?: ConsultConfidenceLevel;
+  requiresExpertEscalation?: boolean;
+  guardrailWarning?: string;
   retrievedTitles?: string[];
   engineBadge?: string;
 }

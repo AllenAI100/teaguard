@@ -34,7 +34,6 @@ interface RecordsTabProps {
   onRequestLogin?: () => void;
   onLogout?: () => void;
   onRefreshCloud?: () => void;
-  onOpenExpertWorkbench?: () => void;
   records: DiagnosisRecord[];
   expertTickets: ExpertConsultTicket[];
   onToggleAdopted: (recordId: string) => void;
@@ -44,8 +43,8 @@ interface RecordsTabProps {
   onOpenConsult: (payload?: ConsultContextPayload) => void;
   onSimulateExpertReply: (
     ticketId: string,
-    reply: NonNullable<ExpertConsultTicket["expertReply"]>
-  ) => void;
+    preSyncedTicket?: ExpertConsultTicket
+  ) => Promise<ExpertConsultTicket | null> | void;
 }
 
 type RecordFilter = "all" | "ai" | "expert";
@@ -56,7 +55,6 @@ export default function RecordsTab({
   onRequestLogin,
   onLogout,
   onRefreshCloud,
-  onOpenExpertWorkbench,
   records,
   expertTickets,
   onToggleAdopted,
@@ -71,6 +69,9 @@ export default function RecordsTab({
   );
   const [selectedTicket, setSelectedTicket] =
     useState<ExpertConsultTicket | null>(null);
+  const [simulatingTicketId, setSimulatingTicketId] = useState<string | null>(
+    null
+  );
 
   const interceptedCount = records.filter((r) =>
     r.guardrailTags.some((t) => t.tone === "danger")
@@ -83,36 +84,28 @@ export default function RecordsTab({
     (t) => t.status === "pending"
   ).length;
 
-  const showExpertList =
-    Boolean(currentUser) && (filter === "all" || filter === "expert");
-  const showAiList =
-    Boolean(currentUser) && (filter === "all" || filter === "ai");
+  const showExpertList = filter === "all" || filter === "expert";
+  const showAiList = filter === "all" || filter === "ai";
+  const totalCount = records.length + expertTickets.length;
 
-  const triggerMockReply = (ticket: ExpertConsultTicket) => {
-    const now = new Date();
-    const tStr = `${String(now.getHours()).padStart(2, "0")}:${String(
-      now.getMinutes()
-    ).padStart(2, "0")}`;
-    const reply: NonNullable<ExpertConsultTicket["expertReply"]> = {
-      repliedAt: `刚刚 ${tStr}`,
-      diagnosisConclusion: "专家复核确诊：茶小绿叶蝉早期危害",
-      adviceText:
-        "看了上传的照片和片区情况，嫩叶焦边属于茶小绿叶蝉刺吸。临近采茶切勿使用联苯菊酯等化学农药，建议先分批抢采符合标准的嫩芽，同时每亩插设 20 张黄绿粘虫板；下方附 40 秒插板实操视频供参考。",
-      recommendedVideoId: "vid-leafhopper-board",
-      speechScript:
-        "韦高级农艺师复核回复。看了您上传的照片和片区情况，确诊是茶小绿叶蝉早期危害。临近采茶不要使用化学农药，先把嫩芽分批抢采下来，每亩插二十张黄绿粘虫板，可点开下方四十秒实操视频对照操作。",
-    };
-    onSimulateExpertReply(ticket.id, reply);
-    setSelectedTicket((prev) =>
-      prev && prev.id === ticket.id
-        ? { ...prev, status: "replied", expertReply: reply }
-        : prev
-    );
+  const triggerMockReply = async (ticket: ExpertConsultTicket) => {
+    if (simulatingTicketId === ticket.id) return;
+    setSimulatingTicketId(ticket.id);
+    try {
+      const updated = await onSimulateExpertReply(ticket.id);
+      if (updated) {
+        setSelectedTicket((prev) =>
+          prev && prev.id === ticket.id ? updated : prev
+        );
+      }
+    } finally {
+      setSimulatingTicketId(null);
+    }
   };
 
   return (
     <div className="px-4 pt-4 pb-8 space-y-4 animate-fade-slide-up">
-      {/* Header & Account Identity Card */}
+      {/* Header & Account Card */}
       <div className="space-y-3">
         <div className="px-0.5 flex items-center justify-between gap-2">
           <div>
@@ -120,117 +113,79 @@ export default function RecordsTab({
               我的
             </h2>
             <p className="text-[13px] text-tea-ink-muted mt-0.5">
-              云端农事处方、常驻茶园片区与专家复核
+              本地农事处方、茶园片区与专家求助记录
             </p>
           </div>
-          {currentUser && onRefreshCloud && (
+          {onRefreshCloud && (
             <button
               type="button"
               onClick={onRefreshCloud}
-              className="px-2.5 py-1 rounded-full bg-white border border-tea-ink/12 text-[12px] font-semibold text-tea-deep hover:bg-tea-bud/50 transition"
+              className="px-3 py-1.5 rounded-full bg-white border border-tea-ink/12 text-[13px] font-medium text-tea-deep hover:bg-tea-bud/50 transition-colors duration-150"
             >
-              {cloudLoading ? "同步中…" : "同步云端"}
+              {cloudLoading ? "读取中…" : "刷新记录"}
             </button>
           )}
         </div>
 
-        {/* Unauthenticated Gate inside「我的」 */}
-        {!currentUser ? (
-          <div className="rounded-[20px] bg-white border border-tea-ink/12 p-5 space-y-3.5">
-            <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-[12px] bg-tea-bud text-tea-deep flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <div className="text-[16px] font-semibold text-tea-ink">
-                  登录后开启云端茶园档案
-                </div>
-                <p className="text-[13px] text-tea-ink-muted leading-relaxed">
-                  游客可免登录浏览天气、常见病虫图鉴与症状快查；登录后即可保存拍照处方、管理茶园片区并接收农技专家复核。
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onRequestLogin}
-              className="w-full h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] transition-colors active:scale-[0.99]"
-            >
-              手机号快捷注册 / 登录
-            </button>
-            {onOpenExpertWorkbench && (
-              <button
-                type="button"
-                onClick={onOpenExpertWorkbench}
-                className="w-full text-center text-[13px] font-medium text-tea-ink-muted hover:text-tea-deep pt-0.5 transition-colors"
-              >
-                农技专家 / 植保主审入口
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="rounded-[20px] bg-white border border-tea-ink/10 p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
+        {/* Clean Farmer Identity / Guest Local Profile Card */}
+        <div className="rounded-[20px] bg-white border border-tea-ink/10 p-3.5 flex items-center justify-between gap-3">
+          {currentUser ? (
+            <>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <span className="text-[16px] font-semibold text-tea-ink truncate">
                     {currentUser.nickname}
                   </span>
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-tea-bud text-tea-deep shrink-0">
-                    {currentUser.role === "chief_reviewer"
-                      ? "植保主审专家"
-                      : currentUser.role === "expert"
-                        ? "农技接单专家"
-                        : "实名茶农"}
+                  <span className="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-tea-bud text-tea-deep shrink-0">
+                    茶农档案
                   </span>
                 </div>
-                <div className="text-[12px] text-tea-ink-muted mt-0.5 tabular-nums">
+                <div className="text-[13px] text-tea-ink-muted mt-0.5 tabular-nums">
                   {currentUser.phone
-                    ? `绑定手机：${currentUser.phone}`
-                    : "已关联云端实名账号"}{" "}
-                  · Supabase 云同步已开启
+                    ? `手机号：${currentUser.phone}`
+                    : "已启用独立农事记录"}
                 </div>
               </div>
               {onLogout && (
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="px-2.5 py-1 rounded-lg bg-tea-paper hover:bg-tea-paper-warm text-[12px] font-semibold text-tea-ink-muted shrink-0"
+                  className="px-3 h-9 rounded-[12px] bg-white border border-tea-ink/12 hover:bg-tea-paper text-[13px] font-medium text-tea-ink-muted shrink-0 transition-colors duration-150"
                 >
                   退出
                 </button>
               )}
-            </div>
+            </>
+          ) : (
+            <>
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-tea-ink">
+                  当前茶园本地档案
+                </div>
+                <div className="text-[13px] text-tea-ink-muted mt-0.5">
+                  处方与专家回复已自动持久化保存，刷新页面不丢失
+                </div>
+              </div>
+              {onRequestLogin && (
+                <button
+                  type="button"
+                  onClick={onRequestLogin}
+                  className="px-3 h-9 rounded-[12px] bg-white border border-tea-ink/12 hover:border-tea-deep/40 text-[13px] font-medium text-tea-deep shrink-0 transition-colors duration-150"
+                >
+                  手机号登录
+                </button>
+              )}
+            </>
+          )}
+        </div>
 
-            {onOpenExpertWorkbench && (
-              <button
-                type="button"
-                onClick={onOpenExpertWorkbench}
-                className={`w-full py-2 px-3 rounded-xl text-[12px] font-bold flex items-center justify-between transition ${
-                  currentUser.role !== "farmer"
-                    ? "bg-tea-deep text-white"
-                    : "bg-tea-bud/65 text-tea-deep hover:bg-tea-bud"
-                }`}
-              >
-                <span>
-                  {currentUser.role !== "farmer"
-                    ? "进入农技专家接单 & 待审知识候选池工作台"
-                    : "切换/查看：专家接单与知识候选池审核后台"}
-                </span>
-                <ChevronRight className="w-4 h-4 shrink-0" />
-              </button>
-            )}
-          </div>
-        )}
-
-        {!currentUser ? null : (
-          <>
-        {/* Personal Pending Reminders inside「我的」 */}
+        {/* Personal Pending Reminders */}
         {(pendingRecordsCount > 0 ||
           pendingTicketsCount > 0 ||
           repliedTicketsCount > 0) && (
-          <div className="rounded-[16px] bg-white border border-tea-ink/10 border-l-[3px] border-l-tea-deep px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px]">
+          <div className="rounded-[12px] bg-white border border-tea-ink/10 border-l-[3px] border-l-tea-deep px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px]">
             <div className="min-w-0 text-tea-ink leading-snug">
-              <span className="font-semibold text-tea-deep">待办提醒：</span>
+              <span className="font-semibold text-tea-deep">农事提醒：</span>
               {pendingRecordsCount > 0 && (
                 <span>{pendingRecordsCount} 项处方待执行</span>
               )}
@@ -239,7 +194,7 @@ export default function RecordsTab({
                   <span className="mx-1 text-tea-ink-muted">·</span>
                 )}
               {pendingTicketsCount > 0 && (
-                <span>{pendingTicketsCount} 单待专家看图</span>
+                <span>{pendingTicketsCount} 单待专家回复</span>
               )}
               {pendingTicketsCount === 0 && repliedTicketsCount > 0 && (
                 <span>{repliedTicketsCount} 单专家已复核</span>
@@ -250,20 +205,20 @@ export default function RecordsTab({
               onClick={() =>
                 setFilter(pendingTicketsCount > 0 ? "expert" : "ai")
               }
-              className="text-[12px] font-semibold text-tea-deep shrink-0 hover:underline"
+              className="text-[13px] font-medium text-tea-deep shrink-0 hover:underline"
             >
-              筛选查看
+              筛选
             </button>
           </div>
         )}
 
-        {/* Single Unified Neutral Summary Bar (Replaces 3-colored KPI stat strip) */}
-        <div className="rounded-[16px] bg-white border border-tea-ink/10 grid grid-cols-3 divide-x divide-tea-ink/[0.08] py-3 tabular-nums">
+        {/* Unified Neutral Summary Bar */}
+        <div className="rounded-[20px] bg-white border border-tea-ink/10 grid grid-cols-3 divide-x divide-tea-ink/[0.08] py-3 tabular-nums">
           <div className="text-center px-2">
             <div className="text-[20px] font-semibold text-tea-ink leading-none">
-              {records.length + expertTickets.length}
+              {totalCount}
             </div>
-            <div className="text-[12px] text-tea-ink-muted mt-1.5">
+            <div className="text-[13px] text-tea-ink-muted mt-1.5">
               累计记录
             </div>
           </div>
@@ -271,7 +226,7 @@ export default function RecordsTab({
             <div className="text-[20px] font-semibold text-crimson-alert leading-none">
               {interceptedCount}
             </div>
-            <div className="text-[12px] text-tea-ink-muted mt-1.5">
+            <div className="text-[13px] text-tea-ink-muted mt-1.5">
               农残拦截
             </div>
           </div>
@@ -279,27 +234,30 @@ export default function RecordsTab({
             <div className="text-[20px] font-semibold text-tea-deep leading-none">
               {expertTickets.length}
             </div>
-            <div className="text-[12px] text-tea-ink-muted mt-1.5">
-              专家复核
+            <div className="text-[13px] text-tea-ink-muted mt-1.5">
+              专家求助
             </div>
           </div>
         </div>
 
         {/* Segmented Filter */}
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-[14px] bg-tea-paper-warm border border-tea-ink/[0.08] tabular-nums">
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-[12px] bg-tea-paper-warm border border-tea-ink/[0.08] tabular-nums">
           {[
             {
               key: "all" as const,
-              label: `全部 ${records.length + expertTickets.length}`,
+              label: `全部 ${totalCount}`,
             },
-            { key: "expert" as const, label: `专家复核 ${expertTickets.length}` },
+            {
+              key: "expert" as const,
+              label: `专家求助 ${expertTickets.length}`,
+            },
             { key: "ai" as const, label: `农事处方 ${records.length}` },
           ].map((item) => (
             <button
               key={item.key}
               type="button"
               onClick={() => setFilter(item.key)}
-              className={`h-9 rounded-[10px] text-[13px] font-semibold transition ${
+              className={`h-9 rounded-[12px] text-[13px] font-semibold transition-colors duration-150 ${
                 filter === item.key
                   ? "bg-white text-tea-deep border border-tea-ink/[0.06]"
                   : "text-tea-ink-muted hover:text-tea-ink"
@@ -309,22 +267,39 @@ export default function RecordsTab({
             </button>
           ))}
         </div>
-          </>
-        )}
       </div>
+
+      {/* Empty State when no records and no tickets */}
+      {totalCount === 0 && (
+        <div className="rounded-[20px] bg-white border border-tea-ink/10 p-8 text-center space-y-3">
+          <h3 className="text-[16px] font-semibold text-tea-ink">
+            暂无问诊与求助记录
+          </h3>
+          <p className="text-[14px] text-tea-ink-muted">
+            在「茶园问诊」拍照或选样图生成处方、提交专家求助后，会自动保存在这里。
+          </p>
+          <button
+            type="button"
+            onClick={onStartNewDiagnosis}
+            className="px-5 h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] transition-colors duration-150"
+          >
+            去茶园问诊
+          </button>
+        </div>
+      )}
 
       {/* Expert Consultation Tickets Section */}
       {showExpertList && expertTickets.length > 0 && (
         <div className="space-y-2.5">
           {filter === "all" && (
-            <div className="text-[13px] font-semibold text-tea-ink-muted flex items-center gap-1.5 px-0.5">
-              <UserCheck className="w-3.5 h-3.5 text-tea-deep" />
-              <span>农技专家复核单</span>
-            </div>
+            <h3 className="text-[16px] font-semibold text-tea-ink px-0.5">
+              农技专家求助单
+            </h3>
           )}
 
           {expertTickets.map((ticket) => {
             const isReplied = ticket.status === "replied";
+            const isSimulating = simulatingTicketId === ticket.id;
             const pushedVideo = ticket.expertReply?.recommendedVideoId
               ? VIDEO_TUTORIAL_LIBRARY.find(
                   (v) => v.id === ticket.expertReply?.recommendedVideoId
@@ -334,17 +309,17 @@ export default function RecordsTab({
             return (
               <div
                 key={ticket.id}
-                className="rounded-[18px] bg-white border border-tea-ink/12 overflow-hidden"
+                className="rounded-[20px] bg-white border border-tea-ink/10 overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() => setSelectedTicket(ticket)}
-                  className="w-full p-3.5 text-left space-y-2.5 hover:bg-tea-paper/50 active:bg-tea-paper transition"
+                  className="w-full p-3.5 text-left space-y-2.5 hover:bg-tea-paper/50 active:bg-tea-paper transition-colors duration-150"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+                        className={`inline-flex items-center gap-1 text-[12px] font-medium px-2.5 py-0.5 rounded-full shrink-0 ${
                           isReplied
                             ? "bg-tea-bud text-tea-deep"
                             : "bg-amber-alert-bg text-amber-900"
@@ -355,13 +330,13 @@ export default function RecordsTab({
                         ) : (
                           <Clock className="w-3.5 h-3.5" />
                         )}
-                        <span>{isReplied ? "专家已复核" : "待专家看图"}</span>
+                        <span>{isReplied ? "专家已复核" : "待专家回复"}</span>
                       </span>
                       <span className="text-[13px] font-semibold text-tea-ink truncate">
                         {ticket.expertName}
                       </span>
                     </div>
-                    <span className="text-[12px] text-tea-ink-muted shrink-0 tabular-nums">
+                    <span className="text-[13px] text-tea-ink-muted shrink-0 tabular-nums">
                       {ticket.timestamp}
                     </span>
                   </div>
@@ -370,7 +345,7 @@ export default function RecordsTab({
                     {ticket.mediaImage && (
                       <img
                         src={ticket.mediaImage}
-                        alt="专家复核照片"
+                        alt="求助病叶照片"
                         className="w-16 h-16 rounded-[12px] object-cover shrink-0 border border-tea-ink/10"
                       />
                     )}
@@ -380,7 +355,7 @@ export default function RecordsTab({
                           ? ticket.expertReply.diagnosisConclusion
                           : ticket.questionSummary}
                       </div>
-                      <div className="flex items-center gap-1 text-[12px] text-tea-ink-muted">
+                      <div className="flex items-center gap-1 text-[13px] text-tea-ink-muted">
                         <MapPinned className="w-3.5 h-3.5 text-tea-deep shrink-0" />
                         <span className="truncate">
                           {ticket.regionLabel} · {ticket.plotName}
@@ -397,22 +372,27 @@ export default function RecordsTab({
                     <button
                       type="button"
                       onClick={() => onPlayVideo(pushedVideo)}
-                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-tea-deep hover:underline"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-tea-deep hover:underline"
                     >
                       <PlayCircle className="w-4 h-4 shrink-0" />
-                      <span>播放推荐视频 ({pushedVideo.duration})</span>
+                      <span>实操视频 ({pushedVideo.duration})</span>
                     </button>
                   ) : !isReplied ? (
                     <button
                       type="button"
-                      onClick={() => triggerMockReply(ticket)}
-                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-amber-900 hover:underline"
+                      disabled={isSimulating}
+                      onClick={() => void triggerMockReply(ticket)}
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-amber-900 hover:underline"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>模拟专家回复</span>
+                      <span>
+                        {isSimulating
+                          ? "正在生成回复…"
+                          : "演示：模拟专家接单回复"}
+                      </span>
                     </button>
                   ) : (
-                    <span className="text-[12px] text-tea-ink-muted tabular-nums">
+                    <span className="text-[13px] text-tea-ink-muted tabular-nums">
                       {ticket.expertReply?.repliedAt}
                     </span>
                   )}
@@ -431,120 +411,114 @@ export default function RecordsTab({
         </div>
       )}
 
-      {/* AI Diagnosis Records List */}
-      {showAiList && (
+      {showExpertList && filter === "expert" && expertTickets.length === 0 && totalCount > 0 && (
+        <div className="rounded-[20px] bg-white border border-tea-ink/10 p-6 text-center text-[14px] text-tea-ink-muted">
+          当前暂无专家求助单，可在处方页点击「拿不准？带图问专家」发起求助。
+        </div>
+      )}
+
+      {/* Diagnosis Prescriptions List */}
+      {showAiList && records.length > 0 && (
         <div className="space-y-2.5">
-          {filter === "all" && records.length > 0 && (
-            <div className="text-[13px] font-semibold text-tea-ink-muted px-0.5 pt-1">
+          {filter === "all" && (
+            <h3 className="text-[16px] font-semibold text-tea-ink px-0.5 pt-1">
               农事处方档案
-            </div>
+            </h3>
           )}
 
-          {records.length === 0 ? (
-            <div className="rounded-[20px] bg-white border border-tea-ink/10 p-8 text-center space-y-3">
-              <div className="text-[16px] font-semibold text-tea-ink">
-                暂无问诊记录
-              </div>
-              <p className="text-[13px] text-tea-ink-muted">
-                在「茶园问诊」拍张病叶生成处方后，会自动留存到这里。
-              </p>
-              <button
-                type="button"
-                onClick={onStartNewDiagnosis}
-                className="px-5 h-11 rounded-[12px] bg-tea-deep text-white font-semibold text-[14px]"
+          <div className="space-y-2.5">
+            {records.map((rec) => (
+              <div
+                key={rec.id}
+                className="rounded-[20px] bg-white border border-tea-ink/10 overflow-hidden hover:border-tea-deep/30 transition-colors duration-150"
               >
-                去茶园问诊
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {records.map((rec) => (
-                <div
-                  key={rec.id}
-                  className="rounded-[18px] bg-white border border-tea-ink/10 overflow-hidden hover:border-tea-deep/30 transition"
+                <button
+                  type="button"
+                  onClick={() => setSelectedRecord(rec)}
+                  className="w-full p-3.5 text-left flex items-start gap-3 active:bg-tea-paper/60 transition-colors duration-150"
                 >
+                  {rec.image ? (
+                    <img
+                      src={rec.image}
+                      alt={rec.confirmedName}
+                      className="w-16 h-16 rounded-[12px] object-cover shrink-0 border border-tea-ink/10"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-[12px] bg-tea-bud text-tea-deep flex items-center justify-center shrink-0 border border-tea-ink/10">
+                      <Leaf className="w-6 h-6" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[16px] font-semibold text-tea-ink truncate">
+                        {rec.confirmedName}
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-tea-bamboo shrink-0" />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-[13px] text-tea-ink-muted flex-wrap tabular-nums">
+                      <span className="inline-flex items-center gap-0.5 font-medium text-tea-ink">
+                        <MapPin className="w-3.5 h-3.5 text-tea-deep" />
+                        {rec.regionLabel}
+                        {rec.plotName ? ` · ${rec.plotName}` : ""}
+                      </span>
+                      <span>·</span>
+                      <span>{rec.timestamp}</span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {rec.guardrailTags.map((tag, i) => (
+                        <span
+                          key={i}
+                          className={`text-[12px] font-medium px-2.5 py-0.5 rounded-full ${
+                            tag.tone === "danger"
+                              ? "bg-crimson-alert-bg text-crimson-alert"
+                              : tag.tone === "warning"
+                                ? "bg-amber-alert-bg text-amber-900"
+                                : "bg-tea-bud text-tea-deep"
+                          }`}
+                        >
+                          {tag.label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </button>
+
+                {/* Footer Strip */}
+                <div className="px-3.5 py-2.5 bg-tea-paper/60 border-t border-tea-ink/[0.08] flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => onToggleAdopted(rec.id)}
+                    className={`inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors duration-150 ${
+                      rec.adopted ? "text-tea-deep" : "text-tea-ink-muted"
+                    }`}
+                  >
+                    {rec.adopted ? (
+                      <CheckCircle2 className="w-4 h-4 text-tea-deep" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-tea-bamboo" />
+                    )}
+                    <span>{rec.adopted ? "已按处方执行" : "标记已执行"}</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => setSelectedRecord(rec)}
-                    className="w-full p-3.5 text-left flex items-start gap-3 active:bg-tea-paper/60 transition"
+                    className="text-[13px] font-semibold text-tea-deep hover:underline"
                   >
-                    {rec.image ? (
-                      <img
-                        src={rec.image}
-                        alt={rec.confirmedName}
-                        className="w-16 h-16 rounded-[12px] object-cover shrink-0 border border-tea-ink/10"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-[12px] bg-tea-bud text-tea-deep flex items-center justify-center shrink-0 border border-tea-ink/10">
-                        <Leaf className="w-6 h-6" />
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[16px] font-semibold text-tea-ink truncate">
-                          {rec.confirmedName}
-                        </span>
-                        <ChevronRight className="w-4 h-4 text-tea-bamboo shrink-0" />
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-[12px] text-tea-ink-muted flex-wrap tabular-nums">
-                        <span className="inline-flex items-center gap-0.5 font-medium text-tea-ink">
-                          <MapPin className="w-3.5 h-3.5 text-tea-deep" />
-                          {rec.regionLabel}
-                          {rec.plotName ? ` · ${rec.plotName}` : ""}
-                        </span>
-                        <span>·</span>
-                        <span>{rec.timestamp}</span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5 pt-0.5">
-                        {rec.guardrailTags.map((tag, i) => (
-                          <span
-                            key={i}
-                            className={`text-[12px] font-medium px-2 py-0.5 rounded-md ${
-                              tag.tone === "danger"
-                                ? "bg-crimson-alert-bg text-crimson-alert"
-                                : tag.tone === "warning"
-                                  ? "bg-amber-alert-bg text-amber-900"
-                                  : "bg-tea-bud text-tea-deep"
-                            }`}
-                          >
-                            {tag.label}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    查看处方
                   </button>
-
-                  {/* Footer Strip */}
-                  <div className="px-3.5 py-2.5 bg-tea-paper/60 border-t border-tea-ink/[0.08] flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => onToggleAdopted(rec.id)}
-                      className={`inline-flex items-center gap-1.5 text-[13px] font-medium transition active:scale-95 ${
-                        rec.adopted ? "text-tea-deep" : "text-tea-ink-muted"
-                      }`}
-                    >
-                      {rec.adopted ? (
-                        <CheckCircle2 className="w-4 h-4 text-tea-deep" />
-                      ) : (
-                        <Circle className="w-4 h-4 text-tea-bamboo" />
-                      )}
-                      <span>{rec.adopted ? "已执行" : "标记已执行"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRecord(rec)}
-                      className="text-[13px] font-semibold text-tea-deep hover:underline"
-                    >
-                      查看处方
-                    </button>
-                  </div>
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {showAiList && filter === "ai" && records.length === 0 && totalCount > 0 && (
+        <div className="rounded-[20px] bg-white border border-tea-ink/10 p-6 text-center text-[14px] text-tea-ink-muted">
+          当前暂无农事处方记录，可在「茶园问诊」拍张病叶生成处方。
         </div>
       )}
 
@@ -555,25 +529,26 @@ export default function RecordsTab({
           onClick={() => setSelectedTicket(null)}
           role="dialog"
           aria-modal="true"
-          aria-label="专家复核单详情"
+          aria-label="专家求助单详情"
         >
           <div
-            className="w-full max-w-[430px] max-h-[88vh] bg-white rounded-t-[24px] sm:rounded-[24px] shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-[430px] max-h-[88vh] bg-white rounded-t-[20px] sm:rounded-[20px] border border-tea-ink/12 flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Header: Direct h3 first */}
             <div className="px-4 pt-4 pb-3 bg-white border-b border-tea-ink/[0.08] flex items-center justify-between gap-2 shrink-0">
-              <div>
-                <div className="text-[12px] text-tea-ink-muted">
-                  {selectedTicket.regionLabel} · {selectedTicket.plotName}
-                </div>
-                <h3 className="text-[18px] font-bold text-tea-ink font-serif mt-0.5">
-                  农技专家复核单
+              <div className="min-w-0">
+                <h3 className="text-[18px] font-bold text-tea-ink font-serif">
+                  农技专家求助单
                 </h3>
+                <p className="text-[13px] text-tea-ink-muted mt-0.5 truncate">
+                  {selectedTicket.regionLabel} · {selectedTicket.plotName}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTicket(null)}
-                aria-label="关闭专家复核单"
+                aria-label="关闭专家求助单"
                 className="w-9 h-9 rounded-full bg-tea-paper text-tea-ink flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
@@ -581,10 +556,13 @@ export default function RecordsTab({
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 no-scrollbar">
-              {/* Submitted Context (Flat hairline section) */}
+              {/* Submitted Context */}
               <div className="space-y-2.5 pb-4 border-b border-tea-ink/[0.08]">
-                <div className="text-[13px] font-semibold text-tea-ink-muted">
+                <div className="text-[13px] font-semibold text-tea-ink-muted tabular-nums">
                   提交资料 · {selectedTicket.timestamp}
+                  {selectedTicket.harvestLabel
+                    ? ` · 距采茶 ${selectedTicket.harvestLabel}`
+                    : ""}
                 </div>
                 {selectedTicket.mediaVideoUrl ? (
                   <video
@@ -603,10 +581,10 @@ export default function RecordsTab({
                 <p className="text-[14px] text-tea-ink leading-relaxed">
                   {selectedTicket.questionSummary}
                 </p>
-                <div className="flex flex-wrap gap-2 text-[12px] text-tea-ink-muted">
+                <div className="flex flex-wrap gap-2 text-[13px] text-tea-ink-muted">
                   <span>片区：{selectedTicket.plotName}</span>
                   <span>·</span>
-                  <span>气象：{selectedTicket.weatherNote}</span>
+                  <span>天气：{selectedTicket.weatherNote}</span>
                 </div>
               </div>
 
@@ -616,10 +594,10 @@ export default function RecordsTab({
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="text-[15px] font-semibold text-tea-ink">
+                      <div className="text-[16px] font-semibold text-tea-ink">
                         {selectedTicket.expertName}
                       </div>
-                      <div className="text-[12px] text-tea-ink-muted">
+                      <div className="text-[13px] text-tea-ink-muted tabular-nums">
                         {selectedTicket.expertTitle} ·{" "}
                         {selectedTicket.expertReply.repliedAt}
                       </div>
@@ -648,9 +626,9 @@ export default function RecordsTab({
                       <button
                         type="button"
                         onClick={() => onPlayVideo(vid)}
-                        className="w-full rounded-[14px] bg-tea-paper border border-tea-ink/12 p-2.5 flex items-center gap-3 text-left active:scale-[0.99] transition"
+                        className="w-full rounded-[12px] bg-tea-paper border border-tea-ink/12 p-2.5 flex items-center gap-3 text-left transition-colors duration-150"
                       >
-                        <div className="relative w-20 h-14 rounded-[10px] overflow-hidden bg-black shrink-0">
+                        <div className="relative w-20 h-14 rounded-[12px] overflow-hidden bg-black shrink-0">
                           <img
                             src={vid.poster}
                             alt={vid.title}
@@ -659,7 +637,7 @@ export default function RecordsTab({
                           <PlayCircle className="w-7 h-7 text-white absolute inset-0 m-auto" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[12px] font-medium text-tea-deep">
+                          <div className="text-[13px] font-medium text-tea-deep">
                             专家推荐实操视频 · {vid.duration}
                           </div>
                           <div className="text-[14px] font-semibold text-tea-ink leading-snug mt-0.5">
@@ -671,20 +649,25 @@ export default function RecordsTab({
                   })()}
                 </div>
               ) : (
-                <div className="rounded-[14px] bg-amber-alert-bg/60 border-l-[3px] border-l-amber-alert p-4 space-y-2.5">
+                <div className="rounded-[12px] bg-amber-alert-bg/60 border-l-[3px] border-l-amber-alert p-4 space-y-3">
                   <div className="text-[14px] font-semibold text-amber-950">
-                    已派单至 {selectedTicket.expertName}，等待人工看图复核
+                    已派发至 {selectedTicket.expertName}，等待人工看图复核
                   </div>
                   <p className="text-[13px] text-amber-900">
-                    回复后将同步展示复核结论与配套实操视频。
+                    点击下方按钮可立即生成针对当前病虫与采茶天数的专家复核建议。
                   </p>
                   <button
                     type="button"
-                    onClick={() => triggerMockReply(selectedTicket)}
-                    className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[10px] bg-tea-deep text-white font-semibold text-[13px]"
+                    disabled={simulatingTicketId === selectedTicket.id}
+                    onClick={() => void triggerMockReply(selectedTicket)}
+                    className="w-full h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors duration-150"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>模拟专家复核回复</span>
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>
+                      {simulatingTicketId === selectedTicket.id
+                        ? "正在生成专家回复…"
+                        : "演示：模拟专家接单回复"}
+                    </span>
                   </button>
                 </div>
               )}
@@ -694,7 +677,11 @@ export default function RecordsTab({
               <button
                 type="button"
                 onClick={() => setSelectedTicket(null)}
-                className="w-full h-11 rounded-[12px] bg-tea-deep text-white font-semibold text-[15px]"
+                className={`w-full h-11 rounded-[12px] font-semibold text-[14px] transition-colors duration-150 ${
+                  selectedTicket.status === "replied"
+                    ? "bg-tea-deep hover:bg-tea-deep-hover text-white"
+                    : "bg-white hover:bg-tea-paper border border-tea-ink/12 text-tea-ink"
+                }`}
               >
                 关闭
               </button>
@@ -703,36 +690,37 @@ export default function RecordsTab({
         </div>
       )}
 
-      {/* ==================== AI HISTORY DETAIL DRAWER (De-nested) ==================== */}
+      {/* ==================== PRESCRIPTION DETAIL DRAWER ==================== */}
       {selectedRecord && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 animate-fade-slide-up"
           onClick={() => setSelectedRecord(null)}
           role="dialog"
           aria-modal="true"
-          aria-label="历史处方回看"
+          aria-label="农事处方详情"
         >
           <div
-            className="w-full max-w-[430px] max-h-[88vh] bg-white rounded-t-[24px] sm:rounded-[24px] shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-[430px] max-h-[88vh] bg-white rounded-t-[20px] sm:rounded-[20px] border border-tea-ink/12 flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Header: Direct h3 first */}
             <div className="px-4 pt-4 pb-3 bg-white border-b border-tea-ink/[0.08] flex items-center justify-between gap-2 shrink-0">
-              <div>
-                <div className="text-[12px] text-tea-ink-muted">
+              <div className="min-w-0">
+                <h3 className="text-[18px] font-bold text-tea-ink font-serif">
+                  {selectedRecord.confirmedName} · 农事处方
+                </h3>
+                <p className="text-[13px] text-tea-ink-muted mt-0.5 truncate tabular-nums">
                   {selectedRecord.regionLabel}
                   {selectedRecord.plotName
                     ? ` · ${selectedRecord.plotName}`
                     : ""}{" "}
                   · {selectedRecord.timestamp}
-                </div>
-                <h3 className="text-[18px] font-bold text-tea-ink font-serif mt-0.5">
-                  {selectedRecord.confirmedName} · 农事处方
-                </h3>
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                aria-label="关闭历史回看"
+                aria-label="关闭处方详情"
                 className="w-9 h-9 rounded-full bg-tea-paper text-tea-ink flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
@@ -755,14 +743,14 @@ export default function RecordsTab({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <div className="text-[13px] font-medium text-tea-ink">
+                    <div className="text-[14px] font-medium text-tea-ink">
                       距采茶 {selectedRecord.harvestLabel}
                     </div>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {selectedRecord.visualTags.map((t) => (
                         <span
                           key={t}
-                          className="text-[12px] font-medium px-2 py-0.5 rounded bg-tea-bud text-tea-deep"
+                          className="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-tea-bud text-tea-deep"
                         >
                           {t}
                         </span>
@@ -798,7 +786,7 @@ export default function RecordsTab({
                     <div className="font-semibold">
                       {selectedRecord.report.pesticideGuardrail.title}
                     </div>
-                    <p className="mt-0.5 opacity-90">
+                    <p className="mt-0.5">
                       {selectedRecord.report.pesticideGuardrail.message}
                     </p>
                   </div>
@@ -811,7 +799,7 @@ export default function RecordsTab({
                       <div className="font-semibold">
                         {selectedRecord.report.weatherGuardrail.title}
                       </div>
-                      <p className="mt-0.5 opacity-90">
+                      <p className="mt-0.5">
                         {selectedRecord.report.weatherGuardrail.message}
                       </p>
                     </div>
@@ -829,8 +817,8 @@ export default function RecordsTab({
                     <span
                       className={`w-6 h-6 rounded-full text-[12px] font-semibold flex items-center justify-center shrink-0 mt-0.5 tabular-nums ${
                         step.isWarning
-                          ? "bg-crimson-alert text-white"
-                          : "bg-tea-deep text-white"
+                          ? "bg-crimson-alert-bg text-crimson-alert"
+                          : "bg-tea-bud text-tea-deep"
                       }`}
                     >
                       {step.stepNumber}
@@ -838,7 +826,7 @@ export default function RecordsTab({
                     <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`text-[12px] font-semibold ${
+                          className={`text-[13px] font-semibold ${
                             step.isWarning
                               ? "text-crimson-alert"
                               : "text-tea-deep"
@@ -846,7 +834,7 @@ export default function RecordsTab({
                         >
                           {step.timingTag}
                         </span>
-                        <span className="text-[15px] font-semibold text-tea-ink">
+                        <span className="text-[14px] font-semibold text-tea-ink">
                           {step.title}
                         </span>
                       </div>
@@ -868,7 +856,7 @@ export default function RecordsTab({
                     setSelectedRecord(null);
                     onOpenPestDetail(id);
                   }}
-                  className="flex-1 h-11 rounded-[12px] bg-white border border-tea-ink/12 text-tea-ink font-semibold text-[14px] flex items-center justify-center gap-1.5"
+                  className="flex-1 h-11 rounded-[12px] bg-white border border-tea-ink/12 text-tea-ink font-medium text-[14px] flex items-center justify-center gap-1.5"
                 >
                   <BookOpen className="w-4 h-4 text-tea-deep" />
                   <span>查看病虫图鉴</span>
@@ -877,7 +865,7 @@ export default function RecordsTab({
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="flex-1 h-11 rounded-[12px] bg-tea-deep text-white font-semibold text-[14px]"
+                className="flex-1 h-11 rounded-[12px] bg-tea-deep hover:bg-tea-deep-hover text-white font-semibold text-[14px] transition-colors duration-150"
               >
                 关闭
               </button>

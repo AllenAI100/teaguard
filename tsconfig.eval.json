@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": ".eval-build",
+    "declaration": false,
+    "isolatedModules": false,
+    "plugins": []
+  },
+  "include": [
+    "src/lib/sagWikiEngine.ts",
+    "src/lib/decisionEngine.ts",
+    "src/data/guangxiData.ts",
+    "src/types/tea.ts",
+    "src/data/generated/kb-bundle.json"
+  ]
+}

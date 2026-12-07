@@ -1,0 +1,647 @@
+[
+  {
+    "agent_id": "ban-acephate",
+    "standard_name": "乙酰甲胺磷",
+    "aliases": [
+      "高灭磷",
+      "甲胺磷"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "水溶性高残留有机磷，极易在茶芽富集超标，国家明令茶树禁用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "严禁在茶树上使用。",
+    "standard_ref": "农业农村部禁限用农药公告 & GB 2763-2026"
+  },
+  {
+    "agent_id": "ban-aldicarb",
+    "standard_name": "涕灭威",
+    "aliases": [
+      "铁灭克"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "剧毒氨基甲酸酯类农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁用于茶园。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "国家全面禁售禁用，严禁在茶园使用。",
+    "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+  },
+  {
+    "agent_id": "ban-carbofuran",
+    "standard_name": "克百威",
+    "aliases": [
+      "呋喃丹"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "剧毒氨基甲酸酯类农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁用于茶园土壤处理或喷雾。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "国家全面禁售禁用，严禁在茶园使用。",
+    "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+  },
+  {
+    "agent_id": "ban-chlorpyrifos-tea",
+    "standard_name": "毒死蜱",
+    "aliases": [
+      "乐斯本"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "茶叶水浸出率与农残超标高风险品种，茶叶生产严禁使用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "茶园严禁喷施毒死蜱。",
+    "standard_ref": "茶叶绿色防控禁限用规范"
+  },
+  {
+    "agent_id": "ban-dicofol",
+    "standard_name": "三氯杀螨醇",
+    "aliases": [
+      "开乐散"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "含滴滴涕杂质残留，国家早在茶树上全面禁用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "严禁在茶树上使用。",
+    "standard_ref": "农业农村部禁限用农药公告"
+  },
+  {
+    "agent_id": "ban-endosulfan",
+    "standard_name": "硫丹",
+    "aliases": [
+      "赛丹"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "持久性有机污染物，国家已全面禁止使用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "全面禁用。",
+    "standard_ref": "农业农村部第2552号公告"
+  },
+  {
+    "agent_id": "ban-fenvalerate",
+    "standard_name": "氰戊菊酯",
+    "aliases": [
+      "来福灵",
+      "速灭杀丁"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "农业农村部明令禁止在茶树上使用，脂溶性强、茶叶农残检出率极高，出口与内销抽检零容忍。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "严禁在茶园任何时期使用。",
+    "standard_ref": "农业农村部禁限用农药公告"
+  },
+  {
+    "agent_id": "ban-fipronil",
+    "standard_name": "氟虫腈",
+    "aliases": [
+      "锐劲特"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "对蜜蜂及水生生物剧毒且代谢物残留期极长，禁止在茶树上使用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "严禁在茶树上使用。",
+    "standard_ref": "农业农村部第1157号公告"
+  },
+  {
+    "agent_id": "ban-isocarbophos",
+    "standard_name": "水胺硫磷",
+    "aliases": [
+      "胺丙畏"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "高毒有机磷农药，国家明令禁止在茶树及所有农作物上使用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "全面禁用违禁农药。",
+    "standard_ref": "农业农村部禁限用农药公告"
+  },
+  {
+    "agent_id": "ban-methomyl",
+    "standard_name": "灭多威",
+    "aliases": [
+      "万灵"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "高毒氨基甲酸酯类农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁在茶树上使用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "国家全面禁售禁用，严禁在茶园使用。",
+    "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+  },
+  {
+    "agent_id": "ban-omethoate",
+    "standard_name": "氧乐果",
+    "aliases": [
+      "氧化乐果",
+      "乐果"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "高毒内吸有机磷农药，依据农业农村部公告第736号自2026年6月1日起全面禁止销售和使用，严禁在茶树上使用。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "国家全面禁售禁用，严禁在茶树上使用。",
+    "standard_ref": "农业农村部公告第736号 & GB 2763-2026"
+  },
+  {
+    "agent_id": "ban-paraquat-glyphosate",
+    "standard_name": "草甘膦直喷茶蓬/百草枯",
+    "aliases": [
+      "百草枯",
+      "克无踪",
+      "草甘膦喷茶树",
+      "草甘膦打茶"
+    ],
+    "agent_category": "banned",
+    "is_banned_on_tea": true,
+    "ban_reason": "百草枯已全面禁用；草甘膦具有强内吸传导药害与茶叶草甘膦残留风险，严禁喷及茶蓬枝叶。",
+    "phi_days": null,
+    "max_uses_per_season": null,
+    "dilution_ratio": null,
+    "bucket_15l_ml": null,
+    "sunlight_sensitive": false,
+    "target_pests": [],
+    "application_note": "茶行控草优先采用人工割草、防草布或覆草，严禁除草剂雾滴飘移至茶树。",
+    "standard_ref": "GB 2763-2026 茶叶草甘膦限量控制规范"
+  },
+  {
+    "agent_id": "bio-aschersonia",
+    "standard_name": "韦伯虫座孢菌",
+    "aliases": [
+      "粉虱真菌"
+    ],
+    "agent_category": "microbial",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 0,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "500倍菌液",
+    "bucket_15l_ml": "15升桶兑 30毫升",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "spiny-whitefly",
+      "sooty-mold"
+    ],
+    "application_note": "黑刺粉虱专化寄生真菌（兼断茶煤病蜜露虫源），梅雨高湿季喷透中下部叶背，安全间隔期0天，严禁混配杀菌剂。",
+    "standard_ref": "南方茶区生物防治规程"
+  },
+  {
+    "agent_id": "bio-bacillus-subtilis",
+    "standard_name": "1000亿芽孢/克 枯草芽孢杆菌",
+    "aliases": [
+      "枯草芽孢杆菌"
+    ],
+    "agent_category": "microbial",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 0,
+    "max_uses_per_season": 3,
+    "dilution_ratio": "600-800倍液",
+    "bucket_15l_ml": "15升桶兑 20-25克",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "blister-blight",
+      "anthracnose",
+      "white-scab",
+      "sooty-mold"
+    ],
+    "application_note": "活体有益细菌，安全间隔期0天；必须在阴天或傍晚16:30后喷施，严禁与杀菌剂及铜制剂同桶混用。",
+    "standard_ref": "NY/T 393 绿色食品茶叶准则"
+  },
+  {
+    "agent_id": "bio-beauveria",
+    "standard_name": "球孢白僵菌可湿性粉剂",
+    "aliases": [
+      "白僵菌"
+    ],
+    "agent_category": "microbial",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 0,
+    "max_uses_per_season": 3,
+    "dilution_ratio": "300-500倍液",
+    "bucket_15l_ml": "15升桶兑 30-40克",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "leafhopper",
+      "tea-leaf-beetle",
+      "tea-thrips"
+    ],
+    "application_note": "昆虫病原真菌，高湿天气（湿度>80%）防效最佳，安全间隔期0天；严禁与任何化学杀菌剂混用。",
+    "standard_ref": "全国茶园绿色防控主推技术"
+  },
+  {
+    "agent_id": "bio-bt",
+    "standard_name": "苏云金杆菌 (Bt)",
+    "aliases": [
+      "苏云金杆菌",
+      "Bt乳剂",
+      "Bt"
+    ],
+    "agent_category": "microbial",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 0,
+    "max_uses_per_season": 3,
+    "dilution_ratio": "500-800倍液",
+    "bucket_15l_ml": "15升桶兑 25-30毫升",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "tea-geometrid",
+      "tea-tussock-moth"
+    ],
+    "application_note": "针对鳞翅目低龄幼虫（1-2龄期）胃毒见效，安全间隔期0天；傍晚施药，禁混碱性农药。",
+    "standard_ref": "NY/T 绿色食品茶叶准则"
+  },
+  {
+    "agent_id": "bio-eonpv",
+    "standard_name": "茶尺蠖核型多角体病毒 (EoNPV)",
+    "aliases": [
+      "茶尺蠖病毒",
+      "茶毛虫病毒"
+    ],
+    "agent_category": "microbial",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 0,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "1000倍液",
+    "bucket_15l_ml": "15升桶兑 15毫升",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "tea-geometrid",
+      "tea-tussock-moth"
+    ],
+    "application_note": "专一性昆虫病毒，在第1、2、5、6代1-2龄幼虫期傍晚喷雾，持效长且不伤天敌，安全间隔期0天。",
+    "standard_ref": "中国农科院茶叶研究所规程"
+  },
+  {
+    "agent_id": "bot-azadirachtin",
+    "standard_name": "0.3% 印楝素乳油",
+    "aliases": [
+      "印楝素"
+    ],
+    "agent_category": "botanical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 3,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "800-1000倍液",
+    "bucket_15l_ml": "15升桶兑 15-18毫升",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "leafhopper",
+      "tea-thrips",
+      "green-mirid-bug"
+    ],
+    "application_note": "植物源拒食生长调节剂，安全间隔期3天；见光易分解，务必傍晚打透叶背。",
+    "standard_ref": "GB 2763-2026 & 有机/绿色茶园参考名录"
+  },
+  {
+    "agent_id": "bio-ningnanmycin",
+    "standard_name": "2% 宁南霉素水剂",
+    "aliases": [
+      "宁南霉素"
+    ],
+    "agent_category": "botanical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 5,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "800-1000倍液",
+    "bucket_15l_ml": "15升桶兑 15-18毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "blister-blight",
+      "white-scab",
+      "anthracnose"
+    ],
+    "application_note": "农用抗生素类生物杀菌剂，防治茶饼病、白星病与炭疽病，安全间隔期5天，禁混碱性药剂。",
+    "standard_ref": "GB 2763-2026 & 茶叶病害绿色防控规程"
+  },
+  {
+    "agent_id": "bot-matrine",
+    "standard_name": "0.5% 苦参碱水剂",
+    "aliases": [
+      "苦参碱"
+    ],
+    "agent_category": "botanical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 5,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "800-1000倍液",
+    "bucket_15l_ml": "15升桶兑 18-20毫升（约两瓶盖）",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "leafhopper",
+      "spiny-whitefly",
+      "green-mirid-bug",
+      "sooty-mold",
+      "tea-tussock-moth"
+    ],
+    "application_note": "植物源杀虫剂，安全间隔期5天（采前3天内不可用）；严禁与石硫合剂等强碱性药剂混用。",
+    "standard_ref": "GB 2763-2026 茶叶登记参数"
+  },
+  {
+    "agent_id": "bot-spinetoram",
+    "standard_name": "60g/L 乙基多杀菌素悬浮剂",
+    "aliases": [
+      "乙基多杀菌素",
+      "艾绿士"
+    ],
+    "agent_category": "botanical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 5,
+    "max_uses_per_season": 1,
+    "dilution_ratio": "1500-2000倍液",
+    "bucket_15l_ml": "15升桶兑 8-10毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "tea-thrips"
+    ],
+    "application_note": "微生物发酵衍生药剂，防治茶黄蓟马速效，安全间隔期5天，每季最多使用1次防抗药性。",
+    "standard_ref": "GB 2763-2026 茶叶登记参数"
+  },
+  {
+    "agent_id": "bot-veratrine",
+    "standard_name": "0.5% 藜芦碱可溶液剂",
+    "aliases": [
+      "藜芦碱"
+    ],
+    "agent_category": "botanical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 5,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "800倍液",
+    "bucket_15l_ml": "15升桶兑 18毫升",
+    "sunlight_sensitive": true,
+    "target_pests": [
+      "orange-mite",
+      "leafhopper",
+      "tea-leaf-beetle"
+    ],
+    "application_note": "植物源触杀胃毒剂，对茶橙瘿螨、叶蝉及叶甲有效，安全间隔期5天，傍晚均匀喷湿叶背。",
+    "standard_ref": "GB 2763-2026 & 茶叶绿色防控推荐目录"
+  },
+  {
+    "agent_id": "chem-bifenthrin",
+    "standard_name": "10% 联苯菊酯水乳剂",
+    "aliases": [
+      "联苯菊酯",
+      "天王星"
+    ],
+    "agent_category": "chemical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 10,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "1500-2000倍液",
+    "bucket_15l_ml": "15升桶兑 8-10毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "leafhopper",
+      "tea-geometrid",
+      "tea-tussock-moth",
+      "spiny-whitefly",
+      "green-mirid-bug",
+      "tea-leaf-beetle"
+    ],
+    "application_note": "优先选水乳剂/悬浮剂（少用乳油），安全间隔期严格执行10天；距采茶不足10天严禁使用。",
+    "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+  },
+  {
+    "agent_id": "chem-pyraclostrobin",
+    "standard_name": "25% 吡唑醚菌酯悬浮剂",
+    "aliases": [
+      "吡唑醚菌酯",
+      "凯润"
+    ],
+    "agent_category": "chemical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 10,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "1500倍液",
+    "bucket_15l_ml": "15升桶兑 10毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "blister-blight",
+      "anthracnose",
+      "white-scab"
+    ],
+    "application_note": "保护兼治疗性杀菌剂，安全间隔期严格执行10天；采茶期（7天内）严禁使用。",
+    "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+  },
+  {
+    "agent_id": "chem-chlorfenapyr",
+    "standard_name": "10% 虫螨腈悬浮剂",
+    "aliases": [
+      "虫螨腈",
+      "除尽"
+    ],
+    "agent_category": "chemical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 14,
+    "max_uses_per_season": 1,
+    "dilution_ratio": "1500倍液",
+    "bucket_15l_ml": "15升桶兑 10毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "leafhopper",
+      "tea-thrips",
+      "tea-geometrid"
+    ],
+    "application_note": "安全间隔期长达14天，每季最多使用1次；采茶前14天内绝对禁用。",
+    "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+  },
+  {
+    "agent_id": "chem-difenoconazole",
+    "standard_name": "10% 苯醚甲环唑水分散粒剂",
+    "aliases": [
+      "苯醚甲环唑",
+      "世高"
+    ],
+    "agent_category": "chemical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 14,
+    "max_uses_per_season": 2,
+    "dilution_ratio": "1500倍液",
+    "bucket_15l_ml": "15升桶兑 10克",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "anthracnose",
+      "white-scab"
+    ],
+    "application_note": "内吸三唑类杀菌剂，安全间隔期14天；春茶密集采摘期禁用，优先留作夏秋留养期或封园前使用。",
+    "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+  },
+  {
+    "agent_id": "chem-pyridaben",
+    "standard_name": "15% 哒螨灵水乳剂",
+    "aliases": [
+      "哒螨灵"
+    ],
+    "agent_category": "chemical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 14,
+    "max_uses_per_season": 1,
+    "dilution_ratio": "1500-2000倍液",
+    "bucket_15l_ml": "15升桶兑 8-10毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "orange-mite"
+    ],
+    "application_note": "触杀型杀螨剂，安全间隔期14天（欧盟出口茶园慎用），必须打透叶背与叶面。",
+    "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+  },
+  {
+    "agent_id": "chem-spirodiclofen",
+    "standard_name": "24% 螺螨酯悬浮剂",
+    "aliases": [
+      "螺螨酯",
+      "螨危"
+    ],
+    "agent_category": "chemical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 14,
+    "max_uses_per_season": 1,
+    "dilution_ratio": "2500-3000倍液",
+    "bucket_15l_ml": "15升桶兑 5-6毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "orange-mite"
+    ],
+    "application_note": "抑制螨卵与幼若螨，持效长但见效慢，安全间隔期14天，采茶临近期严禁使用。",
+    "standard_ref": "GB 2763-2026 茶叶最大残留限量标准"
+  },
+  {
+    "agent_id": "chem-buprofezin",
+    "standard_name": "25% 噻嗪酮可湿性粉剂（非采茶期）",
+    "aliases": [
+      "噻嗪酮",
+      "扑虱灵"
+    ],
+    "agent_category": "chemical",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 21,
+    "max_uses_per_season": 1,
+    "dilution_ratio": "1000-1500倍液",
+    "bucket_15l_ml": "15升桶兑 10-12克",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "spiny-whitefly"
+    ],
+    "application_note": "昆虫几丁质合成抑制剂，残留期长，仅限非采茶封园期防治黑刺粉虱低龄若虫，安全间隔期≥21天（出口茶园禁用）。",
+    "standard_ref": "GB 2763-2026 & 茶叶农残风险管控规程"
+  },
+  {
+    "agent_id": "min-mineral-oil",
+    "standard_name": "99% 矿物油乳油（非采茶期）",
+    "aliases": [
+      "矿物油",
+      "绿颖"
+    ],
+    "agent_category": "mineral",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 21,
+    "max_uses_per_season": 1,
+    "dilution_ratio": "150-200倍液",
+    "bucket_15l_ml": "15升桶兑 75-100毫升",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "orange-mite",
+      "spiny-whitefly",
+      "sooty-mold"
+    ],
+    "application_note": "物理窒息杀螨杀介壳并辅助清煤，仅限非采茶期且气温低于30℃使用；与石硫合剂及硫磺制剂必须间隔20天以上防烧叶。",
+    "standard_ref": "茶园冬季清园技术规范"
+  },
+  {
+    "agent_id": "min-lime-sulfur",
+    "standard_name": "29% 石硫合剂水剂（封园专用）",
+    "aliases": [
+      "石硫合剂"
+    ],
+    "agent_category": "mineral",
+    "is_banned_on_tea": false,
+    "ban_reason": null,
+    "phi_days": 30,
+    "max_uses_per_season": 1,
+    "dilution_ratio": "150-200倍液（封园期）",
+    "bucket_15l_ml": "15升桶兑 80-100毫升（仅限秋冬封园）",
+    "sunlight_sensitive": false,
+    "target_pests": [
+      "orange-mite",
+      "sooty-mold",
+      "anthracnose"
+    ],
+    "application_note": "强碱性矿物源清园剂，仅限秋茶结束后休眠期（气温4-15℃）封园使用！采茶季严禁使用，且与其它农药须间隔15-20天。",
+    "standard_ref": "茶园秋冬封园清园技术规程"
+  }
+]
