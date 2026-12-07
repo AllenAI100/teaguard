@@ -26,3 +26,11 @@ pnpm-debug.log*
 # IDE
 .vscode/
 .idea/
+.eval-build/
+
+# Local demo state
+data/demo-store.json
+data/demo-store.json.*
+
+# Local presentation slides (not part of open-source repo)
+docs/*.pptx

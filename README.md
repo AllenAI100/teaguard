@@ -1,141 +1,190 @@
 # 茶园卫士 · TeaGuard
 
-> **懂茶山，守红线，护一杯无农残放心茶。**  
-> 面向广西及南方茶区一线茶农（兼顾中老年适老化体验）的病虫害智能诊断与农事决策助手（Web App MVP · `v0.1.0`）。
-
 <p align="center">
   <img src="./public/images/teaguard_logo_framed_one_bud_one_leaf.jpg" alt="茶园卫士 TeaGuard Logo" width="96" />
 </p>
 
-## 产品预览（v0.1.0）
+<p align="center">
+  <strong>懂茶山，守红线，护一杯无农残放心茶。</strong><br />
+  一套使用 <strong>Antigravity + Google Stitch</strong> 从 0 到 1 构建的高品质移动端全栈 AI 实战开源范本
+</p>
 
 <p align="center">
-  <img src="./docs/images/preview-v0.1.jpg" alt="茶园卫士 TeaGuard v0.1.0 移动端预览" width="360" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D5A27.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16-1B261B.svg" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-2D5A27.svg" alt="React 19" />
+  <img src="https://img.shields.io/badge/Workflow-Antigravity%20%2B%20Stitch-2D5A27.svg" alt="Antigravity + Stitch" />
+  <a href="./docs/VIDEO-GUIDE.md"><img src="https://img.shields.io/badge/Tutorial-YouTube%20%26%20X%20%E4%BC%B4%E5%AD%A6%E5%9C%B0%E5%9B%BE-D97706.svg" alt="Video & X Guide" /></a>
 </p>
 
 ---
 
-## 核心定位与设计理念
+## 为什么开源这个项目？
 
-茶农在茶园遇到病虫害时，最怕的不是“找不到药”，而是**误判病虫害、雨前白打药、采茶前误用长残留农药导致鲜叶农残超标**。  
-**茶园卫士（TeaGuard）** 通过 **「拍照/语音上传 → 视觉初诊与启发式追问 → 农残与气象双护栏校验 → 大白话 1-2-3 行动清单」** 的闭环，帮茶农把好科学用药与无农残安全关。
+很多新手在用 AI 写产品时，容易做出千篇一律、充满“AI 塑料感”的粗糙界面，或是把所有业务逻辑全赌在大模型自由发挥上，一到真实场景就翻车。
 
-### 视觉与适老化设计
-- **新中式茶园风**：茶山深绿（`#2D5A27`）、嫩芽浅绿（`#E8F3E8`）、宣纸米白（`#FAF9F6`），安全预警使用高对比警示红与琥珀黄标签。
-- **品牌标识**：采用符合茶学形态的 **「一芽一叶 · 经典徽章双线盾」** 主标（另备「青岭茶印」用于后续无农残放心茶包装溯源）。
-- **开源字体**：全站集成开源免费的 **霞鹜文楷（LXGW WenKai，SIL OFL 1.1）**，字形温润舒展、易读性强。
-- **移动端优先**：桌面端居中呈现 `430px` 手机视口容器，大字号、宽热区、固定底部三栏导航。
+**TeaGuard（茶园卫士）** 不仅是一款面向一线茶农的病虫害多模态诊断与农残双护栏应用，更是一份**完整保留了设计系统、AI 规则、Skills、渐进式 PRD、Git 版本演进史与离线安全评测**的开源工程范本：
+
+- **告别“AI 味”的完整设计资产**：内置 [.stitch/DESIGN.md](./.stitch/DESIGN.md)、8 屏双向同步映射表 [.stitch/manifest.json](./.stitch/manifest.json) 与严苛的 UI 铁律 [.agents/rules/ui-system.md](./.agents/rules/ui-system.md)。
+- **AI 理解 + 确定性安全护栏**：大模型负责视觉初诊与口语理解，采茶前农残红线、违禁药拦截、混配禁忌与 48h 降雨护栏全部由**确定性规则引擎**硬性兜底，并配有全自动离线安全评测套件（`npm run eval:offline`）。
+- **零门槛 30 秒跑起来**：默认开启本地零配置演示模式（内置预编译知识包 `kb-bundle.json` 与本地持久化 `demoStore`），**无需申请任何 API Key 或配置数据库**即可体验完整业务流。
+- **跟着教程一步步复刻**：提供完整的 [YouTube 视频 & X 长文伴学地图](./docs/VIDEO-GUIDE.md)，对应仓库从 `v0.1.0` 到 `v0.4.0+` 的真实 Git 演进记录。
 
 ---
 
-## v0.1.0 核心功能模块
+## 30 秒零配置快速体验
 
-### 1. 顶部产区与实时气象态（[TopStatusBar.tsx](./src/components/TopStatusBar.tsx)）
-- **广西核心产区切换**：支持 `广西·三江县`（默认）、`广西·昭平县`、`广西·凌云县`、`广西·横州市` 快速切换。
-- **农事气象胶囊**：实时联动产区天气状态（如三江县默认显示 `明日中雨 · 降雨概率 75% · 不宜喷药`；切换至凌云县可体验晴好可作业态），点击可展开温湿度及 48 小时喷雾建议。
+环境要求：Node.js `>= 20`
 
-### 2. Tab 1：茶园问诊（[DiagnosisTab.tsx](./src/components/DiagnosisTab.tsx)）
-- **多模态入口**：
-  - **拍照 / 上传病叶照片**：支持本地选图即时预览并进入智能问诊流；
-  - **按住说话描述症状**：内置语音录入声波动画与模拟口述转写，支持一键进入问诊；
-  - **双快捷演示入口**：
-    - `演示场景 A：嫩叶焦边发黄`（茶小绿叶蝉 vs 旱害追问 + 临近采茶农残红线拦截）
-    - `演示场景 B：叶背有白粉鼓包`（茶饼病 vs 茶白星病鉴别 + 明日降雨暂缓打药提醒）
-- **三步渐进式卡片流**：
-  1. **Step 1 视觉初诊**：展示病叶缩略图（支持点击放大）、AI 视觉特征标签与置信度提示。
-  2. **Step 2 启发式追问与风控采集**：并排展示 Top-2 疑似对象及田间自查提示；必选 **“距离下次采茶还有几天？”**（`3天内` / `4-7天` / `7-15天` / `15天以上`）。
-  3. **Step 3 农事决策报告**（[decisionEngine.ts](./src/lib/decisionEngine.ts)）：
-     - **农残安全护栏**：选 `3天内` 或 `4-7天` 自动亮起红色盾牌条，屏蔽化学农药（如联苯菊酯、虫螨腈、吡唑醚菌酯等）并切换绿色防控方案；
-     - **气象护栏**：结合产区降雨预报动态亮起黄色预警条（`未来 48 小时有中雨，今日严禁叶面喷雾`），切换产区或采茶天数即时联动重算；
-     - **大白话 1-2-3 行动清单**：明确列出“今天马上做 / 明天雨停后做 / 关键避坑提醒”，支持右上角 **语音播报**（中文 TTS + 播放波形动效），支持一键保存至「问诊记录」。
+### 方式一：零配置本地体验（推荐新手第一步）
 
-### 3. Tab 2：常见病虫（[EncyclopediaTab.tsx](./src/components/EncyclopediaTab.tsx) & [PestDetailDrawer.tsx](./src/components/PestDetailDrawer.tsx)）
-- 内置茶园常见 **12 种核心病虫害**（8 种虫害：茶小绿叶蝉、灰茶尺蠖、茶橙瘿螨、黑刺粉虱、茶黄蓟马、茶毛虫、茶角胸叶甲、绿盲蝽；4 种病害：茶饼病、茶炭疽病、茶煤病、茶白星病）。
-- 支持关键词搜索与 `全部` / `核心虫害` / `核心病害` / `早春高发` 分类筛选。
-- 详情抽屉包含田间典型症状、**可点击跳转的知识图谱关联标签**（如 `黑刺粉虱 → 易诱发 → 茶煤病`、`茶饼病 ↔ 易混淆 ↔ 茶白星病`）以及三层防治方案（物理/农艺、生物制剂、化学药剂及醒目**安全间隔期天数**）。
+无需任何 API Key，也无需部署 Supabase，3 条命令即可在本地完整体验前端交互、农残/气象双护栏、18 篇植保 Wiki 确定性问答与专家工作台：
 
-### 4. Tab 3：问诊记录（[RecordsTab.tsx](./src/components/RecordsTab.tsx)）
-- 按时间倒序管理历史问诊卡片（预置 3 条典型产区示例，新保存的方案通过 `localStorage` 本地持久化）。
-- 顶部展示累计诊治、拦截违规药剂、已采纳执行统计卡片；支持切换执行状态、点击回看历史完整行动清单及语音播报。
+```bash
+git clone https://github.com/AllenAI100/teaguard.git
+cd teaguard
+npm install
+npm run dev
+```
+
+启动后浏览器打开 `http://localhost:3000` 即可体验。
+
+### 方式二：接入真实多模态 AI 与 Supabase 全栈
+
+如需体验真实病叶 VLM 视觉识图、云端神经语音播报（TTS）与 Supabase 数据库持久化：
+
+```bash
+# 复制环境变量模板并按需填入 Supabase / Gemini / 通义千问 DashScope / OpenAI 兼容 Key
+cp .env.example .env.local
+npm run dev
+```
+
+### 内置三角色快速验证账号（演示验证码通用：`888888`）
+
+在登录弹窗可直接点击「一键填入角色」或输入任意 11 位手机号体验完整数据闭环：
+- **茶农账号**：`13800138000`（`farmer` · 体验问诊入库、农事台账与提交专家工单）
+- **接单专家**：`13900000001`（`expert` · 体验复核工单，提交草稿进入待审知识候选池）
+- **主审专家**：`13900000002`（`chief_reviewer` · 体验核验药剂合规性并一键发布至线上知识库）
+
+---
+
+## 如何把这套 Antigravity + Stitch 工作流复用到你自己的项目？
+
+如果你想用 **Antigravity + Google Stitch** 做出同样干净、统一、不跑偏的高品质应用，只需重点参考并复制仓库中的 **4 组核心工程资产**：
+
+| 资产路径 | 作用 | 复用方法 |
+| :--- | :--- | :--- |
+| [.stitch/DESIGN.md](./.stitch/DESIGN.md) | 机器与人都能读懂的设计系统规范源（色板、字阶、圆角、排版） | 替换为你自己的品牌色与字体体系 |
+| [.stitch/manifest.json](./.stitch/manifest.json) | Google Stitch 画布 `screenId` 与 React 组件的 1:1 双向映射表 | 按你的页面清单替换 `screens`，实现设计↔代码原地同步 |
+| [.agents/rules/ui-system.md](./.agents/rules/ui-system.md) | 给 Antigravity 立的 UI/交互硬性红线（禁毛玻璃、3 级圆角、禁露技术黑话） | 直接复制到你的 `.agents/rules/`，防止 AI 越改越乱 |
+| [.agents/skills/](./.agents/skills/) | 14 个实战 Skills（`stitch-*` 与 `taste-skill`） | 配合 Antigravity 实现设计提取、提示词增强与视觉精修 |
+
+> 完整分步拆解请查看 👉 **[YouTube 视频 & X 长文伴学地图（EP 00 – EP 05）](./docs/VIDEO-GUIDE.md)**
+
+---
+
+## 核心产品能力一览
+
+茶农在茶园遇到病虫害时，最怕的不是“找不到药”，而是**误判病虫害、雨前白打药、采茶前误用长残留农药导致农残超标**。TeaGuard 通过 **「拍照/短视频/语音采集 → 视觉初诊与启发式追问 → 农残与气象双护栏校验 → 大白话 1-2-3 行动处方 → 农技专家复核与受控知识回流」** 守住安全底线。
+
+### 1. 顶部茶区切换与 48h 实时农事气象（[TopStatusBar.tsx](./src/components/TopStatusBar.tsx)）
+- 支持茶产区定位切换，接入 **Open-Meteo 免 Key 实时气象 API** 拉取未来 48 小时降雨概率、降水量与温湿度，并支持一键切换「模拟中雨演示态」。
+
+### 2. 茶园问诊与双安全护栏（[DiagnosisTab.tsx](./src/components/DiagnosisTab.tsx) & [decisionEngine.ts](./src/lib/decisionEngine.ts)）
+- **浏览免登 vs 实名建档**：游客可直接体验静态演示样板；真实拍照、短视频抽帧、可编辑语音口述支持实名归档。
+- **三步渐进式决策流**：
+  1. **Step 1 视觉初诊**：提取客观症状标签并召回 Top-2 疑似病虫，无 GPS 信息时柔性关联常驻茶园片区（[PlotSelectorBar.tsx](./src/components/PlotSelectorBar.tsx)）。
+  2. **Step 2 启发式追问与采茶期确认**：对照自查要点确认对象，必选距下次采茶天数（`3天内` / `4-7天` / `7-15天` / `15天以上`）。
+  3. **Step 3 确定性双安全护栏处方**：距采茶 ≤7 天硬性拦截化学合成农药并切换绿色方案；预报中到大雨自动改写首步动作为排湿摘病叶；支持一键复制与语音播报。
+
+### 3. 当季病虫直觉对照与图谱（[EncyclopediaTab.tsx](./src/components/EncyclopediaTab.tsx) & [PestDetailDrawer.tsx](./src/components/PestDetailDrawer.tsx)）
+- 面向中老年田间适老化体验，去除了繁琐搜索框与分页器，按自然月份自动推荐当季高发病虫与大字幕实操短视频（[VideoPlayerModal.tsx](./src/components/VideoPlayerModal.tsx)）。
+- 内置 12 类核心病虫害（8 虫 4 病），支持 `易混淆 / 易诱发 / 常伴发` 图谱跳转及一键带入问诊核算安全处方。
+
+### 4. 在线求助与确定性植保知识库（[ExpertConsultDrawer.tsx](./src/components/ExpertConsultDrawer.tsx) & [sagWikiEngine.ts](./src/lib/sagWikiEngine.ts)）
+- **前置三级安全门控 + 编译期知识包**：将 `knowledge/registry/` 下的 31 条药剂记录、6 条混配禁忌与 `knowledge/wiki/` 下的 18 篇双向链接 Wiki 编译为 [kb-bundle.json](./src/data/generated/kb-bundle.json)，对违禁药、超安全间隔期、混配冲突执行代码级硬拦截与输出审计。
+- **L2 农技专家复核与主审工作台**（[RecordsTab.tsx](./src/components/RecordsTab.tsx) & `/expert`）：接单专家回复进入隔离候选池 `knowledge_candidates`，经主审专家核验发布后实时生效。
+
+---
+
+## 视觉体系与设计资产
+
+- **新中式茶园视觉（Plan A 字体混搭）**：
+  - 色彩：宣纸米白底（`#F7F5EF`）、茶山深绿（`#2D5A27`）、嫩芽浅绿（`#E8F3E8`），90–95% 中性克制留白；
+  - 字体：品牌与主标题采用开源 **霞鹜文楷（LXGW WenKai）**，正文、按钮与指标采用现代无衬线字体 + 等宽数字；
+  - 品牌标识：采用符合茶学形态的 **「一芽一叶 · 经典徽章双线盾」**。
+- **设计资产源**：
+  - Google Stitch 公开设计稿（只读预览）：[TeaGuard · 茶园卫士（Stitch Project）](https://stitch.withgoogle.com/projects/18298041574031853890)
+  - 本地设计规范与映射：[.stitch/DESIGN.md](./.stitch/DESIGN.md) 与 [.stitch/manifest.json](./.stitch/manifest.json)
 
 ---
 
 ## 技术栈与项目结构
 
-- **框架**：Next.js 16 (App Router) + React 19 + TypeScript
-- **样式与图标**：Tailwind CSS 3 + Lucide React
-- **数据驱动**：v0.1.0 采用本地高保真结构化 Mock 数据与确定性双护栏规则引擎，开箱即可完整交互演示
+- **前端与全栈框架**：Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 3 + Lucide React
+- **数据与鉴权底座**：本地零配置 `demoStore`（开箱即用）+ Supabase（PostgreSQL + `pgvector` + RLS + Storage + `@supabase/ssr`）
+- **AI 与知识引擎**：多厂商 VLM/LLM 适配层（Google Gemini / 阿里通义千问 DashScope / OpenAI 兼容网关）+ 编译期 SAG/Wiki 确定性安全引擎 + Open-Meteo 48h 气象 API
 
 ```text
 TeaGuardian/
-├── docs/
-│   ├── CHANGELOG.md                     # 版本更新日志
-│   └── images/preview-v0.1.jpg          # v0.1.0 产品界面预览图
-├── public/
-│   ├── fonts/LXGWWenKai.ttf             # 霞鹜文楷开源字体
-│   └── images/                          # 病叶实拍素材与品牌 Logo 资产
+├── .agents/                             # Antigravity 工程资产（可直接复用到你的项目）
+│   ├── rules/ui-system.md               # UI 审美、字阶、圆角与文案禁令铁律
+│   └── skills/                          # 14 个实战 Skills（stitch-* & taste-skill）
+├── .stitch/                             # Google Stitch 设计系统与页面双向映射
+│   ├── DESIGN.md                        # 语义化设计规范源
+│   └── manifest.json                    # 8 个核心移动端页面 screenId ↔ React 组件映射
+├── knowledge/                           # Git 管理的确定性植保知识库（单一事实源）
+│   ├── SCHEMA.md                        # Wiki 词条契约规范
+│   ├── registry/                        # 药剂白名单/禁限用表与混配禁忌表
+│   └── wiki/                            # 18 篇双向链接病虫害/生理障碍/农事手册
+├── scripts/                             # 知识库编译、结构检查与离线安全评测套件
+│   ├── build-kb.mjs                     # 编译生成 src/data/generated/kb-bundle.json
+│   ├── lint-wiki.mjs                    # Wiki 结构、反链与禁用词检查
+│   ├── eval-offline.mjs                 # 全量离线安全评测（黄金用例 + 审计夹具 + 护栏矩阵）
+│   └── eval-sag-wiki.mjs                # 联调模式 /api/rag 安全回归评测
+├── docs/                                # 完整迭代 PRD、架构笔记与视频伴学地图
+│   ├── VIDEO-GUIDE.md                   # YouTube 视频 & X 长文 6 期伴学指南
+│   ├── CHANGELOG.md                     # v0.1.0 ~ v0.4.0 完整演进日志
+│   ├── PRD-v0.2.md ~ PRD-v0.4.md        # 渐进式产品需求文档
+│   └── BACKEND-KB.md / ARCHITECTURE-PHASE1.md
+├── supabase/migrations/                 # PostgreSQL 建表、RLS、SAG/Wiki 与种子数据迁移
+├── public/                              # 霞鹜文楷字体、品牌 Logo 与实拍病叶素材
 └── src/
     ├── app/
-    │   ├── globals.css                  # 全局主题、字体声明与动效
-    │   ├── layout.tsx                   # 元数据、视口与 Favicon
-    │   └── page.tsx                     # 应用入口
-    ├── components/
-    │   ├── TeaGuardianApp.tsx           # 430px 手机视口容器与全局状态
-    │   ├── TopStatusBar.tsx             # 品牌头栏、产区切换与气象胶囊
-    │   ├── BottomNav.tsx                # 底部三栏导航（茶园问诊/常见病虫/问诊记录）
-    │   ├── DiagnosisTab.tsx             # 茶园问诊首页与三步闭环流
-    │   ├── EncyclopediaTab.tsx          # 常见病虫案例图鉴与筛选
-    │   ├── PestDetailDrawer.tsx         # 病虫详情与知识图谱跳转抽屉
-    │   ├── RecordsTab.tsx               # 我的问诊记录与历史回看抽屉
-    │   └── SpeechPlayerButton.tsx       # 适老化语音播报按钮
-    ├── data/guangxiData.ts              # 产区气象、演示场景与 12 类病虫图谱数据
-    ├── lib/decisionEngine.ts            # 农残红线与气象双护栏决策生成引擎
-    └── types/tea.ts                     # 核心 TypeScript 类型定义
+    │   ├── api/                         # auth / diagnose / rag / weather / tts / status / demo-state
+    │   ├── expert/page.tsx              # 农技专家与主审工作台独立路由 (/expert)
+    │   └── page.tsx                     # 主应用入口
+    ├── components/                      # 430px 移动端主容器、问诊流、图鉴、台账与弹窗抽屉
+    ├── data/                            # 示范茶区数据与编译产物 generated/kb-bundle.json
+    └── lib/                             # sagWikiEngine、decisionEngine、llmProvider、demoStore、supabase
 ```
 
 ---
 
-## 本地运行与真实 AI / 气象能力配置（v0.3.0）
-
-环境要求：Node.js `>= 20`
+## 常用开发与安全评测命令
 
 ```bash
-# 1. 安装依赖
-npm install
-
-# 2. （可选）配置真实视觉大模型（VLM）与 RAG 对话 Key
-# 复制 .env.example 为 .env.local，填入通义千问 / Gemini / OpenAI 兼容任意一家 Key 即可自动生效；
-# 不填 Key 时自动优雅降级为本地知识图谱 RAG + 演示引擎，开箱仍可完整运行。
-cp .env.example .env.local
-
-# 3. 本地开发启动（默认 http://localhost:3000，已自动接入 Open-Meteo 免 Key 实时县域天气）
+# 本地开发服务器（默认 http://localhost:3000）
 npm run dev
 
-# 4. 生产构建与启动
-npm run build
-npm run start
-```
+# 编译 knowledge/ 知识库生成 src/data/generated/kb-bundle.json
+npm run kb:build
 
-### 服务端 API 路由一览（v0.3.0）
-- `GET /api/status`：探测当前激活的 VLM 厂商配置状态与气象引擎信息
-- `GET /api/weather?regionId=sanjiang`：拉取 Open-Meteo 广西 4 县经纬度 48h 实时降雨概率与温湿度（带 10 分钟缓存与离线兜底）
-- `POST /api/diagnose`：统一多厂商 VLM 视觉初诊接口（对齐 12 类病虫图谱 ID）
-- `POST /api/rag`：「病虫害—症状—防治药剂」知识图谱检索增强问答接口（支持图文多模态）
+# 校验 18 篇 Wiki 词条结构、反链与违禁药泄露
+npm run wiki:lint
+
+# 运行全量离线安全评测（黄金用例 + 输出审计夹具 + 护栏矩阵 + 槽位幻觉拦截）
+npm run eval:offline
+
+# TypeScript 类型检查与生产构建
+npx tsc --noEmit && npm run build
+```
 
 ---
 
-## 后续演进规划（Roadmap）
+## 参与贡献、协议与免责声明
 
-产品核心 AI 与农业数据能力将采用 **分阶段渐进迭代** 路线：
-
-- **v0.2 · 人机协同与三轨视频原型（进行中 / 已落地交互）**：
-  - 「茶园问诊」内嵌 **AI 茶博士（RAG）+ 广西农技专家图文/短视频复核** 工作台（支持语音、图片、短视频及专家“一键推实操视频”）；
-  - **茶园片区标注与无 EXIF 定位兜底**（支持常用片区预设、自定义片区与位置匹配）；
-  - **全站三轨短视频体系**（拍照引导微视频 + 常见病虫教学短视频库 + 专家推送实操视频）。
-- **v0.3 · VLM + RAG 与知识图谱引擎升级**：
-  - 利用 **视觉大模型（VLM）结合 RAG**，实现自然语言交互式的农作物病虫害诊断与农事咨询；
-  - 持续构建并扩充 **「病虫害 — 症状 — 防治药剂（含安全间隔期）」知识图谱**，实现从视觉识别到精准防治建议的可解释推理关联；
-  - 接入县域级实时气象 API 与方言增强语音识别。
-- **v0.4 · 复杂田间微小目标识别与无农残溯源生态**：
-  - 依托茶农实拍与专家复核沉淀的数据飞轮，专项优化 **田间复杂背景下的茶小绿叶蝉、茶橙瘿螨等微小害虫及早期叶片病斑** 识别精度；
-  - 结合「青岭茶印」输出 **TeaGuard 无农残护航认证标** 与合作社片区病虫热力预警。
+- **开源协议**：本项目源代码基于 [MIT License](./LICENSE) 开源，欢迎学习、二开与复用其中的 `.agents/` 与 `.stitch/` 工作流模板。
+- **第三方致谢**：字体（霞鹜文楷 OFL-1.1）与引用的开源 Skills 声明详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+- **参与贡献与交作业**：欢迎阅读 [CONTRIBUTING.md](./CONTRIBUTING.md)，如果你跟着视频或 X 长文做出了自己的作品，欢迎在 Issues 使用「新手交作业」模板展示！
+- **农艺安全免责声明**：本仓库内置的药剂表与安全间隔期规则仅作 AI 安全护栏架构示范用途，实际农业生产施药请务必以国家农业农村部现行法规、当地农技部门指导及农药标签为准。

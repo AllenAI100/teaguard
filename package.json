@@ -1,12 +1,33 @@
 {
   "name": "tea-guardian",
   "version": "0.4.0",
-  "private": true,
+  "description": "茶园卫士 · TeaGuard — 使用 Antigravity + Google Stitch 打造的商用级移动端全栈 AI 植保与农残双护栏示范项目",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AllenAI100/teaguard.git"
+  },
+  "homepage": "https://github.com/AllenAI100/teaguard#readme",
+  "keywords": [
+    "antigravity",
+    "google-stitch",
+    "ai-coding",
+    "design-system",
+    "nextjs",
+    "supabase",
+    "rag",
+    "agriculture",
+    "teaguard"
+  ],
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "wiki:lint": "node scripts/lint-wiki.mjs",
+    "eval:safety": "node scripts/eval-sag-wiki.mjs",
+    "eval:offline": "node scripts/build-kb.mjs && tsc -p tsconfig.eval.json && node scripts/eval-offline.mjs",
+    "kb:build": "node scripts/build-kb.mjs"
   },
   "browserslist": [
     "> 0.3%",
