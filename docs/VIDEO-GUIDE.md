@@ -31,8 +31,8 @@ npm run dev
 | **EP 01** | **需求与原型篇**：别急着让 AI 写代码！先写渐进式 PRD，10 分钟跑出 `v0.1` 最小闭环 | `v0.1.0` / `v0.2.0` | [PRD-v0.2.md](./PRD-v0.2.md)<br>[CHANGELOG.md](./CHANGELOG.md) | 即将上线 | 即将上线 |
 | **EP 02** | **Google Stitch 设计篇**：用 `DESIGN.md` 统一全站审美，8 屏出图并建 `manifest.json` 双向同步 | `00b6701` / `d7be391` | [.stitch/DESIGN.md](../.stitch/DESIGN.md)<br>[.stitch/manifest.json](../.stitch/manifest.json) | 即将上线 | 即将上线 |
 | **EP 03** | **Antigravity 规则篇**：为什么 AI 越改越乱？用 `.agents/rules` 和 Skills 给 AI 立“铁律” | `5758835` | [.agents/rules/ui-system.md](../.agents/rules/ui-system.md)<br>`.agents/skills/` | 即将上线 | 即将上线 |
-| **EP 04** | **全栈与安全护栏篇**：Supabase 全栈落地 + 让 AI 负责理解，让确定性代码守住安全底线 | `v0.4.0` → `main` | [decisionEngine.ts](../src/lib/decisionEngine.ts)<br>[sagWikiEngine.ts](../src/lib/sagWikiEngine.ts)<br>`supabase/migrations/` | 即将上线 | 即将上线 |
-| **EP 05** | **模板复用与上线篇**：10 分钟把这套开源工作流“换皮”套用到你的下一个项目并免费上线 | `main` | [CONTRIBUTING.md](../CONTRIBUTING.md)<br>`scripts/eval-offline.mjs` | 即将上线 | 即将上线 |
+| **EP 04** | **全栈与安全护栏篇**：Supabase 全栈落地 + 让 AI 负责理解，让确定性代码守住安全底线 | `v0.4.0` → `v0.5.0` | [decisionEngine.ts](../src/lib/decisionEngine.ts)<br>[sagWikiEngine.ts](../src/lib/sagWikiEngine.ts)<br>`supabase/migrations/` | 即将上线 | 即将上线 |
+| **EP 05** | **模板复用与上线篇**：10 分钟把这套开源工作流“换皮”套用到你的下一个项目并免费上线 | `v0.5.0` / `main` | [REUSE-PROMPT.md](./REUSE-PROMPT.md)<br>[CONTRIBUTING.md](../CONTRIBUTING.md)<br>`scripts/eval-offline.mjs` | 即将上线 | 即将上线 |
 
 ---
 
@@ -53,6 +53,9 @@ git checkout v0.3.2
 # 切到 Supabase 全栈持久化版
 git checkout v0.4.0
 
+# 切到编译期 SAG/Wiki 安全引擎与开源首发版
+git checkout v0.5.0
+
 # 切回最新主分支
 git checkout main
 ```
@@ -61,7 +64,7 @@ git checkout main
 
 ## 新手复用最小清单（抄作业指南）
 
-当你准备启动**属于自己的新项目**时，不需要复制 TeaGuard 的业务代码，只需带走下面 **4 样东西** 并按你的业务改写：
+当你准备启动**属于自己的新项目**时，不需要复制 TeaGuard 的业务代码，只需带走下面 **4 样东西** 并配合 **[10 分钟复用提示词手册（REUSE-PROMPT.md）](./REUSE-PROMPT.md)** 按你的业务改写：
 
 1. **设计系统规范源**：复制 [.stitch/DESIGN.md](../.stitch/DESIGN.md)，替换你的品牌主色、底色与字体规范。
 2. **UI 铁律规则文件**：复制 [.agents/rules/ui-system.md](../.agents/rules/ui-system.md) 到新项目的 `.agents/rules/`，保留「单一主操作、3 级圆角、3 档正文字阶、禁露技术黑话、禁止装饰性毛玻璃」等通用防跑偏约束。

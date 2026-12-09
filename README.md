@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D5A27.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/AllenAI100/teaguard/actions/workflows/ci.yml"><img src="https://github.com/AllenAI100/teaguard/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-1B261B.svg" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/React-19-2D5A27.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/Workflow-Antigravity%20%2B%20Stitch-2D5A27.svg" alt="Antigravity + Stitch" />
@@ -29,6 +30,55 @@
 - **AI 理解 + 确定性安全护栏**：大模型负责视觉初诊与口语理解，采茶前农残红线、违禁药拦截、混配禁忌与 48h 降雨护栏全部由**确定性规则引擎**硬性兜底，并配有全自动离线安全评测套件（`npm run eval:offline`）。
 - **零门槛 30 秒跑起来**：默认开启本地零配置演示模式（内置预编译知识包 `kb-bundle.json` 与本地持久化 `demoStore`），**无需申请任何 API Key 或配置数据库**即可体验完整业务流。
 - **跟着教程一步步复刻**：提供完整的 [YouTube 视频 & X 长文伴学地图](./docs/VIDEO-GUIDE.md)，对应仓库从 `v0.1.0` 到 `v0.4.0+` 的真实 Git 演进记录。
+
+---
+
+## 8 屏开源 Stitch 设计稿一览
+
+无需安装任何环境，即可直接预览全部 8 个移动端界面；支持 **10 秒一键在线复制到你的 Stitch 账号**，或通过 Antigravity 一句话批量导入（详见 [.stitch/screens/README.md](./.stitch/screens/README.md)）：
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/01-diagnosis-home.png"><img src="./.stitch/screens/01-diagnosis-home.png" alt="茶园问诊首页" width="180" /></a><br />
+      <sub><b>01 · 茶园问诊首页</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/02-diagnosis-report.png"><img src="./.stitch/screens/02-diagnosis-report.png" alt="双护栏农事处方" width="180" /></a><br />
+      <sub><b>02 · 双护栏农事处方</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/03-encyclopedia-list.png"><img src="./.stitch/screens/03-encyclopedia-list.png" alt="常见病虫图鉴" width="180" /></a><br />
+      <sub><b>03 · 常见病虫图鉴</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/04-pest-detail-drawer.png"><img src="./.stitch/screens/04-pest-detail-drawer.png" alt="病虫详情与防治" width="180" /></a><br />
+      <sub><b>04 · 病虫详情抽屉</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/05-profile-records.png"><img src="./.stitch/screens/05-profile-records.png" alt="我的个人事务区" width="180" /></a><br />
+      <sub><b>05 · 我的农事台账</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/06-expert-consult-drawer.png"><img src="./.stitch/screens/06-expert-consult-drawer.png" alt="在线咨询抽屉" width="180" /></a><br />
+      <sub><b>06 · 在线求助工作台</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/07-auth-gate-modal.png"><img src="./.stitch/screens/07-auth-gate-modal.png" alt="登录建档弹窗" width="180" /></a><br />
+      <sub><b>07 · 登录建档弹窗</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="./.stitch/screens/08-expert-workbench-modal.png"><img src="./.stitch/screens/08-expert-workbench-modal.png" alt="农技专家与主审工作台" width="180" /></a><br />
+      <sub><b>08 · 专家与主审工作台</b></sub>
+    </td>
+  </tr>
+</table>
+
+> **把这 8 屏复制到你自己的 Google Stitch 账号：**
+> 1. **10 秒极速体验**：直接打开 [TeaGuard 公开 Stitch 项目](https://stitch.withgoogle.com/projects/18298041574031853890) → 点击 **Remix / Duplicate** 复制到你的账号；
+> 2. **Antigravity 一句话批量导入（离线兜底）**：Clone 本仓库后，直接对 Antigravity 说 *“在我的 Stitch 账号新建项目，导入 `.stitch/DESIGN.md` 和 `.stitch/screens/` 里的 8 个 HTML 页面”*。
 
 ---
 
@@ -79,7 +129,7 @@ npm run dev
 | [.agents/rules/ui-system.md](./.agents/rules/ui-system.md) | 给 Antigravity 立的 UI/交互硬性红线（禁毛玻璃、3 级圆角、禁露技术黑话） | 直接复制到你的 `.agents/rules/`，防止 AI 越改越乱 |
 | [.agents/skills/](./.agents/skills/) | 14 个实战 Skills（`stitch-*` 与 `taste-skill`） | 配合 Antigravity 实现设计提取、提示词增强与视觉精修 |
 
-> 完整分步拆解请查看 👉 **[YouTube 视频 & X 长文伴学地图（EP 00 – EP 05）](./docs/VIDEO-GUIDE.md)**
+> 完整分步拆解请查看 👉 **[YouTube 视频 & X 长文伴学地图（EP 00 – EP 05）](./docs/VIDEO-GUIDE.md)** · 直接抄提示词开工请看 **[10 分钟复用提示词手册](./docs/REUSE-PROMPT.md)**
 
 ---
 
@@ -114,8 +164,9 @@ npm run dev
   - 字体：品牌与主标题采用开源 **霞鹜文楷（LXGW WenKai）**，正文、按钮与指标采用现代无衬线字体 + 等宽数字；
   - 品牌标识：采用符合茶学形态的 **「一芽一叶 · 经典徽章双线盾」**。
 - **设计资产源**：
-  - Google Stitch 公开设计稿（只读预览）：[TeaGuard · 茶园卫士（Stitch Project）](https://stitch.withgoogle.com/projects/18298041574031853890)
-  - 本地设计规范与映射：[.stitch/DESIGN.md](./.stitch/DESIGN.md) 与 [.stitch/manifest.json](./.stitch/manifest.json)
+  - Google Stitch 公开设计稿（支持在线预览 / Remix 复制）：[TeaGuard · 茶园卫士（Stitch Project）](https://stitch.withgoogle.com/projects/18298041574031853890)
+  - 仓库内置 8 屏高清预览图与 HTML 源码：[.stitch/screens/](./.stitch/screens/README.md)
+  - 本地设计规范与双向映射：[.stitch/DESIGN.md](./.stitch/DESIGN.md) 与 [.stitch/manifest.json](./.stitch/manifest.json)
 
 ---
 
@@ -130,9 +181,10 @@ TeaGuardian/
 ├── .agents/                             # Antigravity 工程资产（可直接复用到你的项目）
 │   ├── rules/ui-system.md               # UI 审美、字阶、圆角与文案禁令铁律
 │   └── skills/                          # 14 个实战 Skills（stitch-* & taste-skill）
-├── .stitch/                             # Google Stitch 设计系统与页面双向映射
+├── .stitch/                             # Google Stitch 设计系统、8 屏导出源码与双向映射
 │   ├── DESIGN.md                        # 语义化设计规范源
-│   └── manifest.json                    # 8 个核心移动端页面 screenId ↔ React 组件映射
+│   ├── manifest.json                    # 8 个核心移动端页面 screenId ↔ React 组件映射
+│   └── screens/                         # 全部 8 屏高清预览图 (.png) 与可导入静态源码 (.html)
 ├── knowledge/                           # Git 管理的确定性植保知识库（单一事实源）
 │   ├── SCHEMA.md                        # Wiki 词条契约规范
 │   ├── registry/                        # 药剂白名单/禁限用表与混配禁忌表
@@ -144,7 +196,8 @@ TeaGuardian/
 │   └── eval-sag-wiki.mjs                # 联调模式 /api/rag 安全回归评测
 ├── docs/                                # 完整迭代 PRD、架构笔记与视频伴学地图
 │   ├── VIDEO-GUIDE.md                   # YouTube 视频 & X 长文 6 期伴学指南
-│   ├── CHANGELOG.md                     # v0.1.0 ~ v0.4.0 完整演进日志
+│   ├── REUSE-PROMPT.md                  # 10 分钟复用到自己项目的新手提示词手册
+│   ├── CHANGELOG.md                     # v0.1.0 ~ v0.5.0 完整演进日志
 │   ├── PRD-v0.2.md ~ PRD-v0.4.md        # 渐进式产品需求文档
 │   └── BACKEND-KB.md / ARCHITECTURE-PHASE1.md
 ├── supabase/migrations/                 # PostgreSQL 建表、RLS、SAG/Wiki 与种子数据迁移

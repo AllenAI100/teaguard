@@ -4,6 +4,21 @@
 
 ---
 
+## [v0.5.0] - 2026-12-09（编译期 SAG/Wiki 安全引擎 · 零配置本地演示 · 开源与 CI 正式就绪）
+
+### 编译期确定性知识库与全自动安全评测
+- **Git 单一事实源知识库（`knowledge/` + `scripts/build-kb.mjs`）**：
+  - 将 31 条药剂登记/禁限用表（`knowledge/registry/pesticides.json`）、6 条混配禁忌表（`knowledge/registry/incompatibilities.json`）与 18 篇双向链接病虫害/生理障碍/农事手册（`knowledge/wiki/`）编译生成确定性静态包 `src/data/generated/kb-bundle.json`，`/api/rag` 运行时零数据库依赖即可精准响应；
+  - 新增 `npm run wiki:lint`（结构、反链与违禁词检查）与全量离线安全评测套件 `npm run eval:offline`（黄金用例、输出审计夹具、农残/气象护栏矩阵与槽位幻觉拦截）。
+- **前置三级安全门控引擎（`src/lib/sagWikiEngine.ts`）**：统一拦截禁限用高毒农药、超采茶安全间隔期（PHI）施药与混配禁忌，对模型回复执行二次输出审计。
+
+### 零配置本地体验与开源生态资产
+- **零门槛本地持久化演示模式（`src/lib/demoStore.ts` & `/api/demo-state`）**：无需申请 API Key 或部署 Supabase，30 秒即可完整体验拍照/短视频问诊、农残/气象双护栏、18 篇 Wiki 问答及茶农/专家/主审三角色闭环。
+- **Google Stitch 8 屏开源设计资产（`.stitch/screens/` & `.stitch/manifest.json`）**：完整导出全部 8 个移动端界面的高清预览图（`.png`）与可导入源码（`.html`），支持 10 秒在线 Remix 或 Antigravity 一句话导入。
+- **开源社区与 CI 基建**：新增 MIT License、`CONTRIBUTING.md`、`THIRD_PARTY_NOTICES.md`、GitHub Issue 模板（含新手交作业 Showcase）、YouTube/X 6 期伴学地图（`docs/VIDEO-GUIDE.md`）、一键复用提示词手册（`docs/REUSE-PROMPT.md`）与 GitHub Actions 自动验证工作流（`.github/workflows/ci.yml`）。
+
+---
+
 ## [v0.4.0] - 2026-11-28（Supabase 全栈数据闭环 · 提问强注册拦截 · 专家工作台与知识审核池）
 
 ### 云端存储底座与安全架构（路线 A：Supabase）
