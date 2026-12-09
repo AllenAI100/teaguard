@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { GUANGXI_PEST_KNOWLEDGE } from "@/data/guangxiData";
 import { INITIAL_TEA_PLOTS } from "@/data/v2Data";
@@ -27,7 +28,17 @@ interface DemoStoreSchema {
   users: Record<string, UserDemoBundle>;
 }
 
-const STORE_FILE_PATH = path.join(process.cwd(), "data", "demo-store.json");
+const IS_SERVERLESS_RUNTIME = Boolean(
+  process.env.VERCEL ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.NETLIFY
+);
+
+const STORE_FILE_PATH = IS_SERVERLESS_RUNTIME
+  ? path.join(os.tmpdir(), "teaguard-demo-store.json")
+  : path.join(process.cwd(), "data", "demo-store.json");
+
+let memoryFallbackStore: DemoStoreSchema | null = null;
 
 function cloneInitialPlots(): TeaPlot[] {
   return INITIAL_TEA_PLOTS.map((plot) => ({ ...plot }));
@@ -56,33 +67,36 @@ function buildTicketNo(seq: number): string {
 function readStoreFile(): DemoStoreSchema {
   try {
     if (!fs.existsSync(STORE_FILE_PATH)) {
-      return { version: 1, users: {} };
+      return memoryFallbackStore ?? { version: 1, users: {} };
     }
     const raw = fs.readFileSync(STORE_FILE_PATH, "utf8");
     if (!raw.trim()) {
-      return { version: 1, users: {} };
+      return memoryFallbackStore ?? { version: 1, users: {} };
     }
     const parsed = JSON.parse(raw) as Partial<DemoStoreSchema>;
     if (!parsed || typeof parsed !== "object" || !parsed.users) {
-      return { version: 1, users: {} };
+      return memoryFallbackStore ?? { version: 1, users: {} };
     }
-    return {
+    const hydrated: DemoStoreSchema = {
       version: 1,
       users: parsed.users,
     };
+    memoryFallbackStore = hydrated;
+    return hydrated;
   } catch {
-    return { version: 1, users: {} };
+    return memoryFallbackStore ?? { version: 1, users: {} };
   }
 }
 
 function writeStoreFile(store: DemoStoreSchema): void {
+  memoryFallbackStore = store;
   const dir = path.dirname(STORE_FILE_PATH);
-  fs.mkdirSync(dir, { recursive: true });
   const tmpPath = `${STORE_FILE_PATH}.${process.pid}.${Date.now()}.tmp`;
   try {
+    fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(tmpPath, JSON.stringify(store, null, 2), "utf8");
     fs.renameSync(tmpPath, STORE_FILE_PATH);
-  } catch (err) {
+  } catch {
     try {
       if (fs.existsSync(tmpPath)) {
         fs.unlinkSync(tmpPath);
@@ -90,7 +104,7 @@ function writeStoreFile(store: DemoStoreSchema): void {
     } catch {
       // ignore cleanup failure
     }
-    throw err;
+    // Serverless / read-only FS fallback: keep latest state in memory instead of throwing 500
   }
 }
 
