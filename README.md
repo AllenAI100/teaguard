@@ -10,12 +10,23 @@
 </p>
 
 <p align="center">
+  <a href="https://teaguard-rust.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-%E7%AB%8B%E5%8D%B3%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-2D5A27.svg" alt="Live Demo" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D5A27.svg" alt="License: MIT" /></a>
   <a href="https://github.com/AllenAI100/teaguard/actions/workflows/ci.yml"><img src="https://github.com/AllenAI100/teaguard/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-1B261B.svg" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/React-19-2D5A27.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/Workflow-Antigravity%20%2B%20Stitch-2D5A27.svg" alt="Antigravity + Stitch" />
   <a href="./docs/VIDEO-GUIDE.md"><img src="https://img.shields.io/badge/Tutorial-YouTube%20%26%20X%20%E4%BC%B4%E5%AD%A6%E5%9C%B0%E5%9B%BE-D97706.svg" alt="Video & X Guide" /></a>
+</p>
+
+<p align="center">
+  <a href="https://teaguard-rust.vercel.app"><strong>🌐 在线体验成品 Demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://stitch.withgoogle.com/projects/18298041574031853890"><strong>🎨 一键 Remix 8 屏 Stitch 设计稿</strong></a>
+  &nbsp;·&nbsp;
+  <a href="./docs/VIDEO-GUIDE.md"><strong>🎬 视频 &amp; X 伴学地图</strong></a>
+  &nbsp;·&nbsp;
+  <a href="./docs/REUSE-PROMPT.md"><strong>🛠️ 10 分钟复用提示词</strong></a>
 </p>
 
 ---
@@ -84,7 +95,9 @@
 
 ## 30 秒零配置快速体验
 
-环境要求：Node.js `>= 20`
+> **懒得装环境？直接点开在线体验**：👉 **[https://teaguard-rust.vercel.app](https://teaguard-rust.vercel.app)**（免登录浏览图鉴与演示问诊，登录台账/专家工作台通用演示验证码 `888888`）
+
+本地运行环境要求：Node.js `>= 22`（Node `20` 亦可运行）
 
 ### 方式一：零配置本地体验（推荐新手第一步）
 

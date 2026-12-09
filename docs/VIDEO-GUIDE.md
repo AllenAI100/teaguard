@@ -8,7 +8,8 @@
 
 ## 先跑起来（0 基础 30 秒体验）
 
-开始学习前，建议先把仓库克隆到本地跑通零配置版本（无需任何 API Key 或数据库）：
+- **1 秒在线体验（免安装）**：直接打开 👉 **[https://teaguard-rust.vercel.app](https://teaguard-rust.vercel.app)**（演示验证码通用 `888888`），先直观感受成品效果；
+- **本地克隆跟练（零配置，无需 API Key 或数据库）**：
 
 ```bash
 git clone https://github.com/AllenAI100/teaguard.git
