@@ -5,7 +5,7 @@
 ## 两种方式复制到你自己的 Google Stitch 账号
 
 ### 方式一：10 秒一键在线复制（零配置，最推荐新手）
-1. 打开公开设计稿：[TeaGuard · 茶园卫士（Google Stitch）](https://stitch.withgoogle.com/projects/18298041574031853890)
+1. 打开公开设计稿：[TeaGuard · 茶园卫士（Google Stitch）](https://stitch.withgoogle.com/projects/1007344580160577371)
 2. 登录你的 Google 账号后，点击页面上的 **Remix / Duplicate**，即可在 10 秒内把整套 8 屏设计稿复制到你自己的 Stitch 账号下自由改色、改文案、做二开。
 
 ### 方式二：用 Antigravity 一句话批量导入到你的 Stitch 账号（离线兜底 & 进阶玩法）

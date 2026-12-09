@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://teaguard-rust.vercel.app"><strong>🌐 在线体验成品 Demo</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://stitch.withgoogle.com/projects/18298041574031853890"><strong>🎨 一键 Remix 8 屏 Stitch 设计稿</strong></a>
+  <a href="https://stitch.withgoogle.com/projects/1007344580160577371"><strong>🎨 一键 Remix 8 屏 Stitch 设计稿</strong></a>
   &nbsp;·&nbsp;
   <a href="./docs/VIDEO-GUIDE.md"><strong>🎬 视频 &amp; X 伴学地图</strong></a>
   &nbsp;·&nbsp;
@@ -88,7 +88,7 @@
 </table>
 
 > **把这 8 屏复制到你自己的 Google Stitch 账号：**
-> 1. **10 秒极速体验**：直接打开 [TeaGuard 公开 Stitch 项目](https://stitch.withgoogle.com/projects/18298041574031853890) → 点击 **Remix / Duplicate** 复制到你的账号；
+> 1. **10 秒极速体验**：直接打开 [TeaGuard 公开 Stitch 项目](https://stitch.withgoogle.com/projects/1007344580160577371) → 点击 **Remix / Duplicate** 复制到你的账号；
 > 2. **Antigravity 一句话批量导入（离线兜底）**：Clone 本仓库后，直接对 Antigravity 说 *“在我的 Stitch 账号新建项目，导入 `.stitch/DESIGN.md` 和 `.stitch/screens/` 里的 8 个 HTML 页面”*。
 
 ---
@@ -177,7 +177,7 @@ npm run dev
   - 字体：品牌与主标题采用开源 **霞鹜文楷（LXGW WenKai）**，正文、按钮与指标采用现代无衬线字体 + 等宽数字；
   - 品牌标识：采用符合茶学形态的 **「一芽一叶 · 经典徽章双线盾」**。
 - **设计资产源**：
-  - Google Stitch 公开设计稿（支持在线预览 / Remix 复制）：[TeaGuard · 茶园卫士（Stitch Project）](https://stitch.withgoogle.com/projects/18298041574031853890)
+  - Google Stitch 公开设计稿（支持在线预览 / Remix 复制）：[TeaGuard · 茶园卫士（Stitch Project）](https://stitch.withgoogle.com/projects/1007344580160577371)
   - 仓库内置 8 屏高清预览图与 HTML 源码：[.stitch/screens/](./.stitch/screens/README.md)
   - 本地设计规范与双向映射：[.stitch/DESIGN.md](./.stitch/DESIGN.md) 与 [.stitch/manifest.json](./.stitch/manifest.json)
 

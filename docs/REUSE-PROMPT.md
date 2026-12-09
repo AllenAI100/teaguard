@@ -46,7 +46,7 @@
 3. 生成完成后，帮我把项目 ID 和这 3 个页面的 `screenId` 与对应 React 组件路径写入 `.stitch/manifest.json`，方便后续原地修改和设计↔代码双向同步。
 ```
 
-> **提示**：你也可以先打开 [TeaGuard 公开 Stitch 项目](https://stitch.withgoogle.com/projects/18298041574031853890) 点击 **Remix / Duplicate** 复制到自己账号，直接在原画布上改色改字，10 秒就能看到成品效果。
+> **提示**：你也可以先打开 [TeaGuard 公开 Stitch 项目](https://stitch.withgoogle.com/projects/1007344580160577371) 点击 **Remix / Duplicate** 复制到自己账号，直接在原画布上改色改字，10 秒就能看到成品效果。
 
 ---
 
