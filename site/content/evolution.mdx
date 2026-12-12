@@ -1,0 +1,44 @@
+---
+title: 版本演进
+description: v0.1.0 到 v0.5.0 各自补上了哪一层。下一步是让模型只选择药剂编号，剂量和间隔期由代码回填。
+order: 7
+nav: 版本演进
+href: /framework/evolution
+sources:
+  - label: docs/CHANGELOG.md
+    path: docs/CHANGELOG.md
+  - label: docs/PRD-v0.2.md
+    path: docs/PRD-v0.2.md
+  - label: docs/PRD-v0.4.md
+    path: docs/PRD-v0.4.md
+  - label: docs/AGRI-KB-ARCHITECTURE-STUDY.md
+    path: docs/AGRI-KB-ARCHITECTURE-STUDY.md
+---
+
+仓库用标签保住每个阶段。文档站按能力出现的顺序写，细节以 `docs/CHANGELOG.md` 为准。
+
+## v0.1.0
+
+第一个可交互原型。430px 容器、四个广西茶产区、问诊三步，以及采茶前 7 天拦截化学药、降雨改写喷雾的双护栏。12 类病虫图鉴和本地问诊记录一起出现。这时处方已经由代码重算，模型还不是必经之路。
+
+## v0.2.0
+
+加上在线问诊、茶园片区和短视频。求助可以把照片、片区、天气和采茶天数打包给回答；专家复核单回到问诊记录。产品需求写在 `docs/PRD-v0.2.md`。
+
+## v0.3.0 到 v0.3.3
+
+v0.3.0 接入 Open-Meteo、多厂商视觉模型，以及 `/api/diagnose` 与 `/api/rag`。没有 Key 时仍走本地引擎。随后几版把字体分成文楷标题和黑体正文，图鉴改成按月份看当季病虫，底部导航定为「我的」，并收束卡片样式。
+
+## v0.4.0
+
+Supabase 接上身份、问诊、工单和知识表。浏览与写入分开，处方和气象快照不可回写，专家草稿进入候选池，主审发布后才进线上检索。schema 与安全策略见 `docs/PRD-v0.4.md`。
+
+## v0.5.0
+
+知识库改为 Git 编译。`knowledge/` 加登记表、混配表和 18 篇 Wiki，生成带哈希的 `kb-bundle.json`。引擎前置拦截，评测命令 `npm run eval:offline` 进入日常流程。同一版补上 MIT 协议、贡献说明、8 屏设计导出，以及零配置 `demoStore`。开源仓库从这里可以在没有云账号的情况下跑通主路径。
+
+## 下一步
+
+`docs/AGRI-KB-ARCHITECTURE-STUDY.md` 把后续生产架构写成研究笔记，没有整篇搬进本站。笔记里已经明确的下一步是：合规药剂先由查询算出白名单，模型只从中选择 `agent_id` 并写农艺说明；标准名、稀释倍数、安全间隔期和依据文号由代码从登记数据回填。这样剂量和间隔期不再依赖模型原文，现有的子句级药名审计继续保留。
+
+笔记同时建议继续用 PostgreSQL 承载关系、短关系边和检索，核心处方链路不交给通用 RAG 平台编排。那是规模上来之后的替换，四个接缝就是为了让这一步只换加载和检索，不改问诊页面。

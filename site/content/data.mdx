@@ -1,0 +1,34 @@
+---
+title: 数据与权限
+description: 浏览与写入分开。处方和气象在生成时冻结。专家草稿先进入候选池，主审发布后才进线上知识。
+order: 5
+nav: 数据与权限
+href: /framework/data
+sources:
+  - label: docs/PRD-v0.4.md
+    path: docs/PRD-v0.4.md
+  - label: supabase/migrations/
+    path: supabase/migrations/
+  - label: src/lib/demoStore.ts
+    path: src/lib/demoStore.ts
+---
+
+v0.4 把持久化放在 Supabase：PostgreSQL、`pgvector`、行级安全和对象存储。本地演示不依赖这套云库。`demoStore.ts` 和 `/api/demo-state` 在浏览器与本机把三角色流程跑通，验证码 `888888` 只用于演示。公网若接真实短信，要换掉这个验证码路径。
+
+## 谁可以写
+
+游客可以看产区天气、当季病虫和首页静态样板，这些请求不写数据库。真实拍照、短视频、语音、在线求助、新建茶园片区和「我的」档案，要求先登录。`public.users` 与 `auth.users` 同步，角色分为茶农 `farmer`、接单专家 `expert`、主审 `chief_reviewer` 和管理员。
+
+有机茶园只是片区档案上的标签，展示为有或无。它不参与化学药拦截。拦截只看登记、安全间隔期和混配表。
+
+## 快照
+
+`diagnosis_sessions` 在处方生成时写入 `env_snapshot` 和 `report_snapshot`。前者是当时的 48 小时降雨，后者是当时展示的步骤和药剂。之后改图谱或天气，不回写旧台账。
+
+媒体分桶。`public-edu` 放对照图和教学短视频。`private-user` 放农户上传的病叶、短视频和语音，按用户目录隔离，专家通过短期签名地址读取。
+
+## 候选池
+
+接单专家回复工单后，文字进入 `knowledge_candidates`，状态为待审。专家诊断和模型初诊不一致时标成视觉纠偏样本；回复里出现高风险化学药字样时标成需要核对安全间隔期。主审确认后才写入 `rag_knowledge_chunks`，并保留发布记录以便下架。线上检索读的是已发布且仍有效的块，待审草稿不参与回答。
+
+权限用数据库函数 `private.current_user_role()` 配合 `auth.uid()` 做行级隔离，不用客户端可改的 `user_metadata`。表结构和策略在 `supabase/migrations/`，这一页不重复 DDL。本地零配置路径不连这些表，护栏仍由编译好的知识包执行。

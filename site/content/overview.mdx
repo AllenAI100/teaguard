@@ -1,0 +1,37 @@
+---
+title: 框架总览
+description: 模型负责看和说，确定性代码守住农残与气象红线。这一页是后面六篇的阅读顺序。
+order: 1
+nav: 总览
+href: /
+sources:
+  - label: README.md
+    path: README.md
+  - label: docs/ARCHITECTURE-PHASE1.md
+    path: docs/ARCHITECTURE-PHASE1.md
+  - label: docs/VIDEO-GUIDE.md
+    path: docs/VIDEO-GUIDE.md
+---
+
+茶园卫士把一次田间问诊拆成两段。多模态模型负责看叶片、听口语、把疑似病虫说成茶农能核对的话。药剂能不能用、雨天要不要喷、答案里有没有说出禁药，由仓库里的 TypeScript 按登记表和采茶窗口决定。
+
+产品本身是一个 430px 的移动端应用，在线演示在 [teaguard-rust.vercel.app](https://teaguard-rust.vercel.app)。这份文档站只讲工程怎么拆。代码、设计稿和评测都在 [AllenAI100/teaguard](https://github.com/AllenAI100/teaguard)，协议是 MIT。默认 `npm run dev` 不需要 API Key，也不需要数据库。
+
+## 四层
+
+阅读按这个顺序走。每一层单独成页，并点名仓库里的文件。
+
+1. [设计与规则](/framework/design)。`.stitch/DESIGN.md` 写色板和字阶，`.stitch/manifest.json` 把 8 个 Stitch 屏对到 React 组件，`.agents/rules/ui-system.md` 把界面约束留给后续修改。
+2. [问诊决策](/framework/decision)。`src/lib/decisionEngine.ts` 走完视觉初诊、采茶窗口确认和 1-2-3 处方。采茶前 7 天拦截化学药，预报有雨时改写第一步。
+3. [知识与评测](/framework/knowledge)。`knowledge/` 在构建期编译成 `kb-bundle.json`。`src/lib/sagWikiEngine.ts` 在调用模型前拦截禁限用、超安全间隔期和混配，模型措辞后再做子句级审计。
+4. [数据与权限](/framework/data)。游客可以浏览。真实拍照、语音和求助要登录。处方和气象在生成当刻冻结。专家草稿进候选池，主审发布后才进入线上知识。
+
+## 接缝与演进
+
+[四个接缝](/framework/seams) 说明现在就要切开的四处：知识包、纯引擎、模型调用、业务数据访问。换云或加向量检索时，页面组件保持不动。
+
+[版本演进](/framework/evolution) 用 v0.1.0 到 v0.5.0 的里程碑看这四层是怎么长出来的，并标出下一步：模型只选药剂编号，剂量和安全间隔期由代码回填。
+
+## 视频课
+
+[视频课](/videos) 按 EP 00 到 EP 05 留了目录，对齐 `docs/VIDEO-GUIDE.md` 里的 Git 节点和重点文件。视频还没有发布，这一版先把框架正文写完。
