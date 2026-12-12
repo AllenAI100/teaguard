@@ -1,0 +1,50 @@
+---
+title: 知识与评测
+description: 知识以 Git 为事实源，构建期编译成知识包。引擎先拦截，模型只负责措辞，审计失败就退回确定性答案。
+order: 4
+nav: 知识与评测
+href: /framework/knowledge
+sources:
+  - label: knowledge/SCHEMA.md
+    path: knowledge/SCHEMA.md
+  - label: scripts/build-kb.mjs
+    path: scripts/build-kb.mjs
+  - label: src/lib/sagWikiEngine.ts
+    path: src/lib/sagWikiEngine.ts
+  - label: scripts/eval-offline.mjs
+    path: scripts/eval-offline.mjs
+---
+
+自由提问的安全边界不靠提示词。`knowledge/` 是单一事实源，`npm run kb:build` 把它编译成 `src/data/generated/kb-bundle.json`。`/api/rag` 读这个包，无数据库也能回答。包上带内容哈希，评测和运行用的是同一份编译结果。
+
+当前包覆盖登记表中的药剂记录（发布说明记为 31 条）、6 条混配禁忌，以及 18 篇 Wiki。条数以 `knowledge/registry/` 和 `knowledge/wiki/` 为准，扩充时改源文件再编译，不手改 JSON。
+
+## 词条契约
+
+`knowledge/SCHEMA.md` 规定每篇 Wiki 的 frontmatter：`slug`、类型、俗称、反链和出处。正文固定四段：一句话速认、植保依据、农艺师经验、误判与用药避坑。
+
+目录分开：`wiki/pests/` 放病虫害，`wiki/disorders/` 放旱害和冻害这类生理问题，`wiki/playbooks/` 放混配、采前红线、雨季喷药和封园。禁限用农药只能出现在避坑段，作为明确禁止项。`npm run wiki:lint` 检查四段标题、反链是否存在，以及正文有没有把禁药写成推荐。
+
+## 三级门控
+
+`evaluateSagWikiQuery` 在 `sagWikiEngine.ts` 里按顺序返回，命中即停止，并带上 `bypassLlm`。
+
+门控 A 直接弃答并转专家：肥害或成片枯死、未登记或跨作物偏方、三种以上药肥同桶、以及知识库没有把握的问题。这些情形不生成用药方案。
+
+门控 B 给出确定性拦截文案：茶树禁限用药、混配禁忌、以及安全间隔期盖过剩余采茶天数。采茶窗口在 7 天及以内时，化学药和矿物药一并挡住，替代项只留间隔期放得下的生物措施。
+
+门控 C 先追问。叶子发黄焦边、叶背白点这类易混淆描述，引擎先给田间鉴别，不直接开化学药。已经对上某一种病虫、但问题是在问打什么药、又没有采茶天数时，引擎按 0–3 天、4–7 天和更长窗口分档列出合规做法，并要求补上采茶天数。这两种情况都不调用模型续写。
+
+其余问题才把命中的词条和合规药剂放进上下文。配置了 Key 时，`llmProvider.ts` 只负责把确定性要点说成口语。`auditGeneratedAnswer` 用登记表派生的词表做子句级检查：禁药被肯定地说出来、临近采茶仍推荐化学药、或混配被说成可以一起打，都判失败，答案退回引擎原文。否定必须和药名在同一子句，中间出现转折则仍算违规。
+
+## 回归命令
+
+改登记表、Wiki 或引擎后跑：
+
+```
+npm run kb:build
+npm run wiki:lint
+npm run eval:offline
+```
+
+`eval:offline` 会先编译知识包、再类型检查评测入口、然后跑黄金用例、输出审计夹具和护栏矩阵。这是这层知识能不能改的门禁。

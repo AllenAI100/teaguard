@@ -1,0 +1,49 @@
+---
+title: 四个接缝
+description: 知识包、纯引擎、模型调用和业务数据访问已经分开。替换其中一层时，问诊页面不用跟着改。
+order: 6
+nav: 四个接缝
+href: /framework/seams
+sources:
+  - label: docs/ARCHITECTURE-PHASE1.md
+    path: docs/ARCHITECTURE-PHASE1.md
+  - label: src/lib/sagWikiLoader.ts
+    path: src/lib/sagWikiLoader.ts
+  - label: src/lib/llmProvider.ts
+    path: src/lib/llmProvider.ts
+  - label: src/lib/supabase/teaDbClient.ts
+    path: src/lib/supabase/teaDbClient.ts
+---
+
+第一阶段只做能演示的闭环，同时把以后会换掉的部分收成四个接缝。页面和 API 路由通过这些接缝协作，不直接读文件、不直接挑厂商、也不在组件里写 SQL。
+
+## 知识包
+
+`scripts/build-kb.mjs` 把 `knowledge/` 编译成 `SagWikiBundle`。`sagWikiLoader.ts` 默认读这份本地包，也可以在其上叠加已审定的云端问答。引擎只认 bundle 的形状。以后若按产区拆包，或把包放到对象存储，替换加载器即可。
+
+## 纯引擎
+
+`sagWikiEngine.ts` 不读磁盘，也不依赖 Next.js。规则、检索和确定性答案都是纯函数，离线评测直接调用它。以后若把引擎抽成独立服务，路由仍传递同一个 bundle 和问题。
+
+## 模型调用
+
+`llmProvider.ts` 适配通义千问、Gemini 和 OpenAI 兼容网关。只有 API 路由调用它。没有 Key 或调用失败时，路由退回引擎原文。超时、降级和多模型路由以后加在这一层，门控逻辑留在引擎里。
+
+## 业务数据
+
+`teaDbClient.ts` 是浏览器侧访问 Supabase 业务表的入口：用户、片区、问诊记录和工单。问诊组件通过它读写，不散落客户端初始化。迁到服务端 API 或其他数据库时，替换这个文件，页面保持原来的函数边界。
+
+## 提问怎么走
+
+一次 `/api/rag` 请求按下面的顺序穿过接缝：
+
+```
+问题
+→ 加载知识包
+→ 引擎做规则、检索和确定性答案
+→ 若需拦截或弃答，直接返回
+→ 若放行且配置了 Key，再交给模型措辞
+→ 审计措辞，不通过则退回确定性答案
+```
+
+这一阶段明确不做的事也写在架构说明里：向量检索、国内云短信与对象存储、把规则再存进一张业务表。18 篇词条用关键词打分足够；词条规模上来、评测显示召回不够时，再换检索实现，门控仍留在引擎前面。

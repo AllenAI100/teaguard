@@ -1,0 +1,51 @@
+---
+title: 设计与规则
+description: 设计规范、8 屏映射和 UI 铁律放在仓库里，后续改界面时按同一份约束走。
+order: 2
+nav: 设计与规则
+href: /framework/design
+sources:
+  - label: .stitch/DESIGN.md
+    path: .stitch/DESIGN.md
+  - label: .stitch/manifest.json
+    path: .stitch/manifest.json
+  - label: .agents/rules/ui-system.md
+    path: .agents/rules/ui-system.md
+  - label: .stitch/screens/README.md
+    path: .stitch/screens/README.md
+---
+
+界面约束和业务代码分开放。色板、字阶、圆角写在设计规范里；哪一块画布对应哪个组件写在映射表里；禁止项写在规则文件里。改一屏时先查这三份文件，再动 `src/components/`。
+
+## 设计规范
+
+`.stitch/DESIGN.md` 是人和工具都能读的规范源。茶园卫士用宣纸米白 `#F7F5EF` 作底，茶山深绿 `#2D5A27` 作主操作，嫩芽浅绿 `#E8F3E8` 作浅色强调。标题用霞鹜文楷，正文、按钮和数字用系统无衬线。
+
+公开设计稿在 [Stitch 项目](https://stitch.withgoogle.com/projects/1007344580160577371)。仓库 `.stitch/screens/` 里留着 8 张预览图和对应 HTML，离线也能对照。
+
+## 八屏映射
+
+`.stitch/manifest.json` 的 `screens` 数组把每个 `screenId` 记到一个 React 组件、一种界面状态，以及 png / html 路径。当前 8 屏是：
+
+- 茶园问诊首页与 Step 3 处方，都落在 `src/components/DiagnosisTab.tsx`
+- 常见病虫列表，`EncyclopediaTab.tsx`
+- 病虫详情抽屉，`PestDetailDrawer.tsx`
+- 我的农事台账，`RecordsTab.tsx`
+- 在线求助抽屉，`ExpertConsultDrawer.tsx`
+- 登录建档弹窗，`AuthGateModal.tsx`
+- 专家与主审工作台，`ExpertWorkbenchModal.tsx`
+
+同步时用 `screenId` 原地更新对应屏，业务逻辑留在组件里。映射表还记下 `designMdPath` 与 `uiRulePath`，避免设计稿和规则各写各的。
+
+## 界面铁律
+
+`.agents/rules/ui-system.md` 给后续修改立了硬约束，产品界面自己也按这些写：
+
+- 每个页面或弹窗只有一个实心主按钮，其余是白底细边或文字链接。
+- 面向茶农的文案不出现 RAG、VLM、EXIF 这类研发词。
+- 禁止毛玻璃、主卡渐变光晕，以及没有真实含义的在线绿点。
+- 圆角只使用三档：主卡片 20px、控件 12px、胶囊全圆。
+- 静止卡片靠底色差和 1px 细线分层，不用模糊投影套盒。
+- 正文字阶停在 16 / 14 / 13px，底部导航才用到 12px。
+
+`.agents/skills/` 里的 `stitch-*` 与 `taste-skill` 是设计提取和精修的操作说明，不参与问诊运行时。换一个产品时，带走规范、映射表和规则文件，业务组件不必复制。具体提示词在 `docs/REUSE-PROMPT.md`。

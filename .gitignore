@@ -35,6 +35,10 @@ data/demo-store.json.*
 # Local presentation slides (not part of open-source repo)
 docs/*.pptx
 
+# Framework docs site (separate Next.js app)
+/site/node_modules/
+/site/.next/
+
 # Local Remotion video studio dependencies, renders & heavy local media
 video-studio/node_modules/
 video-studio/out/
