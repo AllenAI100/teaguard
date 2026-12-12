@@ -1,0 +1,248 @@
+{
+  "episode": "EP00",
+  "title": "告别 AI 塑料感：Antigravity + Google Stitch 开源全栈实战总览",
+  "fps": 30,
+  "introDelaySec": 1.5,
+  "segments": [
+    {
+      "id": "seg_01",
+      "chapterIndex": "01",
+      "chapterLabel": "告别 AI 塑料感",
+      "stage": "BrollOpener",
+      "bgTone": "light",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "chime_soft",
+      "text": "你有没有发现一个特别扎心的事？现在大家都在用 AI 写应用，但百分之九十做出来的页面，外行一眼就能看出来，满屏都是所谓的 AI 塑料感。",
+      "subtitleChunks": [
+        "现在大家都在用 AI 写应用",
+        "但百分之九十做出来的页面",
+        "外行一眼就能看出 AI 塑料感"
+      ]
+    },
+    {
+      "id": "seg_02",
+      "chapterIndex": "01",
+      "chapterLabel": "告别 AI 塑料感",
+      "stage": "SingleFocusQuote",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "pop_crisp",
+      "text": "不是千篇一律的紫蓝渐变配毛玻璃，就是按钮圆角五花八门，改完第二个页面，第一个页面的风格就彻底崩了。其实差距不在模型，而在背后有没有工程约束。",
+      "subtitleChunks": [
+        "千篇一律的紫蓝渐变配毛玻璃",
+        "改完第二个页面，第一个就崩",
+        "差距不在模型，而在工程约束"
+      ]
+    },
+    {
+      "id": "seg_03",
+      "chapterIndex": "01",
+      "chapterLabel": "告别 AI 塑料感",
+      "stage": "ProgressiveSpotlightList",
+      "bgTone": "light",
+      "pauseAfterSec": 0.80,
+      "sfxCue": "pop_crisp",
+      "text": "你看我用 Antigravity 配合 Google Stitch 做出的真实项目茶园卫士。今天我把全部源码和 8 屏 Stitch 设计稿完整 MIT 开源，并带你拆透最值钱的四件套工作流。就算你完全不做农业，照着这套模板也能做出高级感。",
+      "subtitleChunks": [
+        "这是用 Antigravity 和 Stitch 做的",
+        "全部源码与 8 屏设计稿 MIT 开源",
+        "拆透四件套工作流，换皮就能复用"
+      ]
+    },
+    {
+      "id": "seg_04",
+      "chapterIndex": "02",
+      "chapterLabel": "90 秒真机演示",
+      "stage": "MobileSimulatorStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "focus_tick",
+      "text": "先不讲抽象概念，我们花九十秒看看成品跑起来的体验。你现在看到的不是静态原型，而是已经部署在公网的免费体验站。首页是一个面向一线茶农的极简工作台，顶部直接联动了未来四十八小时实时天气，整屏只留一个拍照主入口。",
+      "subtitleChunks": [
+        "先用九十秒看公网成品实机体验",
+        "面向茶农极简收口，联动实时天气",
+        "整屏只留一个主按钮，零门槛上手"
+      ]
+    },
+    {
+      "id": "seg_05",
+      "chapterIndex": "02",
+      "chapterLabel": "90 秒真机演示",
+      "stage": "MobileSimulatorStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "whoosh_air",
+      "text": "点开一个常见的嫩叶焦边发黄病例，系统追问一个关键问题：距离采茶还有几天。如果选 4 到 7 天，生成处方的瞬间顶部立刻亮起红色农残拦截条，直接拦掉高风险化药，自动改推物理粘虫板与 0 天安全间隔的生物防治方案。",
+      "subtitleChunks": [
+        "点开病叶案例，追问距采茶天数",
+        "选 4–7 天，红线规则硬拦截化药",
+        "自动改推 0 天安全间隔绿色方案"
+      ]
+    },
+    {
+      "id": "seg_06",
+      "chapterIndex": "02",
+      "chapterLabel": "90 秒真机演示",
+      "stage": "MobileSimulatorStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.80,
+      "sfxCue": "focus_tick",
+      "text": "底部还集成了按季节推荐的病虫图鉴抽屉，点进我的页面，输入演示验证码 888888，就能体验茶农提单、农技专家复核到主审入库的完整闭环。把仓库拉到本地，不用 API Key 也不用数据库，三十秒就能跑出同款效果。",
+      "subtitleChunks": [
+        "内置当季病虫图鉴，一键带入问诊",
+        "演示验证码 888888 体验三角色闭环",
+        "本地零 Key 零数据库，三十秒开跑"
+      ]
+    },
+    {
+      "id": "seg_07",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "PerspectiveFlowCanvas",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "whoosh_air",
+      "text": "那为什么用同一套模型，加上工程约束就不会做出塑料感、也不会越改越乱呢？秘诀就藏在仓库里的四组核心工程文件里，它们环环相扣，我们一个一个拆开来看。",
+      "subtitleChunks": [
+        "为什么加上约束就不会越改越乱？",
+        "秘诀藏在仓库的四组核心工程资产",
+        "规范、画布、铁律、评测环环相扣"
+      ]
+    },
+    {
+      "id": "seg_08",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "IdeZoomStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "whoosh_air",
+      "text": "第一件是设计说明书 DESIGN 规范文件。新手最常犯的错，就是只用一句帮我做高级一点跟 AI 沟通，结果每次猜出来的风格都在变。我们在写第一行代码前，先把底色、主按钮色和 16、14、13 像素字阶白纸黑字写进设计规范里，AI 就不再靠运气瞎蒙。",
+      "subtitleChunks": [
+        "第一件：用 DESIGN.md 锁死视觉规范",
+        "别只让 AI 做高级一点，把标准写成文件",
+        "锁定宣纸底色、茶绿主色与三档字阶"
+      ]
+    },
+    {
+      "id": "seg_09",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "UiSpotlightMask",
+      "bgTone": "light",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "focus_tick",
+      "text": "第二件是 Google Stitch 八屏画布加上 manifest.json。我们不在代码里边写边瞎改布局，而是先在 Stitch 里把八个核心页面一次定稿，再用 manifest.json 把每个 screenId 和 React 组件一一绑定。公开链接十秒就能 Remix 到你自己账号里。",
+      "subtitleChunks": [
+        "第二件：Google Stitch 八屏先定稿",
+        "用 manifest.json 1:1 绑定 React 组件",
+        "公开链接十秒一键 Remix 到自己账号"
+      ]
+    },
+    {
+      "id": "seg_10",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "IdeZoomStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "pop_crisp",
+      "text": "第三件是对新手提升最大的一招：在 ui-system 规则文件里立死规矩。每页只留一个实心主按钮，严禁毛玻璃、严禁霓虹渐变、严禁静止卡片加投影套盒子，也不准在界面上露出技术黑话。配合内置的 14 个 Skills，AI 塑料感直接少掉九成。",
+      "subtitleChunks": [
+        "第三件：给 AI 立 UI 防塑料感铁律",
+        "每页只留一主按钮，禁毛玻璃禁乱投影",
+        "配合 14 个内置 Skills，直接去掉九成塑料感"
+      ]
+    },
+    {
+      "id": "seg_11",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "SingleFocusQuote",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "pop_crisp",
+      "text": "第四件决定了你的应用只是好看的玩具，还是敢真正上线。像农残安全间隔这种不能容错的红线，绝不能赌大模型自由发挥：大模型只负责理解图文，红线拦截全部交给确定性规则引擎硬兜底。",
+      "subtitleChunks": [
+        "第四件决定你是玩具还是真产品",
+        "安全红线绝不能全靠大模型自由发挥",
+        "AI 负责理解，确定性代码硬兜底"
+      ]
+    },
+    {
+      "id": "seg_12",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "TerminalCliStage",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.80,
+      "sfxCue": "focus_tick",
+      "text": "每次让 AI 改完代码，直接在终端敲一条 npm run eval:offline，两秒钟自动跑完二十三条黄金病例和十三个目标护栏矩阵。终端全绿通过，再由 GitHub Actions 自动复查，上线特别踏实。",
+      "subtitleChunks": [
+        "终端敲一条 npm run eval:offline",
+        "两秒自动跑完 23 条黄金病例与红线",
+        "本地全绿再自动走 CI 复查"
+      ]
+    },
+    {
+      "id": "seg_13",
+      "chapterIndex": "04",
+      "chapterLabel": "30 秒上手与换皮",
+      "stage": "TerminalCliStage",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "focus_tick",
+      "text": "想先在本地把项目跑起来非常简单：克隆仓库、安装依赖、运行 npm run dev，三条命令三十秒就能打开跟我一模一样的演示站点。",
+      "subtitleChunks": [
+        "三条命令三十秒在本地跑起成品",
+        "git clone 安装依赖直接 npm run dev",
+        "免 Key 免数据库即可完整交互"
+      ]
+    },
+    {
+      "id": "seg_14",
+      "chapterIndex": "04",
+      "chapterLabel": "30 秒上手与换皮",
+      "stage": "IdeZoomStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.80,
+      "sfxCue": "whoosh_air",
+      "text": "那不做农业怎么复用？我专门在仓库里写了一份十分钟复用提示词手册 REUSE-PROMPT。不管你想做手冲咖啡记录、宠物健康助手还是效率工具，复制四件套文件，把里面的三段提示词换成你的产品名和品牌色发给 Antigravity，就能直接换皮起新盘。",
+      "subtitleChunks": [
+        "不做农业也能十分钟换皮套用",
+        "打开手册 docs/REUSE-PROMPT.md",
+        "替换产品名与品牌色，直接生成新盘"
+      ]
+    },
+    {
+      "id": "seg_15",
+      "chapterIndex": "05",
+      "chapterLabel": "6 期伴学路线图",
+      "stage": "ChapterDirectoryGrid",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.55,
+      "sfxCue": "pop_crisp",
+      "text": "今天的 EP 00 先帮你看清全局地图。接下来还有五期保姆级实操，按仓库真实的 Git 提交历史，一集拆透一个核心环节：从渐进式 PRD、Stitch 双向同步、UI 规则对照实验、安全护栏落地，一直到大结局十分钟现场换皮免费上线。",
+      "subtitleChunks": [
+        "接下来五期按真实 Git 演进逐一拆透",
+        "涵盖 Stitch 同步、规则对照与护栏CI",
+        "大结局十分钟现场换皮并免费上线"
+      ]
+    },
+    {
+      "id": "seg_16",
+      "chapterIndex": "05",
+      "chapterLabel": "6 期伴学路线图",
+      "stage": "SingleFocusQuote",
+      "bgTone": "deepTea",
+      "pauseAfterSec": 0.80,
+      "sfxCue": "chime_soft",
+      "text": "全部源码和 8 屏 Stitch 设计稿都已经放在简介区的 GitHub 仓库里了，欢迎点个 Star 收藏订阅。评论区告诉我，你最想在第五期看到我把它换皮成什么 App，我们下期见。",
+      "subtitleChunks": [
+        "全部源码与 8 屏设计稿已开源在简介区",
+        "欢迎点 Star 收藏并订阅追更下一期",
+        "评论区留下你最想看的换皮主题"
+      ]
+    }
+  ]
+}

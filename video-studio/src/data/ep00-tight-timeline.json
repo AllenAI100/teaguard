@@ -1,0 +1,417 @@
+{
+  "episode": "EP00TightSlice",
+  "voiceId": "voice_7u88dww598lb",
+  "fps": 30,
+  "totalDurationSec": 78.49,
+  "totalFrames": 2355,
+  "chapters": [
+    {
+      "index": "01",
+      "label": "为什么容易做出塑料感",
+      "startFrame": 0
+    },
+    {
+      "index": "02",
+      "label": "6 期实战拆解目录",
+      "startFrame": 933
+    },
+    {
+      "index": "03",
+      "label": "农残护栏与离线评测",
+      "startFrame": 1499
+    },
+    {
+      "index": "04",
+      "label": "代码开源与下期预告",
+      "startFrame": 2134
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "chapterIndex": "01",
+      "chapterLabel": "为什么容易做出塑料感",
+      "stage": "SplitContrast",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "今天拆解一个我用 Anti Gravity 和 Google Stitch 做完的开源项目，叫茶园卫士。",
+      "subtitleChunks": [
+        "拆解 Antigravity + Stitch 开源项目",
+        "茶园卫士 · TeaGuard（MIT 开源）"
+      ],
+      "audioFile": "audio/ep00_tight/b01.wav",
+      "audioDurationSec": 5.15,
+      "slotDurationSec": 5.37,
+      "startSec": 0.15,
+      "endSec": 5.52,
+      "startFrame": 5,
+      "audioFrames": 155,
+      "durationInFrames": 162
+    },
+    {
+      "id": "b02",
+      "chapterIndex": "01",
+      "chapterLabel": "为什么容易做出塑料感",
+      "stage": "SplitContrast",
+      "bgTone": "light",
+      "pauseAfterSec": 0.4,
+      "sfxCue": "focus_tick",
+      "text": "平时用 AI 写页面，经常一上来就是紫蓝渐变加毛玻璃，改两轮风格就乱了。",
+      "subtitleChunks": [
+        "AI 写页面常带紫蓝渐变加毛玻璃",
+        "改两轮以后风格就彻底乱了"
+      ],
+      "audioFile": "audio/ep00_tight/b02.wav",
+      "audioDurationSec": 6.21,
+      "slotDurationSec": 6.61,
+      "startSec": 5.52,
+      "endSec": 12.13,
+      "startFrame": 166,
+      "audioFrames": 187,
+      "durationInFrames": 199
+    },
+    {
+      "id": "b03",
+      "chapterIndex": "01",
+      "chapterLabel": "三份核心工程约束",
+      "stage": "ProgressiveSpotlightList",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "要解决风格跑偏，我在仓库里放了三个核心约束。第一个是设计规范文件，把颜色和字号写死。",
+      "subtitleChunks": [
+        "解决风格跑偏靠三个核心约束",
+        "第一：用设计规范写死颜色和字号"
+      ],
+      "audioFile": "audio/ep00_tight/b03.wav",
+      "audioDurationSec": 7.22,
+      "slotDurationSec": 7.44,
+      "startSec": 12.13,
+      "endSec": 19.57,
+      "startFrame": 364,
+      "audioFrames": 217,
+      "durationInFrames": 224
+    },
+    {
+      "id": "b04",
+      "chapterIndex": "01",
+      "chapterLabel": "三份核心工程约束",
+      "stage": "ProgressiveSpotlightList",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "第二个是在 Google Stitch 里先把八个页面画完，再用 manifest 一一对应到代码组件。",
+      "subtitleChunks": [
+        "第二：Stitch 先画出 8 个完整页面",
+        "用 manifest 一一对应代码组件"
+      ],
+      "audioFile": "audio/ep00_tight/b04.wav",
+      "audioDurationSec": 5.27,
+      "slotDurationSec": 5.49,
+      "startSec": 19.57,
+      "endSec": 25.06,
+      "startFrame": 587,
+      "audioFrames": 159,
+      "durationInFrames": 165
+    },
+    {
+      "id": "b05",
+      "chapterIndex": "01",
+      "chapterLabel": "三份核心工程约束",
+      "stage": "ProgressiveSpotlightList",
+      "bgTone": "light",
+      "pauseAfterSec": 0.4,
+      "sfxCue": "pop_crisp",
+      "text": "第三个是把界面规则写进 rules 文件，不准用毛玻璃，每页只留一个主按钮。",
+      "subtitleChunks": [
+        "第三：rules 文件禁掉毛玻璃",
+        "每个页面只留一个实心主按钮"
+      ],
+      "audioFile": "audio/ep00_tight/b05.wav",
+      "audioDurationSec": 5.63,
+      "slotDurationSec": 6.03,
+      "startSec": 25.06,
+      "endSec": 31.09,
+      "startFrame": 752,
+      "audioFrames": 169,
+      "durationInFrames": 181
+    },
+    {
+      "id": "b06",
+      "chapterIndex": "02",
+      "chapterLabel": "6 期实战拆解目录",
+      "stage": "ChapterDirectoryGrid",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "接下来这六期视频，我会按仓库真实的提交记录拆四块内容。第一块讲怎么写需求和最小闭环。",
+      "subtitleChunks": [
+        "六期视频按真实提交记录拆四块",
+        "第一块：写需求与最小可跑闭环"
+      ],
+      "audioFile": "audio/ep00_tight/b06.wav",
+      "audioDurationSec": 6.48,
+      "slotDurationSec": 6.7,
+      "startSec": 31.09,
+      "endSec": 37.79,
+      "startFrame": 933,
+      "audioFrames": 195,
+      "durationInFrames": 201
+    },
+    {
+      "id": "b07",
+      "chapterIndex": "02",
+      "chapterLabel": "6 期实战拆解目录",
+      "stage": "ChapterDirectoryGrid",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "第二和第三块讲 Stitch 八屏设计、双向同步，以及删掉界面规则前后的实测对比。",
+      "subtitleChunks": [
+        "第二块：Stitch 8 屏与双向同步",
+        "第三块：有无界面规则实测对比"
+      ],
+      "audioFile": "audio/ep00_tight/b07.wav",
+      "audioDurationSec": 6.03,
+      "slotDurationSec": 6.25,
+      "startSec": 37.79,
+      "endSec": 44.04,
+      "startFrame": 1134,
+      "audioFrames": 181,
+      "durationInFrames": 188
+    },
+    {
+      "id": "b08",
+      "chapterIndex": "02",
+      "chapterLabel": "6 期实战拆解目录",
+      "stage": "ChapterDirectoryGrid",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.4,
+      "sfxCue": "pop_crisp",
+      "text": "最后一块讲怎么用确定性代码做安全拦截，并十分钟换皮上线你自己的项目。",
+      "subtitleChunks": [
+        "第四块：确定性代码做安全拦截",
+        "十分钟换皮上线你自己的项目"
+      ],
+      "audioFile": "audio/ep00_tight/b08.wav",
+      "audioDurationSec": 5.52,
+      "slotDurationSec": 5.92,
+      "startSec": 44.04,
+      "endSec": 49.96,
+      "startFrame": 1321,
+      "audioFrames": 166,
+      "durationInFrames": 178
+    },
+    {
+      "id": "b09",
+      "chapterIndex": "03",
+      "chapterLabel": "农残护栏与离线评测",
+      "stage": "UiSpotlightMask",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "focus_tick",
+      "text": "比如在这个病虫处方页里，如果距离采茶只有四到七天，顶部会直接触发红色农残拦截，禁止用化学农药。",
+      "subtitleChunks": [
+        "比如距采茶只有四到七天时",
+        "顶部触发红线拦截，禁用化学农药"
+      ],
+      "audioFile": "audio/ep00_tight/b09.wav",
+      "audioDurationSec": 8.33,
+      "slotDurationSec": 8.55,
+      "startSec": 49.96,
+      "endSec": 58.51,
+      "startFrame": 1499,
+      "audioFrames": 250,
+      "durationInFrames": 257
+    },
+    {
+      "id": "b10",
+      "chapterIndex": "03",
+      "chapterLabel": "农残护栏与离线评测",
+      "stage": "UiSpotlightMask",
+      "bgTone": "light",
+      "pauseAfterSec": 0.4,
+      "sfxCue": "focus_tick",
+      "text": "下面会自动切换成物理粘虫板和生物制剂，保证安全间隔是零天。",
+      "subtitleChunks": [
+        "下方自动切换物理粘虫板与生物制剂",
+        "保证安全间隔期为零天"
+      ],
+      "audioFile": "audio/ep00_tight/b10.wav",
+      "audioDurationSec": 5.22,
+      "slotDurationSec": 5.62,
+      "startSec": 58.51,
+      "endSec": 64.13,
+      "startFrame": 1755,
+      "audioFrames": 157,
+      "durationInFrames": 169
+    },
+    {
+      "id": "b11",
+      "chapterIndex": "03",
+      "chapterLabel": "农残护栏与离线评测",
+      "stage": "TerminalCliStage",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.4,
+      "sfxCue": "focus_tick",
+      "text": "每次改完代码，在终端跑一遍离线评测，两秒钟自动核对二十三条病例，全绿通过才提交。",
+      "subtitleChunks": [
+        "改完代码在终端跑一遍离线评测",
+        "两秒核对 23 条病例全绿才提交"
+      ],
+      "audioFile": "audio/ep00_tight/b11.wav",
+      "audioDurationSec": 6.61,
+      "slotDurationSec": 7.01,
+      "startSec": 64.13,
+      "endSec": 71.14,
+      "startFrame": 1924,
+      "audioFrames": 199,
+      "durationInFrames": 211
+    },
+    {
+      "id": "b12",
+      "chapterIndex": "04",
+      "chapterLabel": "代码开源与下期预告",
+      "stage": "IdeZoomStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.35,
+      "sfxCue": "whoosh_air",
+      "text": "源码和八屏设计稿都开源在 GitHub 上了，链接放在简介里，下一期我们直接从零开始拆第一个版本。",
+      "subtitleChunks": [
+        "源码与 8 屏设计稿已开源在 GitHub",
+        "下期从零拆解第一个可跑版本"
+      ],
+      "audioFile": "audio/ep00_tight/b12.wav",
+      "audioDurationSec": 7,
+      "slotDurationSec": 7.35,
+      "startSec": 71.14,
+      "endSec": 78.49,
+      "startFrame": 2134,
+      "audioFrames": 210,
+      "durationInFrames": 221
+    }
+  ],
+  "subtitles": [
+    {
+      "startFrame": 5,
+      "endFrame": 89,
+      "text": "拆解 Antigravity + Stitch 开源项目"
+    },
+    {
+      "startFrame": 89,
+      "endFrame": 159,
+      "text": "茶园卫士 · TeaGuard（MIT 开源）"
+    },
+    {
+      "startFrame": 166,
+      "endFrame": 272,
+      "text": "AI 写页面常带紫蓝渐变加毛玻璃"
+    },
+    {
+      "startFrame": 272,
+      "endFrame": 352,
+      "text": "改两轮以后风格就彻底乱了"
+    },
+    {
+      "startFrame": 364,
+      "endFrame": 464,
+      "text": "解决风格跑偏靠三个核心约束"
+    },
+    {
+      "startFrame": 464,
+      "endFrame": 581,
+      "text": "第一：用设计规范写死颜色和字号"
+    },
+    {
+      "startFrame": 587,
+      "endFrame": 670,
+      "text": "第二：Stitch 先画出 8 个完整页面"
+    },
+    {
+      "startFrame": 670,
+      "endFrame": 745,
+      "text": "用 manifest 一一对应代码组件"
+    },
+    {
+      "startFrame": 752,
+      "endFrame": 845,
+      "text": "第三：rules 文件禁掉毛玻璃"
+    },
+    {
+      "startFrame": 845,
+      "endFrame": 921,
+      "text": "每个页面只留一个实心主按钮"
+    },
+    {
+      "startFrame": 933,
+      "endFrame": 1030,
+      "text": "六期视频按真实提交记录拆四块"
+    },
+    {
+      "startFrame": 1030,
+      "endFrame": 1127,
+      "text": "第一块：写需求与最小可跑闭环"
+    },
+    {
+      "startFrame": 1134,
+      "endFrame": 1238,
+      "text": "第二块：Stitch 8 屏与双向同步"
+    },
+    {
+      "startFrame": 1238,
+      "endFrame": 1315,
+      "text": "第三块：有无界面规则实测对比"
+    },
+    {
+      "startFrame": 1321,
+      "endFrame": 1407,
+      "text": "第四块：确定性代码做安全拦截"
+    },
+    {
+      "startFrame": 1407,
+      "endFrame": 1487,
+      "text": "十分钟换皮上线你自己的项目"
+    },
+    {
+      "startFrame": 1499,
+      "endFrame": 1610,
+      "text": "比如距采茶只有四到七天时"
+    },
+    {
+      "startFrame": 1610,
+      "endFrame": 1749,
+      "text": "顶部触发红线拦截，禁用化学农药"
+    },
+    {
+      "startFrame": 1755,
+      "endFrame": 1852,
+      "text": "下方自动切换物理粘虫板与生物制剂"
+    },
+    {
+      "startFrame": 1852,
+      "endFrame": 1912,
+      "text": "保证安全间隔期为零天"
+    },
+    {
+      "startFrame": 1924,
+      "endFrame": 2016,
+      "text": "改完代码在终端跑一遍离线评测"
+    },
+    {
+      "startFrame": 2016,
+      "endFrame": 2122,
+      "text": "两秒核对 23 条病例全绿才提交"
+    },
+    {
+      "startFrame": 2134,
+      "endFrame": 2264,
+      "text": "源码与 8 屏设计稿已开源在 GitHub"
+    },
+    {
+      "startFrame": 2264,
+      "endFrame": 2344,
+      "text": "下期从零拆解第一个可跑版本"
+    }
+  ]
+}

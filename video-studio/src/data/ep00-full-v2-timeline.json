@@ -1,0 +1,792 @@
+{
+  "episode": "EP00Full",
+  "voiceId": "voice_7u88dww598lb",
+  "fps": 30,
+  "totalDurationSec": 139.49,
+  "totalFrames": 4185,
+  "chapters": [
+    {
+      "index": "01",
+      "label": "为什么容易做出塑料感",
+      "startFrame": 0
+    },
+    {
+      "index": "02",
+      "label": "线上真机体验与风控演示",
+      "startFrame": 574
+    },
+    {
+      "index": "03",
+      "label": "四件套工程工作流",
+      "startFrame": 1576
+    },
+    {
+      "index": "04",
+      "label": "跨行业复用与后续路线",
+      "startFrame": 3446
+    }
+  ],
+  "beats": [
+    {
+      "id": "f01",
+      "chapterIndex": "01",
+      "chapterLabel": "为什么容易做出塑料感",
+      "stage": "SplitContrast",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "今天拆解一个我用 Anti Gravity 和 Google Stitch 做完的开源项目，叫茶园卫士。",
+      "subtitleChunks": [
+        "今天拆解一个我用 Antigravity",
+        "和 Google Stitch 做完的开源项目",
+        "叫茶园卫士"
+      ],
+      "audioFile": "audio/ep00_full_v2/f01.wav",
+      "audioDurationSec": 5.15,
+      "slotDurationSec": 5.37,
+      "startSec": 0.15,
+      "endSec": 5.52,
+      "startFrame": 5,
+      "audioFrames": 155,
+      "durationInFrames": 162
+    },
+    {
+      "id": "f02",
+      "chapterIndex": "01",
+      "chapterLabel": "为什么容易做出塑料感",
+      "stage": "SplitContrast",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "focus_tick",
+      "text": "平时用 AI 写页面，一上来就是紫蓝渐变加毛玻璃，改两轮风格就彻底乱了。",
+      "subtitleChunks": [
+        "平时用 AI 写页面",
+        "一上来就是紫蓝渐变加毛玻璃",
+        "改两轮风格就彻底乱了"
+      ],
+      "audioFile": "audio/ep00_full_v2/f02.wav",
+      "audioDurationSec": 5.94,
+      "slotDurationSec": 6.16,
+      "startSec": 5.52,
+      "endSec": 11.68,
+      "startFrame": 166,
+      "audioFrames": 179,
+      "durationInFrames": 185
+    },
+    {
+      "id": "f03",
+      "chapterIndex": "01",
+      "chapterLabel": "为什么容易做出塑料感",
+      "stage": "QuoteAndStitchPan",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.35,
+      "sfxCue": "whoosh_air",
+      "text": "其实差距不在模型，而在工程约束。今天把源码和八屏设计稿全部开源，带你从头拆一遍。",
+      "subtitleChunks": [
+        "其实差距不在模型，而在工程约束",
+        "今天把源码和八屏设计稿全部开源",
+        "带你从头拆一遍"
+      ],
+      "cueNote": "说到「全部开源」切入 Stitch 8 屏横向平推",
+      "audioFile": "audio/ep00_full_v2/f03.wav",
+      "audioDurationSec": 7.09,
+      "slotDurationSec": 7.44,
+      "startSec": 11.68,
+      "endSec": 19.12,
+      "startFrame": 350,
+      "audioFrames": 213,
+      "durationInFrames": 224
+    },
+    {
+      "id": "f04",
+      "chapterIndex": "02",
+      "chapterLabel": "线上真机体验与风控演示",
+      "stage": "MobileSimHome",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "focus_tick",
+      "text": "先直接看线上成品。首页是给茶农用的工作台，顶部接了实时天气，整屏只留一个拍照主按钮。",
+      "subtitleChunks": [
+        "先直接看线上成品",
+        "首页是给茶农用的工作台",
+        "顶部接了实时天气",
+        "整屏只留一个拍照主按钮"
+      ],
+      "audioFile": "audio/ep00_full_v2/f04.wav",
+      "audioDurationSec": 6.97,
+      "slotDurationSec": 7.19,
+      "startSec": 19.12,
+      "endSec": 26.31,
+      "startFrame": 574,
+      "audioFrames": 210,
+      "durationInFrames": 216
+    },
+    {
+      "id": "f05",
+      "chapterIndex": "02",
+      "chapterLabel": "线上真机体验与风控演示",
+      "stage": "MobileSimPest",
+      "bgTone": "light",
+      "pauseAfterSec": 0.8,
+      "sfxCue": "pop_crisp",
+      "text": "点开常见的嫩叶焦边发黄病例，系统先追问一个关键前提：距离采茶还有几天。",
+      "subtitleChunks": [
+        "点开常见的嫩叶焦边发黄病例",
+        "系统先追问一个关键前提",
+        "距离采茶还有几天"
+      ],
+      "cueNote": "说到「点开」触发点击波纹并切入详情与采茶追问弹窗；说到「还有几天」结束时触发最终点击，随后画面静止停留 0.80s（24 帧）再随 f06 切入处方页",
+      "audioFile": "audio/ep00_full_v2/f05.wav",
+      "audioDurationSec": 5.88,
+      "slotDurationSec": 6.68,
+      "startSec": 26.31,
+      "endSec": 32.99,
+      "startFrame": 789,
+      "audioFrames": 177,
+      "durationInFrames": 201
+    },
+    {
+      "id": "f06",
+      "chapterIndex": "02",
+      "chapterLabel": "线上真机体验与风控演示",
+      "stage": "UiSpotlightReport",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "focus_tick",
+      "text": "如果选四到七天，处方页顶部会立刻亮起红色农残拦截，直接禁止化学农药。",
+      "subtitleChunks": [
+        "如果选四到七天",
+        "处方页顶部会立刻亮起红色农残拦截",
+        "直接禁止化学农药"
+      ],
+      "cueNote": "说到「四到七天」选中选项，说到「红色农残拦截」聚光灯锁定顶部红框",
+      "audioFile": "audio/ep00_full_v2/f06.wav",
+      "audioDurationSec": 5.67,
+      "slotDurationSec": 5.89,
+      "startSec": 32.99,
+      "endSec": 38.88,
+      "startFrame": 990,
+      "audioFrames": 171,
+      "durationInFrames": 177
+    },
+    {
+      "id": "f07",
+      "chapterIndex": "02",
+      "chapterLabel": "线上真机体验与风控演示",
+      "stage": "UiSpotlightReport",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "focus_tick",
+      "text": "下面自动切换成物理粘虫板和生物制剂，保证安全间隔是零天。",
+      "subtitleChunks": [
+        "下面自动切换成物理粘虫板和生物制剂",
+        "保证安全间隔是零天"
+      ],
+      "cueNote": "说到「物理粘虫板」聚光灯下移锁定底部生物制剂区",
+      "audioFile": "audio/ep00_full_v2/f07.wav",
+      "audioDurationSec": 4.78,
+      "slotDurationSec": 5,
+      "startSec": 38.88,
+      "endSec": 43.88,
+      "startFrame": 1166,
+      "audioFrames": 144,
+      "durationInFrames": 150
+    },
+    {
+      "id": "f08",
+      "chapterIndex": "02",
+      "chapterLabel": "线上真机体验与风控演示",
+      "stage": "MobileSimFlow",
+      "bgTone": "light",
+      "pauseAfterSec": 0.35,
+      "sfxCue": "whoosh_air",
+      "text": "底部还带按季节推荐的病虫图鉴，输入演示码 888888，就能体验茶农提单到专家复核的完整闭环。",
+      "subtitleChunks": [
+        "底部还带按季节推荐的病虫图鉴",
+        "输入演示码 888888",
+        "就能体验茶农提单到专家复核的完整闭环"
+      ],
+      "cueNote": "说到「888888」演示码填入并切到专家复核页",
+      "audioFile": "audio/ep00_full_v2/f08.wav",
+      "audioDurationSec": 8.3,
+      "slotDurationSec": 8.65,
+      "startSec": 43.88,
+      "endSec": 52.53,
+      "startFrame": 1316,
+      "audioFrames": 250,
+      "durationInFrames": 260
+    },
+    {
+      "id": "f09",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "PerspectiveFlow",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "为什么加了约束就不容易越改越乱？核心就在仓库里这四份工程文件。",
+      "subtitleChunks": [
+        "为什么加了约束就不容易越改越乱？",
+        "核心就在仓库里这四份工程文件"
+      ],
+      "audioFile": "audio/ep00_full_v2/f09.wav",
+      "audioDurationSec": 5.4,
+      "slotDurationSec": 5.62,
+      "startSec": 52.53,
+      "endSec": 58.15,
+      "startFrame": 1576,
+      "audioFrames": 162,
+      "durationInFrames": 169
+    },
+    {
+      "id": "f10",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "SpotlightDesign",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "第一件是设计规范文件。新手最容易只说一句做高级一点，结果每次改版风格都在漂。",
+      "subtitleChunks": [
+        "第一件是设计规范文件",
+        "新手最容易只说一句做高级一点",
+        "结果每次改版风格都在漂"
+      ],
+      "audioFile": "audio/ep00_full_v2/f10.wav",
+      "audioDurationSec": 6.86,
+      "slotDurationSec": 7.08,
+      "startSec": 58.15,
+      "endSec": 65.23,
+      "startFrame": 1744,
+      "audioFrames": 206,
+      "durationInFrames": 213
+    },
+    {
+      "id": "f11",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "IdeZoomDesign",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "whoosh_air",
+      "text": "写第一行代码前，先把宣纸底色、茶山深绿和三级字号写死，AI 就不再靠运气瞎蒙。",
+      "subtitleChunks": [
+        "写第一行代码前",
+        "先把宣纸底色、茶山深绿和三级字号写死",
+        "AI 就不再靠运气瞎蒙"
+      ],
+      "cueNote": "说到「宣纸底色」触发 1.42x 代码推镜与红框高亮",
+      "audioFile": "audio/ep00_full_v2/f11.wav",
+      "audioDurationSec": 7.18,
+      "slotDurationSec": 7.4,
+      "startSec": 65.23,
+      "endSec": 72.63,
+      "startFrame": 1957,
+      "audioFrames": 216,
+      "durationInFrames": 222
+    },
+    {
+      "id": "f12",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "BrollStitchPan",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "第二件是 Google Stitch 八屏设计稿。先在画布里把八个核心页面一次定稿，不要在代码里边写边瞎改布局。",
+      "subtitleChunks": [
+        "第二件是 Google Stitch 八屏设计稿",
+        "先在画布里把八个核心页面一次定稿",
+        "不要在代码里边写边瞎改布局"
+      ],
+      "audioFile": "audio/ep00_full_v2/f12.wav",
+      "audioDurationSec": 8.52,
+      "slotDurationSec": 8.74,
+      "startSec": 72.63,
+      "endSec": 81.37,
+      "startFrame": 2179,
+      "audioFrames": 256,
+      "durationInFrames": 263
+    },
+    {
+      "id": "f13",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "UiSpotlightStitch8",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "focus_tick",
+      "text": "再用 manifest 文件把每个页面一一绑到代码组件，公开链接十秒就能复制到你自己账号里。",
+      "subtitleChunks": [
+        "再用 manifest 文件把每个页面",
+        "一一绑到代码组件",
+        "公开链接十秒就能复制到你自己账号里"
+      ],
+      "cueNote": "前半句聚光灯锁定 manifest 绑定关系，说到「公开链接」在画面中下方（避开字幕安全区）弹出分享链接卡片并触发 Copy / Duplicate 点击高亮",
+      "audioFile": "audio/ep00_full_v2/f13.wav",
+      "audioDurationSec": 6.63,
+      "slotDurationSec": 6.85,
+      "startSec": 81.37,
+      "endSec": 88.22,
+      "startFrame": 2441,
+      "audioFrames": 199,
+      "durationInFrames": 206
+    },
+    {
+      "id": "f14",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "SpotlightRules",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "第三件是对新手提效最大的一招，把防塑料感红线直接写进 rules 规则文件里。",
+      "subtitleChunks": [
+        "第三件是对新手提效最大的一招",
+        "把防塑料感红线直接写进 rules 规则文件里"
+      ],
+      "audioFile": "audio/ep00_full_v2/f14.wav",
+      "audioDurationSec": 5.97,
+      "slotDurationSec": 6.19,
+      "startSec": 88.22,
+      "endSec": 94.41,
+      "startFrame": 2647,
+      "audioFrames": 180,
+      "durationInFrames": 186
+    },
+    {
+      "id": "f15",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "IdeZoomRules",
+      "bgTone": "light",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "whoosh_air",
+      "text": "每页只留一个实心主按钮，不准用毛玻璃，也不准露出技术黑话，AI 塑料感直接少掉九成。",
+      "subtitleChunks": [
+        "每页只留一个实心主按钮",
+        "不准用毛玻璃，也不准露出技术黑话",
+        "AI 塑料感直接少掉九成"
+      ],
+      "cueNote": "说到「一个实心主按钮」触发 1.42x 代码推镜与红框高亮",
+      "audioFile": "audio/ep00_full_v2/f15.wav",
+      "audioDurationSec": 6.81,
+      "slotDurationSec": 7.03,
+      "startSec": 94.41,
+      "endSec": 101.44,
+      "startFrame": 2832,
+      "audioFrames": 205,
+      "durationInFrames": 211
+    },
+    {
+      "id": "f16",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "SplitContrast",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.22,
+      "sfxCue": "pop_crisp",
+      "text": "第四件是确定性安全护栏：农残安全间隔这种红线，AI 只负责看图，拦截交给代码硬兜底。",
+      "subtitleChunks": [
+        "第四件是确定性安全护栏",
+        "农残安全间隔这种红线，AI 只负责看图",
+        "拦截交给代码硬兜底"
+      ],
+      "cueNote": "说到「拦截」左侧展示真机农残拦截红盾闪烁与红色警告卡，说到「交给代码硬兜底」右侧高亮 guardrail.ts 核心判断行并输出 [GUARDRAIL INTERCEPTED] 红字日志",
+      "audioFile": "audio/ep00_full_v2/f16.wav",
+      "audioDurationSec": 6.89,
+      "slotDurationSec": 7.11,
+      "startSec": 101.44,
+      "endSec": 108.55,
+      "startFrame": 3043,
+      "audioFrames": 207,
+      "durationInFrames": 214
+    },
+    {
+      "id": "f17",
+      "chapterIndex": "03",
+      "chapterLabel": "四件套工程工作流",
+      "stage": "TerminalEval",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.35,
+      "sfxCue": "focus_tick",
+      "text": "每次改完代码跑一遍离线评测，两秒核对二十三条病例，全绿通过才提交。",
+      "subtitleChunks": [
+        "每次改完代码跑一遍离线评测",
+        "两秒核对二十三条病例，全绿通过才提交"
+      ],
+      "cueNote": "说到「二十三条病例」终端滚动输出并弹出全绿 PASS 汇总条",
+      "audioFile": "audio/ep00_full_v2/f17.wav",
+      "audioDurationSec": 5.97,
+      "slotDurationSec": 6.32,
+      "startSec": 108.55,
+      "endSec": 114.87,
+      "startFrame": 3256,
+      "audioFrames": 180,
+      "durationInFrames": 190
+    },
+    {
+      "id": "f18",
+      "chapterIndex": "04",
+      "chapterLabel": "跨行业复用与后续路线",
+      "stage": "ReuseShowcaseStage",
+      "bgTone": "light",
+      "pauseAfterSec": 0.3,
+      "sfxCue": "pop_crisp",
+      "text": "就算你不做农业也没关系，照着仓库里的模板改个名字和配色，不管做咖啡还是宠物工具，十来分钟就能套出新项目。",
+      "subtitleChunks": [
+        "就算你不做农业也没关系",
+        "照着仓库里的模板改个名字和配色",
+        "不管做咖啡还是宠物工具",
+        "十来分钟就能套出新项目"
+      ],
+      "cueNote": "说到「咖啡」左侧 9:19.5 手冲咖啡记录本手机屏入场，说到「宠物工具」右侧 9:19.5 宠物健康助手手机屏入场",
+      "audioFile": "audio/ep00_full_v2/f18.wav",
+      "audioDurationSec": 8.16,
+      "slotDurationSec": 8.46,
+      "startSec": 114.87,
+      "endSec": 123.33,
+      "startFrame": 3446,
+      "audioFrames": 245,
+      "durationInFrames": 254
+    },
+    {
+      "id": "f19",
+      "chapterIndex": "04",
+      "chapterLabel": "跨行业复用与后续路线",
+      "stage": "MarkMatrix",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.25,
+      "sfxCue": "pop_crisp",
+      "text": "接下来五期我会按真实提交记录，带你走完需求拆解、八屏设计同步、规则对比、安全护栏和上线部署。",
+      "subtitleChunks": [
+        "接下来五期我会按真实提交记录",
+        "带你走完需求拆解、八屏设计同步",
+        "规则对比、安全护栏和上线部署"
+      ],
+      "audioFile": "audio/ep00_full_v2/f19.wav",
+      "audioDurationSec": 8.47,
+      "slotDurationSec": 8.72,
+      "startSec": 123.33,
+      "endSec": 132.05,
+      "startFrame": 3700,
+      "audioFrames": 255,
+      "durationInFrames": 262
+    },
+    {
+      "id": "f20",
+      "chapterIndex": "04",
+      "chapterLabel": "跨行业复用与后续路线",
+      "stage": "QuoteCTA",
+      "bgTone": "obsidian",
+      "pauseAfterSec": 0.35,
+      "sfxCue": "chime_soft",
+      "text": "源码和八屏设计稿都放在简介区了，本地三十秒就能跑起来。欢迎点个 Star，下期我们从零写第一个版本。",
+      "subtitleChunks": [
+        "源码和八屏设计稿都放在简介区了",
+        "本地三十秒就能跑起来",
+        "欢迎点个 Star，下期我们从零写第一个版本"
+      ],
+      "audioFile": "audio/ep00_full_v2/f20.wav",
+      "audioDurationSec": 7.09,
+      "slotDurationSec": 7.44,
+      "startSec": 132.05,
+      "endSec": 139.49,
+      "startFrame": 3961,
+      "audioFrames": 213,
+      "durationInFrames": 224
+    }
+  ],
+  "subtitles": [
+    {
+      "startFrame": 5,
+      "endFrame": 69,
+      "text": "今天拆解一个我用 Antigravity"
+    },
+    {
+      "startFrame": 69,
+      "endFrame": 143,
+      "text": "和 Google Stitch 做完的开源项目"
+    },
+    {
+      "startFrame": 143,
+      "endFrame": 159,
+      "text": "叫茶园卫士"
+    },
+    {
+      "startFrame": 166,
+      "endFrame": 220,
+      "text": "平时用 AI 写页面"
+    },
+    {
+      "startFrame": 220,
+      "endFrame": 290,
+      "text": "一上来就是紫蓝渐变加毛玻璃"
+    },
+    {
+      "startFrame": 290,
+      "endFrame": 344,
+      "text": "改两轮风格就彻底乱了"
+    },
+    {
+      "startFrame": 350,
+      "endFrame": 437,
+      "text": "其实差距不在模型，而在工程约束"
+    },
+    {
+      "startFrame": 437,
+      "endFrame": 523,
+      "text": "今天把源码和八屏设计稿全部开源"
+    },
+    {
+      "startFrame": 523,
+      "endFrame": 563,
+      "text": "带你从头拆一遍"
+    },
+    {
+      "startFrame": 574,
+      "endFrame": 618,
+      "text": "先直接看线上成品"
+    },
+    {
+      "startFrame": 618,
+      "endFrame": 678,
+      "text": "首页是给茶农用的工作台"
+    },
+    {
+      "startFrame": 678,
+      "endFrame": 722,
+      "text": "顶部接了实时天气"
+    },
+    {
+      "startFrame": 722,
+      "endFrame": 783,
+      "text": "整屏只留一个拍照主按钮"
+    },
+    {
+      "startFrame": 789,
+      "endFrame": 861,
+      "text": "点开常见的嫩叶焦边发黄病例"
+    },
+    {
+      "startFrame": 861,
+      "endFrame": 922,
+      "text": "系统先追问一个关键前提"
+    },
+    {
+      "startFrame": 922,
+      "endFrame": 966,
+      "text": "距离采茶还有几天"
+    },
+    {
+      "startFrame": 990,
+      "endFrame": 1028,
+      "text": "如果选四到七天"
+    },
+    {
+      "startFrame": 1028,
+      "endFrame": 1116,
+      "text": "处方页顶部会立刻亮起红色农残拦截"
+    },
+    {
+      "startFrame": 1116,
+      "endFrame": 1160,
+      "text": "直接禁止化学农药"
+    },
+    {
+      "startFrame": 1166,
+      "endFrame": 1260,
+      "text": "下面自动切换成物理粘虫板和生物制剂"
+    },
+    {
+      "startFrame": 1260,
+      "endFrame": 1310,
+      "text": "保证安全间隔是零天"
+    },
+    {
+      "startFrame": 1316,
+      "endFrame": 1396,
+      "text": "底部还带按季节推荐的病虫图鉴"
+    },
+    {
+      "startFrame": 1396,
+      "endFrame": 1464,
+      "text": "输入演示码 888888"
+    },
+    {
+      "startFrame": 1464,
+      "endFrame": 1565,
+      "text": "就能体验茶农提单到专家复核的完整闭环"
+    },
+    {
+      "startFrame": 1576,
+      "endFrame": 1662,
+      "text": "为什么加了约束就不容易越改越乱？"
+    },
+    {
+      "startFrame": 1662,
+      "endFrame": 1738,
+      "text": "核心就在仓库里这四份工程文件"
+    },
+    {
+      "startFrame": 1744,
+      "endFrame": 1803,
+      "text": "第一件是设计规范文件"
+    },
+    {
+      "startFrame": 1803,
+      "endFrame": 1886,
+      "text": "新手最容易只说一句做高级一点"
+    },
+    {
+      "startFrame": 1886,
+      "endFrame": 1950,
+      "text": "结果每次改版风格都在漂"
+    },
+    {
+      "startFrame": 1957,
+      "endFrame": 1999,
+      "text": "写第一行代码前"
+    },
+    {
+      "startFrame": 1999,
+      "endFrame": 2106,
+      "text": "先把宣纸底色、茶山深绿和三级字号写死"
+    },
+    {
+      "startFrame": 2106,
+      "endFrame": 2172,
+      "text": "AI 就不再靠运气瞎蒙"
+    },
+    {
+      "startFrame": 2179,
+      "endFrame": 2295,
+      "text": "第二件是 Google Stitch 八屏设计稿"
+    },
+    {
+      "startFrame": 2295,
+      "endFrame": 2372,
+      "text": "先在画布里把八个核心页面一次定稿"
+    },
+    {
+      "startFrame": 2372,
+      "endFrame": 2434,
+      "text": "不要在代码里边写边瞎改布局"
+    },
+    {
+      "startFrame": 2441,
+      "endFrame": 2527,
+      "text": "再用 manifest 文件把每个页面"
+    },
+    {
+      "startFrame": 2527,
+      "endFrame": 2563,
+      "text": "一一绑到代码组件"
+    },
+    {
+      "startFrame": 2563,
+      "endFrame": 2640,
+      "text": "公开链接十秒就能复制到你自己账号里"
+    },
+    {
+      "startFrame": 2647,
+      "endFrame": 2714,
+      "text": "第三件是对新手提效最大的一招"
+    },
+    {
+      "startFrame": 2714,
+      "endFrame": 2826,
+      "text": "把防塑料感红线直接写进 rules 规则文件里"
+    },
+    {
+      "startFrame": 2832,
+      "endFrame": 2890,
+      "text": "每页只留一个实心主按钮"
+    },
+    {
+      "startFrame": 2890,
+      "endFrame": 2974,
+      "text": "不准用毛玻璃，也不准露出技术黑话"
+    },
+    {
+      "startFrame": 2974,
+      "endFrame": 3037,
+      "text": "AI 塑料感直接少掉九成"
+    },
+    {
+      "startFrame": 3043,
+      "endFrame": 3101,
+      "text": "第四件是确定性安全护栏"
+    },
+    {
+      "startFrame": 3101,
+      "endFrame": 3202,
+      "text": "农残安全间隔这种红线，AI 只负责看图"
+    },
+    {
+      "startFrame": 3202,
+      "endFrame": 3250,
+      "text": "拦截交给代码硬兜底"
+    },
+    {
+      "startFrame": 3256,
+      "endFrame": 3332,
+      "text": "每次改完代码跑一遍离线评测"
+    },
+    {
+      "startFrame": 3332,
+      "endFrame": 3436,
+      "text": "两秒核对二十三条病例，全绿通过才提交"
+    },
+    {
+      "startFrame": 3446,
+      "endFrame": 3502,
+      "text": "就算你不做农业也没关系"
+    },
+    {
+      "startFrame": 3502,
+      "endFrame": 3579,
+      "text": "照着仓库里的模板改个名字和配色"
+    },
+    {
+      "startFrame": 3579,
+      "endFrame": 3635,
+      "text": "不管做咖啡还是宠物工具"
+    },
+    {
+      "startFrame": 3635,
+      "endFrame": 3691,
+      "text": "十来分钟就能套出新项目"
+    },
+    {
+      "startFrame": 3700,
+      "endFrame": 3783,
+      "text": "接下来五期我会按真实提交记录"
+    },
+    {
+      "startFrame": 3783,
+      "endFrame": 3871,
+      "text": "带你走完需求拆解、八屏设计同步"
+    },
+    {
+      "startFrame": 3871,
+      "endFrame": 3954,
+      "text": "规则对比、安全护栏和上线部署"
+    },
+    {
+      "startFrame": 3961,
+      "endFrame": 4029,
+      "text": "源码和八屏设计稿都放在简介区了"
+    },
+    {
+      "startFrame": 4029,
+      "endFrame": 4075,
+      "text": "本地三十秒就能跑起来"
+    },
+    {
+      "startFrame": 4075,
+      "endFrame": 4174,
+      "text": "欢迎点个 Star，下期我们从零写第一个版本"
+    }
+  ]
+}

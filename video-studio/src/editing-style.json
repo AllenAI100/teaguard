@@ -1,0 +1,88 @@
+{
+  "version": "2.5.0",
+  "channel": "TeaGuard · Antigravity + Stitch 实战",
+  "brandAlignment": "High-Contrast Tech Studio (Studio White + Deep Obsidian + Tea Accent)",
+  "backgrounds": {
+    "bg1StudioWhite": "#F8FAFC",
+    "bg2Obsidian": "#12161E",
+    "bg3TeaAccent": "#1E4629"
+  },
+  "colors": {
+    "bgPaper": "#F8FAFC",
+    "bgParchment": "#F1F5F9",
+    "bgMist": "#F8FAFC",
+    "bgObsidian": "#12161E",
+    "bgObsidianCard": "#1A202C",
+    "bgDeepTea": "#1E4629",
+    "surfaceCard": "#FFFFFF",
+    "outlineVariant": "#E2E8F0",
+    "outline": "#94A3B8",
+    "accentPrimary": "#1E4629",
+    "accentPrimarySoft": "#E8F3E8",
+    "accentEmerald": "#34D399",
+    "accentWarm": "#D97706",
+    "accentWarmSoft": "#FEF3C7",
+    "accentDanger": "#DC2626",
+    "accentDangerSoft": "#FEE2E2",
+    "textPrimary": "#0F172A",
+    "textMuted": "#475569",
+    "dimmedOpacity": 0.35,
+    "spotlightMask": "rgba(27, 38, 27, 0.50)",
+    "subtitleBg": "rgba(27, 38, 27, 0.88)"
+  },
+  "typography": {
+    "displaySerif": "LXGW WenKai, serif",
+    "sans": "PingFang SC, Noto Sans SC, sans-serif",
+    "mono": "JetBrains Mono, monospace",
+    "chapterLabelPx": 21,
+    "headlinePx": 56,
+    "cardTitlePx": 28,
+    "codeAndTerminalPx": 24,
+    "subtitlePx": 36,
+    "maxSubtitleCharsPerLine": 16,
+    "maxHighlightedKeywordsPerHeadline": 1,
+    "verbatimSubtitleSync": true
+  },
+  "pacing": {
+    "practicalScreenRatioMin": 0.65,
+    "macroStageCutSec": [15, 35],
+    "openingBrollShotSec": [4, 6],
+    "openingBrollTotalSec": [8, 12],
+    "microVisualBeatSec": [3.5, 6.5],
+    "visualVarietyMaxHoldSec": 6.0,
+    "brollBreatherSec": [1.5, 2.5],
+    "breathPauseSec": [0.2, 0.3],
+    "chapterPauseSec": [0.4, 0.55],
+    "postTapStaticHoldSec": 0.8,
+    "trimDeadSilenceAboveSec": 0.35
+  },
+  "motion": {
+    "easingBezier": [0.16, 1, 0.3, 1],
+    "calmSpring": { "damping": 22, "stiffness": 170 },
+    "ideZoomRatio": 1.42,
+    "ideZoomInMs": 340,
+    "ideZoomHoldSec": [2.2, 3.8],
+    "ideZoomOutMs": 360,
+    "flowPanZoomRatio": 1.08,
+    "activeCardScale": 1.04,
+    "dimTransitionMs": 200,
+    "phoneMockupAspectRatio": "9:19.5",
+    "shareCardBottomSafePx": 132
+  },
+  "audio": {
+    "voiceId": "voice_7u88dww598lb",
+    "voiceModel": "gemini-3.8-flash-tts",
+    "voiceStyle": "Crisp, direct, natural 24-year-old Chinese software engineer explaining code and UI clearly like Mark Tech Workshop, brisk steady conversational pace, zero hype, zero announcer tone, clean pauses",
+    "targetLufs": -14,
+    "speechRateCharsPerMin": [240, 260],
+    "bgmMode": "none_for_tech_walkthrough",
+    "bgmDb": -24,
+    "minSfxGapSec": 1.2,
+    "sfx": {
+      "chimeSoftDb": -14,
+      "popCrispDb": -16,
+      "focusTickDb": -18,
+      "whooshAirDb": -18
+    }
+  }
+}

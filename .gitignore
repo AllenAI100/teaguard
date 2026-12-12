@@ -34,3 +34,14 @@ data/demo-store.json.*
 
 # Local presentation slides (not part of open-source repo)
 docs/*.pptx
+
+# Local Remotion video studio dependencies, renders & heavy local media
+video-studio/node_modules/
+video-studio/out/
+video-studio/public/assets/LXGWWenKai.ttf
+video-studio/public/assets/broll/
+video-studio/public/audio/audition/
+video-studio/public/audio/ep00/
+video-studio/public/audio/ep00_full_v2/
+video-studio/public/audio/ep00_tight/
+video-studio/public/audio/bgm_*

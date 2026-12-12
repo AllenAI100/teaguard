@@ -1,0 +1,23 @@
+{
+  "name": "teaguard-video-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Antigravity + Remotion code-driven video editing studio for TeaGuard YouTube & X series",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:ep00-sample": "remotion render src/index.ts EP00Sample out/ep00-sample-45s.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --concurrency=4",
+    "render:ep00-v23": "remotion render src/index.ts EP00CreativeDemo out/ep00-demo-v23-45s.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --concurrency=4",
+    "render:ep00-full": "remotion render src/index.ts EP00Full out/ep00-full-1080p.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --concurrency=4",
+    "render:ep00-tight": "remotion render src/index.ts EP00TightSlice out/ep00-tight-60s.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --concurrency=4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.310",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.310"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.7.2"
+  }
+}
