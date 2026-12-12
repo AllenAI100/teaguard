@@ -1,6 +1,6 @@
 # 茶园卫士 · 技术框架文档站
 
-独立于茶农应用的阅读站。正文在 `content/*.mdx`，侧栏固定 8 项：总览、四层框架、四个接缝、版本演进、视频课占位。
+独立于茶农应用的阅读站。首页是封面，正文在 `content/*.mdx`，按 `order` 出现在「先读这几篇」。视频课在 `/videos`。
 
 产品应用仍在仓库根目录，用根目录的 `npm run dev` 启动。本目录单独安装、单独构建、单独部署。
 
@@ -26,7 +26,7 @@ npm run build
 
 ## 改一篇文章
 
-编辑 `content/` 下对应的 `.mdx`。frontmatter 需要 `title`、`description`、`order`、`nav`、`href` 和至少一条 `sources`。`href` 必须与 `src/lib/nav.ts` 里的侧栏一致。
+编辑 `content/` 下对应的 `.mdx`。frontmatter 需要 `title`、`description`、`order`、`nav`、`href` 和至少一条 `sources`。`href` 是唯一的站内路径。总览长文在 `/framework/overview`。新文章放进这个目录后，首页会按 `order` 多一张卡片。
 
 正文支持标题、段落、有序与无序列表、行内代码、粗体、链接和围栏代码块。链接只用站内路径或 `http(s)` 地址。
 

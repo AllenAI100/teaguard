@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import { NAV, repoUrl } from "./nav";
+import { repoUrl } from "./nav";
 import { renderMarkdown, type Heading } from "./markdown";
 
 export type SourceRef = {
@@ -53,9 +53,8 @@ function readDocFile(fileName: string): Doc {
   const data = parsed.data as Record<string, unknown>;
   const slug = fileName.replace(/\.mdx$/, "");
   const href = asString(data.href, fileName, "href");
-  const navItem = NAV.find((item) => item.slug === slug);
-  if (!navItem || navItem.href !== href) {
-    throw new Error(`${fileName} 的 href 与侧栏不一致：${href}`);
+  if (!href.startsWith("/")) {
+    throw new Error(`${fileName} 的 href 必须是站内路径：${href}`);
   }
   const rendered = renderMarkdown(parsed.content);
   return {
@@ -80,11 +79,12 @@ export function listDocs(): Doc[] {
     .filter((name) => name.endsWith(".mdx"))
     .sort();
   const docs = files.map(readDocFile);
-  const expected = NAV.filter((item) => item.slug).map((item) => item.slug);
-  const actual = docs.map((doc) => doc.slug).sort();
-  const missing = expected.filter((slug) => slug && !actual.includes(slug));
-  if (missing.length > 0) {
-    throw new Error(`缺少框架长文：${missing.join(", ")}`);
+  const seen = new Set<string>();
+  for (const doc of docs) {
+    if (seen.has(doc.href)) {
+      throw new Error(`重复的文章路径：${doc.href}`);
+    }
+    seen.add(doc.href);
   }
   cache = docs.sort((a, b) => a.order - b.order);
   return cache;
@@ -95,5 +95,5 @@ export function getDoc(slug: string): Doc | undefined {
 }
 
 export function listFrameworkDocs(): Doc[] {
-  return listDocs().filter((doc) => doc.slug !== "overview");
+  return listDocs();
 }

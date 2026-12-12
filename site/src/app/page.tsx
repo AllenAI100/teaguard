@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { Article } from "@/components/Article";
-import { getDoc } from "@/lib/content";
-import { notFound } from "next/navigation";
+import { Cover } from "@/components/Cover";
 
-export function generateMetadata(): Metadata {
-  const doc = getDoc("overview");
-  if (!doc) return {};
-  return { title: doc.title, description: doc.description };
-}
+export const metadata: Metadata = {
+  title: { absolute: "茶园卫士 · TeaGuard" },
+  description: "模型负责看和说，确定性代码守住农残与气象红线。",
+};
 
 export default function HomePage() {
-  const doc = getDoc("overview");
-  if (!doc) notFound();
-  return <Article doc={doc} />;
+  return <Cover />;
 }
