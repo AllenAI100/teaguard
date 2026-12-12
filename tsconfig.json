@@ -37,6 +37,9 @@
   ],
   "exclude": [
     "node_modules",
+    // Separate Remotion package. Root install and CI do not provide its deps.
+    "video-studio",
+    // Framework docs app has its own install and tsconfig.
     "site"
   ]
 }
